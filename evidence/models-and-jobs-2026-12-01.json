@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "scope": "Primary-source model and hiring evidence. This is a qualitative sample, not a complete market census or proof of local training compatibility.",
+  "models": [
+    {
+      "id": "Qwen/Qwen3.5-2B",
+      "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "license": "Apache-2.0",
+      "release_date": "2026-03-02",
+      "release_date_source": "https://github.com/QwenLM/Qwen3.8/blob/main/README.md",
+      "last_modified": "2026-03-02T11:26:29.000Z",
+      "model_card_url": "https://huggingface.co/Qwen/Qwen3.5-2B",
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen3.5-2B",
+      "architecture": "Qwen3_5ForConditionalGeneration",
+      "checkpoint_stage": "post-trained",
+      "role": "2026 model compatibility candidate; not a last-90-days release",
+      "training_verified_in_posttrainlab": false
+    },
+    {
+      "id": "Qwen/Qwen3.5-4B",
+      "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "license": "Apache-2.0",
+      "release_date": "2026-03-02",
+      "release_date_source": "https://github.com/QwenLM/Qwen3.8/blob/main/README.md",
+      "last_modified": "2026-03-02T00:52:52.000Z",
+      "model_card_url": "https://huggingface.co/Qwen/Qwen3.5-4B",
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen3.5-4B",
+      "checkpoint_stage": "post-trained",
+      "role": "larger migration candidate after measured memory and gradient checks",
+      "training_verified_in_posttrainlab": false
+    },
+    {
+      "id": "Qwen/Qwen3.5-4B-Base",
+      "revision": null,
+      "license": "Apache-2.0",
+      "release_date": null,
+      "last_modified": null,
+      "model_card_url": "https://huggingface.co/Qwen/Qwen3.5-4B-Base",
+      "checkpoint_stage": "base",
+      "role": "existence and license verified; exact release date and revision not captured",
+      "training_verified_in_posttrainlab": false
+    },
+    {
+      "id": "Qwen/Qwen3.8-27B",
+      "revision": null,
+      "license": "Apache-2.0",
+      "release_date": "2026-08-14",
+      "release_date_source": "https://github.com/QwenLM/Qwen3.8/blob/main/README.md",
+      "last_modified": null,
+      "model_card_url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+      "role": "possible teacher or external evaluation; not a default 32GB RL training model",
+      "training_verified_in_posttrainlab": false
+    },
+    {
+      "id": "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16",
+      "revision": null,
+      "license": "OpenMDW-1.1",
+      "release_date": "2026-10-16",
+      "release_date_source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16",
+      "last_modified": null,
+      "model_card_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16",
+      "architecture_summary": "looped latent-recurrent normalized-GPT with sliding-window and full attention",
+      "supported_language_in_card": "English",
+      "role": "recent small-model watchlist; compatibility and language transfer remain untested",
+      "training_verified_in_posttrainlab": false
+    }
+  ],
+  "announcements": [
+    {
+      "name": "Qwen4-Max",
+      "release_date": "2026-11-16",
+      "source_url": "https://qwen.ai/blog?id=qwen4-max",
+      "official_press_release_url": "https://data.alibabagroup.com/ecms-files/1532295521/cecc5998-4c9c-4267-9e18-dafbfe2aa10f/%5BPress%20Release%5D%20Alibaba%20Unveils%20Qwen4-Max.pdf",
+      "small_open_weight_status_in_source": "announced as forthcoming; no 1-4B checkpoint verified in this audit",
+      "role": "frontier tracking only; not an available small-model training dependency"
+    }
+  ],
+  "jobs": [
+    {
+      "employer": "Baidu",
+      "title": "大模型&Agentic RL实习生",
+      "job_id": "J107371",
+      "published_date": "2026-11-18",
+      "url": "https://talent.baidu.com/jobs/detail/INTERN/179ca572-c5bb-48fc-a7d8-8335235aa745",
+      "relevance": ["long-horizon credit assignment", "PRM/ORM", "PPO/GRPO", "OPD", "rubrics-based RL", "reproducible experiments", "open-source contributions"]
+    },
+    {
+      "employer": "Shanghai AI Laboratory",
+      "title": "大模型后训练实习生",
+      "job_id": "7684102366311942427",
+      "published_date": "2026-11-03",
+      "url": "https://www.shlab.org.cn/joinus/detail/7684102366311942427?mode=campus",
+      "relevance": ["long-horizon RL", "sparse feedback", "process rewards", "trajectory selection", "failure recovery", "policy stability", "reward hacking diagnosis"]
+    },
+    {
+      "employer": "Shanghai AI Laboratory",
+      "title": "大模型算法-技术平台中心",
+      "job_id": "7678552278295103771",
+      "published_date": "2026-08-27",
+      "url": "https://www.shlab.org.cn/joinus/detail/7678552278295103771?mode=campus&subject=7619221867426433326",
+      "relevance": ["SFT/RLHF/DPO/GRPO", "data cleaning and mixtures", "training stability", "Agentic RL", "environment interaction"]
+    }
+  ],
+  "limitations": [
+    "No official Qwen3.6 or Qwen3.8 1-4B checkpoint was verified in the scoped search.",
+    "Model release dates, repository last-modified dates, and retrieval date are distinct.",
+    "Hugging Face model cards and API data establish publication metadata, not measured PostTrainLab training compatibility or 32GB memory use.",
+    "Qwen3-1.7B may be retained as an explicitly older dense control; its revision is not supplied by this snapshot."
+  ]
+}

@@ -1,0 +1,11 @@
+PostTrainLab
+Copyright 2026 PostTrainLab contributors
+
+PostTrainLab's original source code is licensed under Apache-2.0.
+No upstream training-framework source code is vendored in this initial version.
+The optional training dependency is Hugging Face TRL (Apache-2.0).
+References to other frameworks and papers do not imply integration, endorsement,
+ownership of their methods, or reproduction of their reported results.
+Model weights, datasets, and third-party dependencies retain their own licenses.
+See UPSTREAMS.md and evidence/ for the inspected provenance snapshots.
+

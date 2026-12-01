@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "posttrainlab"
+version = "0.1.0"
+description = "Reproducible, budget-aware post-training research for verifiable multi-turn agents"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = []
+
+[project.optional-dependencies]
+# This freezes the selected upstream API, NOT the full GPU environment.
+# Resolve and capture the complete environment on the target GPU before training.
+train = ["trl[peft]==1.19.0"]
+
+[project.scripts]
+posttrainlab = "posttrainlab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+

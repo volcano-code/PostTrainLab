@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-01T10:30:01Z",
+  "observed_timezone": "UTC",
+  "note": "Snapshot of GitHub REST metadata, default-branch latest commit and three most recent releases. Stars measure accumulated popularity, not recent growth. Latest repository pushed_at may include non-default branches. API audit window 10:29–10:36 UTC.",
+  "repositories": [
+    {
+      "repository": "huggingface/trl",
+      "prior_repository": null,
+      "url": "https://github.com/huggingface/trl",
+      "stars": 19876,
+      "forks": 3181,
+      "license_spdx": "Apache-2.0",
+      "archived": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T10:24:59Z",
+      "default_branch_head": {
+        "sha": "16cd21aa9a4bec33296dc43096dcaa93c15091ff",
+        "committed_at": "2026-12-01T10:24:49Z",
+        "url": "https://github.com/huggingface/trl/commit/16cd21aa9a4bec33296dc43096dcaa93c15091ff",
+        "subject": "Size the async rollout lookahead from trained samples only (#8677)"
+      },
+      "latest_release": {
+        "tag": "v1.19.0",
+        "published_at": "2026-11-25T17:28:02Z",
+        "prerelease": false,
+        "url": "https://github.com/huggingface/trl/releases/tag/v1.19.0",
+        "tag_object_sha": "f1bd2f45613b17a57bbb74146604b0eb408488c3",
+        "tag_object_type": "tag",
+        "commit_sha": "39c749ed9ce139c594b4e8540fecd0b3cbcf19c9"
+      },
+      "evidence_urls": [
+        "https://api.github.com/repos/huggingface/trl",
+        "https://api.github.com/repos/huggingface/trl/commits?sha=main&per_page=1",
+        "https://api.github.com/repos/huggingface/trl/releases?per_page=3",
+        "https://api.github.com/repos/huggingface/trl/git/ref/tags/v1.19.0",
+        "https://api.github.com/repos/huggingface/trl/git/tags/f1bd2f45613b17a57bbb74146604b0eb408488c3"
+      ]
+    },
+    {
+      "repository": "verl-project/verl",
+      "prior_repository": null,
+      "url": "https://github.com/verl-project/verl",
+      "stars": 24420,
+      "forks": 4993,
+      "license_spdx": "Apache-2.0",
+      "archived": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T08:52:48Z",
+      "default_branch_head": {
+        "sha": "ad1bc16836ad07ac349598a1ae1ad26a6c8ada2f",
+        "committed_at": "2026-12-01T08:52:47Z",
+        "url": "https://github.com/verl-project/verl/commit/ad1bc16836ad07ac349598a1ae1ad26a6c8ada2f",
+        "subject": "[BREAKING][cfg, worker, trainer, doc] feat: enable use_remove_padding and use_dynamic_bsz by default (#8944)"
+      },
+      "latest_release": {
+        "tag": "v0.9.1",
+        "published_at": "2026-09-20T07:24:43Z",
+        "prerelease": false,
+        "url": "https://github.com/verl-project/verl/releases/tag/v0.9.1",
+        "tag_object_sha": "1876b06d0a3e4e71e06230be10af14492ca8a75b",
+        "tag_object_type": "commit",
+        "commit_sha": "1876b06d0a3e4e71e06230be10af14492ca8a75b"
+      },
+      "evidence_urls": [
+        "https://api.github.com/repos/verl-project/verl",
+        "https://api.github.com/repos/verl-project/verl/commits?sha=main&per_page=1",
+        "https://api.github.com/repos/verl-project/verl/releases?per_page=3",
+        "https://api.github.com/repos/verl-project/verl/git/ref/tags/v0.9.1"
+      ]
+    },
+    {
+      "repository": "hiyouga/LlamaFactory",
+      "prior_repository": null,
+      "url": "https://github.com/hiyouga/LlamaFactory",
+      "stars": 76340,
+      "forks": 9427,
+      "license_spdx": "Apache-2.0",
+      "archived": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T09:58:55Z",
+      "default_branch_head": {
+        "sha": "c43870d3a1d9f84ee57b0855ea4b74aaf9ccf8db",
+        "committed_at": "2026-12-01T09:58:54Z",
+        "url": "https://github.com/hiyouga/LlamaFactory/commit/c43870d3a1d9f84ee57b0855ea4b74aaf9ccf8db",
+        "subject": "[train] Fix HyperParallel runtime API compatibility (#11023)"
+      },
+      "latest_release": {
+        "tag": "v0.9.5",
+        "published_at": "2026-05-30T15:57:58Z",
+        "prerelease": false,
+        "url": "https://github.com/hiyouga/LlamaFactory/releases/tag/v0.9.5",
+        "tag_object_sha": "7af909522a951e3ad9f022ea6f88b6755257eaa5",
+        "tag_object_type": "commit",
+        "commit_sha": "7af909522a951e3ad9f022ea6f88b6755257eaa5"
+      },
+      "evidence_urls": [
+        "https://api.github.com/repos/hiyouga/LlamaFactory",
+        "https://api.github.com/repos/hiyouga/LlamaFactory/commits?sha=main&per_page=1",
+        "https://api.github.com/repos/hiyouga/LlamaFactory/releases?per_page=3",
+        "https://api.github.com/repos/hiyouga/LlamaFactory/git/ref/tags/v0.9.5"
+      ]
+    },
+    {
+      "repository": "OpenRLHF/OpenRLHF",
+      "prior_repository": null,
+      "url": "https://github.com/OpenRLHF/OpenRLHF",
+      "stars": 10193,
+      "forks": 1073,
+      "license_spdx": "Apache-2.0",
+      "archived": false,
+      "default_branch": "main",
+      "pushed_at": "2026-11-27T01:39:15Z",
+      "default_branch_head": {
+        "sha": "83b31eca3a5cf17afb46263cb33d518f519cffb9",
+        "committed_at": "2026-11-27T01:38:45Z",
+        "url": "https://github.com/OpenRLHF/OpenRLHF/commit/83b31eca3a5cf17afb46263cb33d518f519cffb9",
+        "subject": "Update version.txt"
+      },
+      "latest_release": {
+        "tag": "v0.12.0",
+        "published_at": "2026-11-27T01:39:16Z",
+        "prerelease": false,
+        "url": "https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.12.0",
+        "tag_object_sha": "83b31eca3a5cf17afb46263cb33d518f519cffb9",
+        "tag_object_type": "commit",
+        "commit_sha": "83b31eca3a5cf17afb46263cb33d518f519cffb9"
+      },
+      "evidence_urls": [
+        "https://api.github.com/repos/OpenRLHF/OpenRLHF",
+        "https://api.github.com/repos/OpenRLHF/OpenRLHF/commits?sha=main&per_page=1",
+        "https://api.github.com/repos/OpenRLHF/OpenRLHF/releases?per_page=3",
+        "https://api.github.com/repos/OpenRLHF/OpenRLHF/git/ref/tags/v0.12.0"
+      ]
+    },
+    {
+      "repository": "THUDM/slime",
+      "prior_repository": null,
+      "url": "https://github.com/THUDM/slime",
+      "stars": 8895,
+      "forks": 1380,
+      "license_spdx": "Apache-2.0",
+      "archived": false,
+      "default_branch": "main",
+      "pushed_at": "2026-11-27T08:05:38Z",
+      "default_branch_head": {
+        "sha": "e3b669fd1919b12e9c30749cbb11becfd6a271ce",
+        "committed_at": "2026-11-27T08:04:26Z",
+        "url": "https://github.com/THUDM/slime/commit/e3b669fd1919b12e9c30749cbb11becfd6a271ce",
+        "subject": "[ROCm] Support ROCm 7.15 on MI300/MI325 (#2506)"
+      },
+      "latest_release": {
+        "tag": "v0.4.0",
+        "published_at": "2026-10-09T03:04:12Z",
+        "prerelease": false,
+        "url": "https://github.com/THUDM/slime/releases/tag/v0.4.0",
+        "tag_object_sha": "0b0c277d5b4cc66efc3b6db269e2e5184e8f3b1e",
+        "tag_object_type": "commit",
+        "commit_sha": "0b0c277d5b4cc66efc3b6db269e2e5184e8f3b1e"
+      },
+      "evidence_urls": [
+        "https://api.github.com/repos/THUDM/slime",
+        "https://api.github.com/repos/THUDM/slime/commits?sha=main&per_page=1",
+        "https://api.github.com/repos/THUDM/slime/releases?per_page=3",
+        "https://api.github.com/repos/THUDM/slime/git/ref/tags/v0.4.0"
+      ]
+    },
+    {
+      "repository": "areal-project/AReaL",
+      "prior_repository": "inclusionAI/AReaL",
+      "url": "https://github.com/areal-project/AReaL",
+      "stars": 5943,
+      "forks": 679,
+      "license_spdx": "Apache-2.0",
+      "archived": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T10:14:59Z",
+      "default_branch_head": {
+        "sha": "f2cdd71b1f6ad7c37f453f3970622b4e368b0b60",
+        "committed_at": "2026-12-01T07:36:51Z",
+        "url": "https://github.com/areal-project/AReaL/commit/f2cdd71b1f6ad7c37f453f3970622b4e368b0b60",
+        "subject": "ci: use ephemeral multi-zone GCP runner and issue reporting for nightly (#2036)"
+      },
+      "latest_release": {
+        "tag": "v2.1.1",
+        "published_at": "2026-11-04T06:25:40Z",
+        "prerelease": false,
+        "url": "https://github.com/areal-project/AReaL/releases/tag/v2.1.1",
+        "tag_object_sha": "2058d12c61d809f944501c1d437746d90bb3b674",
+        "tag_object_type": "commit",
+        "commit_sha": "2058d12c61d809f944501c1d437746d90bb3b674"
+      },
+      "evidence_urls": [
+        "https://api.github.com/repos/areal-project/AReaL",
+        "https://api.github.com/repos/areal-project/AReaL/commits?sha=main&per_page=1",
+        "https://api.github.com/repos/areal-project/AReaL/releases?per_page=3",
+        "https://api.github.com/repos/areal-project/AReaL/git/ref/tags/v2.1.1"
+      ]
+    },
+    {
+      "repository": "alibaba/ROLL",
+      "prior_repository": null,
+      "url": "https://github.com/alibaba/ROLL",
+      "stars": 3461,
+      "forks": 332,
+      "license_spdx": "Apache-2.0",
+      "archived": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T01:26:44Z",
+      "default_branch_head": {
+        "sha": "601c24422668167398de317ab48019e50faaf6ec",
+        "committed_at": "2026-11-25T09:07:35Z",
+        "url": "https://github.com/alibaba/ROLL/commit/601c24422668167398de317ab48019e50faaf6ec",
+        "subject": "feat(vllm): support colocated weight reload on Ascend and CUDA"
+      },
+      "latest_release": {
+        "tag": "v0.4.0",
+        "published_at": "2026-09-29T04:09:29Z",
+        "prerelease": false,
+        "url": "https://github.com/alibaba/ROLL/releases/tag/v0.4.0",
+        "tag_object_sha": "581046abce143e643221f8e292895c46a3b20112",
+        "tag_object_type": "commit",
+        "commit_sha": "581046abce143e643221f8e292895c46a3b20112"
+      },
+      "evidence_urls": [
+        "https://api.github.com/repos/alibaba/ROLL",
+        "https://api.github.com/repos/alibaba/ROLL/commits?sha=main&per_page=1",
+        "https://api.github.com/repos/alibaba/ROLL/releases?per_page=3",
+        "https://api.github.com/repos/alibaba/ROLL/git/ref/tags/v0.4.0"
+      ]
+    },
+    {
+      "repository": "EleutherAI/lm-evaluation-harness",
+      "prior_repository": null,
+      "url": "https://github.com/EleutherAI/lm-evaluation-harness",
+      "stars": 14565,
+      "forks": 3862,
+      "license_spdx": "MIT",
+      "archived": false,
+      "default_branch": "main",
+      "pushed_at": "2026-11-04T14:34:40Z",
+      "default_branch_head": {
+        "sha": "d6de81643928d653435c431bae19945d41d32520",
+        "committed_at": "2026-09-14T10:51:05Z",
+        "url": "https://github.com/EleutherAI/lm-evaluation-harness/commit/d6de81643928d653435c431bae19945d41d32520",
+        "subject": "fix(basqueglue): load the f1 metric with evaluate (#4076)"
+      },
+      "latest_release": {
+        "tag": "v0.4.13",
+        "published_at": "2026-08-31T20:42:30Z",
+        "prerelease": false,
+        "url": "https://github.com/EleutherAI/lm-evaluation-harness/releases/tag/v0.4.13",
+        "tag_object_sha": "eb4678c395c2c1f157d462b8f3a09831160c861a",
+        "tag_object_type": "tag",
+        "commit_sha": "ddd67220430a2470529f25fd5c05a576ca1057a0"
+      },
+      "evidence_urls": [
+        "https://api.github.com/repos/EleutherAI/lm-evaluation-harness",
+        "https://api.github.com/repos/EleutherAI/lm-evaluation-harness/commits?sha=main&per_page=1",
+        "https://api.github.com/repos/EleutherAI/lm-evaluation-harness/releases?per_page=3",
+        "https://api.github.com/repos/EleutherAI/lm-evaluation-harness/git/ref/tags/v0.4.13",
+        "https://api.github.com/repos/EleutherAI/lm-evaluation-harness/git/tags/eb4678c395c2c1f157d462b8f3a09831160c861a"
+      ]
+    }
+  ]
+}

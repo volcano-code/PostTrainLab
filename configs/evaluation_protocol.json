@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "name": "verifiable-multiturn-v1",
+  "status": "planned",
+  "split": "test",
+  "attempts_per_task": 1,
+  "primary_metric": "task_success_pass_at_1",
+  "secondary_metrics": [
+    "macro_task_family_pass_at_1",
+    "completion_tokens",
+    "tool_calls"
+  ],
+  "task_selection": "freeze task IDs and source versions before training; held-out source groups",
+  "sampling": {
+    "do_sample": false,
+    "max_new_tokens": 512,
+    "max_tool_calls": 4
+  },
+  "verifier": {
+    "kind": "independent_programmatic",
+    "revision_status": "pending_real_environment_admission"
+  },
+  "prohibitions": [
+    "No best-of-k cherry-picking",
+    "No test answers in training or rollout feedback",
+    "No model-quality claims from fixture records"
+  ],
+  "uncertainty": "Wilson 95% interval per test run; training-seed variation reported separately"
+}

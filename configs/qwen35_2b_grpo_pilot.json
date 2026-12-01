@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "name": "qwen35-2b-sync-grpo-pilot",
+  "status": "planned_unvalidated",
+  "seed": 20261201,
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "license": "Apache-2.0",
+    "trust_remote_code": false,
+    "checkpoint_stage": "post-trained",
+    "freeze_vision_tower": true
+  },
+  "training": {
+    "backend": "trl",
+    "version": "1.19.0",
+    "upstream_commit": "39c749ed9ce139c594b4e8540fecd0b3cbcf19c9",
+    "method": "grpo",
+    "loss_type": "grpo",
+    "use_vllm": false,
+    "adaptation": "lora",
+    "lora_rank_candidate": 16,
+    "target_modules_status": "requires_model_structure_inspection"
+  },
+  "resources": {
+    "gpu_count": 1,
+    "nominal_gpu_memory_gb": 32,
+    "max_sequence_tokens": 2048,
+    "max_new_tokens": 512,
+    "rollout_group_size": 2,
+    "max_tool_calls": 4
+  },
+  "allowed_data_licenses": [
+    "Apache-2.0",
+    "MIT",
+    "CC-BY-4.0",
+    "CC0-1.0"
+  ],
+  "notes": [
+    "This is an experiment planning schema, not kwargs to pass blindly into TRL.",
+    "Budgets are proposed starting points, not measured memory-fit guarantees.",
+    "The checkpoint is already post-trained; compare against this exact initial checkpoint.",
+    "Do not claim Base-to-Instruct gains from an already post-trained starting model."
+  ]
+}
