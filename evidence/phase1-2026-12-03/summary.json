@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "kind": "ci_verification_archive",
+  "observed_at": "2026-12-03T08:52:55.582990+00:00",
+  "source_commit": "8abd883008b95ce7c62578ce04b7d0fdbc0a695d",
+  "workflow_run_id": 47069943689,
+  "workflow_url": "https://github.com/volcano-code/PostTrainLab/actions/runs/47069943689",
+  "workflow_conclusion": "success",
+  "jobs": {
+    "cpu (3.11)": "success",
+    "cpu (3.12)": "success",
+    "sft-cpu": "success"
+  },
+  "artifact_digests": {
+    "15701306841": "sha256:8ff55480fca1acbe6c74f9b41ac6807a21d0401b81fb8fab3f13f618cdccf544",
+    "15701536419": "sha256:e42b8a90009bd7ebb124919a3834634261b73d395b4da1fbe5d803d9e55000bd",
+    "15701127492": "sha256:ec30985e68b58a827f2906c46221e4d1674b41ac67fa91208f3b047d63e3c9bc"
+  },
+  "contracts": {
+    "3.11": {
+      "ok": true,
+      "tests": 116,
+      "dirty": false
+    },
+    "3.12": {
+      "ok": true,
+      "tests": 116,
+      "dirty": false
+    }
+  },
+  "cpu_smoke": {
+    "status": "passed",
+    "evidence_level": "software_fixture",
+    "training_executed": true,
+    "global_step": 2,
+    "changed_parameter_tensor_count": 16,
+    "optimizer_moments_reloaded": true,
+    "adapter_reload_logits_match": true,
+    "reload_max_absolute_logit_difference": 0.0,
+    "model_quality_evaluated": false,
+    "gpu_compatibility_verified": false,
+    "pretrained_qwen35_validated": false
+  },
+  "qwen_tokenizer": {
+    "ok": true,
+    "chat_template_sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+    "row_preparation": {
+      "train": {
+        "input_records": 119,
+        "accepted_records": 119,
+        "rejected_records": 0,
+        "overlength_records": 0,
+        "prefix_mismatch_records": 0,
+        "zero_target_records": 0,
+        "total_tokens": 10904,
+        "supervised_tokens": 6553,
+        "max_observed_length": 300,
+        "max_length": 2048,
+        "truncation": "reject_entire_dataset_on_any_overlength_record",
+        "enable_thinking": false,
+        "errors": []
+      },
+      "dev": {
+        "input_records": 42,
+        "accepted_records": 42,
+        "rejected_records": 0,
+        "overlength_records": 0,
+        "prefix_mismatch_records": 0,
+        "zero_target_records": 0,
+        "total_tokens": 3325,
+        "supervised_tokens": 2150,
+        "max_observed_length": 225,
+        "max_length": 2048,
+        "truncation": "reject_entire_dataset_on_any_overlength_record",
+        "enable_thinking": false,
+        "errors": []
+      }
+    },
+    "model_weights_loaded": false,
+    "training_executed": false
+  },
+  "reports": {
+    "source-fetch.json": {
+      "sha256": "91ea86e391ed5485738e3fdb076af8949da6e538fcaca71167c40f4b4395a22f",
+      "source_member": "outputs/source-fetch.json",
+      "artifact_id": 15701306841
+    },
+    "sft-preflight.json": {
+      "sha256": "dfca1aaeba9c21068da7caf3eda0d443054dde80eef592db2480f540618d0d3d",
+      "source_member": "outputs/sft-preflight.json",
+      "artifact_id": 15701306841
+    },
+    "training-doctor.json": {
+      "sha256": "c4d067eb94ad7969ce6e8a06d53ab185705986fd242fcdddd0c2196e04a6ddfe",
+      "source_member": "outputs/training-doctor.json",
+      "artifact_id": 15701306841
+    },
+    "smoke_result.json": {
+      "sha256": "023e1bbb70a90e95798c3d783646f9b6459206df046a07e563e6e01525c38bee",
+      "source_member": "outputs/sft-cpu-smoke/smoke_result.json",
+      "artifact_id": 15701306841
+    },
+    "sft_result.json": {
+      "sha256": "ac4e6bc136fffd2fe5abe662440728e970be085f73be98ae358e96e1b2619064",
+      "source_member": "outputs/sft-cpu-smoke/training/sft_result.json",
+      "artifact_id": 15701306841
+    },
+    "tokenizer_result.json": {
+      "sha256": "fd75fcb3a607819219ed143435d6868482ad066e6e4d0bd5c2aaf0fec33ce611",
+      "source_member": "outputs/qwen35-tokenizer/tokenizer_result.json",
+      "artifact_id": 15701306841
+    },
+    "admission_manifest.json": {
+      "sha256": "97c63e2fdcc6b480d8784bb4d4528931e4047316e2f172ade3de7f5a07a953c1",
+      "source_member": "datasets/mbpp_sanitized_v1/admission_manifest.json",
+      "artifact_id": 15701306841
+    },
+    "contracts-python-3.11.json": {
+      "sha256": "73fce66e24a419cec42e67e31af247144677ca5a3b6b775d10b282bca427d18e",
+      "source_member": "phase0-report.json",
+      "artifact_id": 15701536419
+    },
+    "contracts-python-3.12.json": {
+      "sha256": "adff0db4ddbfd3c1b49d13ffc89e94ba496939cb5507ea46309b8ed6f187b6fd",
+      "source_member": "phase0-report.json",
+      "artifact_id": 15701127492
+    }
+  },
+  "scope": "Archived original GitHub Actions reports. Verifies software and admitted inputs; does not establish pretrained Qwen3.5 training, GPU fit, resumed training, or model quality."
+}

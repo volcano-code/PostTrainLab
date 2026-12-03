@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "kind": "sft_tokenizer_check",
+  "status": "validated",
+  "ok": true,
+  "scope": "pinned tokenizer template and response-only train/dev preparation",
+  "training_executed": false,
+  "model_weights_loaded": false,
+  "model_forward_executed": false,
+  "model_quality_evaluated": false,
+  "gpu_compatibility_verified": false,
+  "test_contents_opened": false,
+  "held_out_fingerprint_verified": false,
+  "row_preparation": {
+    "train": {
+      "input_records": 119,
+      "accepted_records": 119,
+      "rejected_records": 0,
+      "overlength_records": 0,
+      "prefix_mismatch_records": 0,
+      "zero_target_records": 0,
+      "total_tokens": 10904,
+      "supervised_tokens": 6553,
+      "max_observed_length": 300,
+      "max_length": 2048,
+      "truncation": "reject_entire_dataset_on_any_overlength_record",
+      "enable_thinking": false,
+      "errors": []
+    },
+    "dev": {
+      "input_records": 42,
+      "accepted_records": 42,
+      "rejected_records": 0,
+      "overlength_records": 0,
+      "prefix_mismatch_records": 0,
+      "zero_target_records": 0,
+      "total_tokens": 3325,
+      "supervised_tokens": 2150,
+      "max_observed_length": 225,
+      "max_length": 2048,
+      "truncation": "reject_entire_dataset_on_any_overlength_record",
+      "enable_thinking": false,
+      "errors": []
+    }
+  },
+  "errors": [],
+  "created_at": "2026-12-03T08:49:37.478577+00:00",
+  "launch_validation": {
+    "ok": true,
+    "status": "validated",
+    "check_only": true
+  },
+  "identity": {
+    "code_revision": "8abd883008b95ce7c62578ce04b7d0fdbc0a695d",
+    "config_sha256": "3314e32cfb9845eec10e831df19d9ce86c95ccaa2eac419ed7084f7ed66d39bf",
+    "admission_sha256": "97c63e2fdcc6b480d8784bb4d4528931e4047316e2f172ade3de7f5a07a953c1",
+    "admission_id": "e2a4fe59c9f13887020792b0ca41cde3b2bd719a537074fcf15159ea61592816",
+    "data": {
+      "train": {
+        "sha256": "c7e16855a0d6d94a82f72fa38b272b9f36101da6b9981cb790cef271d6ba685e",
+        "records": 119
+      },
+      "dev": {
+        "sha256": "e4cd1f6e010b90c16f3eb6753f2ed5aff063ee1286c721ac82539b9969bb81f7",
+        "records": 42
+      },
+      "test": {
+        "sha256": "5e5918446813e1e8b3b4af3b0a0259f22e006f403b26f5446ef2bf5514fb9c88",
+        "records": 257
+      }
+    },
+    "model": {
+      "id": "Qwen/Qwen3.5-2B",
+      "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "trust_remote_code": false,
+      "license": "Apache-2.0",
+      "checkpoint_stage": "already_post_trained",
+      "loading_path": "text_only_AutoModelForCausalLM"
+    },
+    "environment": {
+      "python": "3.12.16",
+      "packages": {
+        "Jinja2": "3.1.6",
+        "MarkupSafe": "3.0.4",
+        "PyYAML": "6.0.4",
+        "Pygments": "2.21.0",
+        "accelerate": "1.16.0",
+        "annotated-doc": "0.0.7",
+        "annotated-types": "0.8.0",
+        "anyio": "4.16.0",
+        "click": "8.5.1",
+        "datasets": "5.2.0",
+        "dill": "0.4.1",
+        "filelock": "4.3.2",
+        "fsspec": "2026.9.0",
+        "h11": "0.16.0",
+        "hf-xet": "1.8.0",
+        "httpcore2": "2.17.0",
+        "httpx2": "2.17.0",
+        "huggingface_hub": "2.5.0",
+        "idna": "3.20",
+        "kernels": "0.19.1",
+        "markdown-it-py": "4.3.0",
+        "mdurl": "0.1.2",
+        "mpmath": "1.3.0",
+        "multiprocess": "0.70.19",
+        "networkx": "3.7",
+        "numpy": "2.5.5",
+        "packaging": "26.4",
+        "pandas": "3.1.2",
+        "peft": "0.22.0",
+        "pip": "26.3",
+        "posttrainlab": "0.2.0",
+        "psutil": "7.2.2",
+        "pyarrow": "26.0.1",
+        "pydantic": "2.14.4",
+        "pydantic_core": "2.50.5",
+        "python-dateutil": "4.0.0",
+        "regex": "2026.12.2",
+        "rich": "15.0.0",
+        "safetensors": "0.8.0",
+        "setuptools": "84.2.1",
+        "shellingham": "1.5.4",
+        "socksio": "1.0.0",
+        "sympy": "1.14.0",
+        "tokenizers": "0.23.3",
+        "tomlkit": "0.15.3",
+        "torch": "2.9.1+cpu",
+        "tqdm": "4.70.1",
+        "transformers": "5.25.1",
+        "trl": "1.19.0",
+        "truststore": "0.10.5",
+        "typer": "0.29.3",
+        "typing-inspection": "0.4.5",
+        "typing_extensions": "4.16.0",
+        "tzdata": "2026.6",
+        "xxhash": "4.1.0"
+      }
+    }
+  },
+  "run_identity": "cae50615750b7509de76028f6a61dfd94cc0b818ecfcc205251b2d8ff7b665ce",
+  "source": {
+    "license": "CC-BY-4.0",
+    "path": "mbpp/sanitized-mbpp.json",
+    "repository": "google-research/google-research",
+    "revision": "f82046ba5aabbbb427dbfd38a254d26bff08b533",
+    "sha256": "ca95deaa9a01ef0a6f439f88bcf0dd3db3563d22f22aad6cae04ebb9a8d8c8e9",
+    "url": "https://raw.githubusercontent.com/google-research/google-research/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/sanitized-mbpp.json"
+  },
+  "chat_template_sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+  "tokenizer": {
+    "id": "Qwen/Qwen3.5-2B",
+    "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "trust_remote_code": false,
+    "class": "Qwen3_5Tokenizer",
+    "loading_api": "AutoTokenizer"
+  },
+  "completed_at": "2026-12-03T08:49:40.525383+00:00"
+}

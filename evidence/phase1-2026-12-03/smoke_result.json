@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "evidence_level": "software_fixture",
+  "scope": "actual CPU training, adapter persistence, optimizer state and numerical reload",
+  "model_quality_evaluated": false,
+  "gpu_compatibility_verified": false,
+  "pretrained_qwen35_validated": false,
+  "training_executed": true,
+  "global_step": 2,
+  "environment_versions": {
+    "torch": "2.9.1+cpu",
+    "transformers": "5.25.1",
+    "trl": "1.19.0",
+    "peft": "0.22.0",
+    "datasets": "5.2.0",
+    "accelerate": "1.16.0"
+  },
+  "finite_nonzero_gradient_observed": true,
+  "changed_parameter_tensor_count": 16,
+  "optimizer_moments_reloaded": true,
+  "adapter_reload_logits_match": true,
+  "reload_max_absolute_logit_difference": 0.0,
+  "reload_tolerance": {
+    "rtol": 1e-05,
+    "atol": 1e-06
+  },
+  "training_result": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/sft-cpu-smoke/training/sft_result.json",
+  "fixture_base": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/sft-cpu-smoke/fixture_base"
+}

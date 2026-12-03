@@ -111,6 +111,7 @@ posttrainlab --output runs/experiment-plan.json plan \
 
 ## 文档
 
+- [2026-12-03 云端实测报告归档](evidence/phase1-2026-12-03/README.md)
 - [SFT 实现、运行与验收](docs/sft.md)
 - [MBPP 来源、去重与准入协议](docs/data_mbpp.md)
 - [2026-12-01 技术与招聘审计](docs/technology_audit_2026-12-01.md)
