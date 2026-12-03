@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "name": "qwen35-2b-mbpp-sft-pilot",
+  "status": "gpu_unvalidated",
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "trust_remote_code": false,
+    "license": "Apache-2.0",
+    "checkpoint_stage": "already_post_trained",
+    "loading_path": "text_only_AutoModelForCausalLM"
+  },
+  "sft": {
+    "max_length": 2048,
+    "max_steps": 16,
+    "batch_size": 1,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 0.0001,
+    "seed": 20261203,
+    "device": "cuda",
+    "dtype": "bfloat16",
+    "lora": {
+      "enabled": true,
+      "r": 16,
+      "alpha": 32,
+      "dropout": 0.0,
+      "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"]
+    }
+  },
+  "allowed_data_licenses": ["CC-BY-4.0"],
+  "notes": [
+    "This is a small correctness and memory pilot, not a trained model release.",
+    "LoRA targets attention projections; actual matched modules must be recorded.",
+    "Test answers and verifier tests are not inputs to the SFT trainer.",
+    "Overlength examples fail explicitly; no silent loss of completion labels.",
+    "CPU tiny-model acceptance does not validate this checkpoint or 32GB memory fit."
+  ]
+}

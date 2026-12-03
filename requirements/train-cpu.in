@@ -1,0 +1,10 @@
+# CPU numerical-integration environment. Not a CUDA installation file.
+# Install the generated lock with its explicit PyTorch CPU wheel index.
+torch==2.9.1+cpu
+trl==1.19.0
+transformers==5.25.1
+peft==0.22.0
+accelerate==1.16.0
+datasets==5.2.0
+# Hugging Face Hub downloads in cloud environments using SOCKS proxies.
+socksio==1.0.0

@@ -58,6 +58,20 @@ def main(argv: list[str] | None = None) -> int:
     manifest.add_argument("--protocol", type=Path, required=True)
     manifest.add_argument("--data", type=Path, nargs="+", required=True)
     manifest.add_argument("--allow-fixture", action="store_true")
+    fetch = commands.add_parser("fetch-data", help="download a pinned public source with SHA256 verification")
+    fetch.add_argument("--source", type=Path, required=True)
+    fetch.add_argument("--destination", type=Path, required=True)
+    prepare = commands.add_parser("prepare-data", help="admit MBPP with deterministic leakage quarantine")
+    prepare.add_argument("--source", type=Path, required=True)
+    prepare.add_argument("--raw", type=Path, required=True)
+    prepare.add_argument("--destination", type=Path, required=True)
+    sft_check = commands.add_parser("check-sft-config")
+    sft_check.add_argument("path", type=Path)
+    sft = commands.add_parser("sft", help="run supervised training on admitted train/dev files")
+    sft.add_argument("--config", type=Path, required=True)
+    sft.add_argument("--admission", type=Path, required=True)
+    sft.add_argument("--run-dir", type=Path, required=True)
+    sft.add_argument("--check-only", action="store_true")
     args = parser.parse_args(argv)
     try:
         if args.command == "doctor":
@@ -73,7 +87,20 @@ def main(argv: list[str] | None = None) -> int:
             result = {"ok": not errors, "errors": errors, "training_executed": False}
         elif args.command == "check-evidence":
             result = inspect_upstream_snapshot(args.path, args.as_of, args.max_age_days)
-        else:
+        elif args.command == "fetch-data":
+            from .ingestion import fetch_mbpp
+            result = fetch_mbpp(_read(args.source), args.destination)
+        elif args.command == "prepare-data":
+            from .ingestion import import_mbpp
+            result = import_mbpp(args.raw, args.destination, _read(args.source))
+        elif args.command == "check-sft-config":
+            from .sft import validate_sft_config
+            errors = validate_sft_config(_read(args.path))
+            result = {"ok": not errors, "errors": errors, "training_executed": False}
+        elif args.command == "sft":
+            from .training_run import launch_sft
+            result = launch_sft(args.config, args.admission, args.run_dir, check_only=args.check_only)
+        elif args.command == "plan":
             head, dirty = code_checkout()
             result = build_run_manifest(_read(args.config), args.data, _read(args.protocol),
                                         head, dirty=dirty, allow_fixture=args.allow_fixture)
@@ -84,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
                 handle.write(rendered)
         print(rendered, end="")
         return 0 if result["ok"] else 2
-    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.CalledProcessError) as exc:
         print(json.dumps({"ok": False, "errors": [str(exc)]}, ensure_ascii=False), file=sys.stderr)
         return 2
 

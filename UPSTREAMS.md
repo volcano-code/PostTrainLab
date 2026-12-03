@@ -1,10 +1,10 @@
 # 上游依据与选型
 
-核验日期：2026-12-01，北京时间。Star 为 API 查询时快照；不代表最近增长率。仓库和依赖不是同一概念，下面明确实际使用状态。
+来源核验日期：2026-12-01，北京时间；集成状态更新至 2026-12-03。Star 为 API 查询时快照，不代表最近增长率。仓库和依赖不是同一概念，下面明确实际使用状态。
 
 | 项目 | Stars | 最近稳定 Release / UTC 日期 | 许可证 | 项目角色 |
 |---|---:|---|---|---|
-| [huggingface/trl](https://github.com/huggingface/trl) | 19,876 | [v1.19.0](https://github.com/huggingface/trl/releases/tag/v1.19.0) / 2026-11-25 | Apache-2.0 | 主训练 API；可选依赖已固定，训练适配待实现 |
+| [huggingface/trl](https://github.com/huggingface/trl) | 19,876 | [v1.19.0](https://github.com/huggingface/trl/releases/tag/v1.19.0) / 2026-11-25 | Apache-2.0 | 主训练 API；SFT/LoRA 已接入，CPU 实际更新与重载已验证 |
 | [verl-project/verl](https://github.com/verl-project/verl) | 24,420 | [v0.9.1](https://github.com/verl-project/verl/releases/tag/v0.9.1) / 2026-09-20 | Apache-2.0 | 后续规模化候选，独立环境 |
 | [hiyouga/LlamaFactory](https://github.com/hiyouga/LlamaFactory) | 76,340 | [v0.9.5](https://github.com/hiyouga/LlamaFactory/releases/tag/v0.9.5) / 2026-05-30 | Apache-2.0 | SFT 配方和数据实现参考 |
 | [OpenRLHF/OpenRLHF](https://github.com/OpenRLHF/OpenRLHF) | 10,193 | [v0.12.0](https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.12.0) / 2026-11-27 | Apache-2.0 | 优势估计与多轮 RL 参考 |
@@ -16,7 +16,7 @@
 ## 主训练来源固定
 
 TRL v1.19.0 commit：`39c749ed9ce139c594b4e8540fecd0b3cbcf19c9`。
-`pyproject.toml` 的 train extra 固定 `trl[peft]==1.19.0`；核心 CPU 包不依赖 GPU 训练栈。
+`pyproject.toml` 的 train extra 固定 `trl==1.19.0`、`peft==0.22.0` 和相关直接版本；完整 Python 3.12 CPU 传递依赖见 `requirements/train-cpu.lock`。核心 CPU 包不依赖训练栈。
 上游源码未 vendoring，也未将其代码重新署名。其他框架仅作参考或后续候选。
 
 ## 时效与维护

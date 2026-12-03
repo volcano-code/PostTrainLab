@@ -2,9 +2,12 @@
 
 目标硬件来自项目需求：RTX 5090 D，标称 32GB；本轮执行环境未挂载该卡。以下是待验证的配置预算，不是显存预测或速度成绩。
 
+2026-12-03 已完成 CPU 数值集成：在 Python 3.12 和完整哈希锁定的 CPU 环境中，通过真实 TRL/PEFT 执行随机小模型更新与 adapter 重载。`requirements/train-cpu.lock` 包含 torch 2.9.1+cpu、TRL 1.19.0、Transformers 5.25.1、PEFT 0.22.0、accelerate 1.16.0、datasets 5.2.0 及传递依赖。该锁文件只支持当前验证的 Python 3.12 CPU 路径，不用于 3.11 或 CUDA；基础契约测试仍覆盖 Python 3.11/3.12。命令与证据边界见 [SFT 文档](sft.md)。
+
 | 路径 | 初始配置 | 验证目标 |
 |---|---|---|
-| CPU 云端 | Python 3.11/3.12，标准库核心 | 数据/轨迹/评测/计划正确性 |
+| CPU 云端基础检查 | Python 3.11/3.12，标准库核心 | 数据/轨迹/评测/计划正确性 |
+| CPU 数值集成 | Python 3.12、随机微型 Qwen2、LoRA、2 optimizer steps | 已验证实际梯度、16 个参数张量变化、Adam 状态读取、adapter 重载 logits 一致 |
 | 2B SFT pilot | LoRA，batch 1，短上下文；混合模型先核验加载路径和 target modules | 有限 loss/梯度、真实参数更新、重载一致 |
 | 2B 同步 GRPO | group 2、总上下文 2048、新 token 512、最多 4 次工具调用作为初始测量预算 | policy logprob 对齐、有限梯度、峰值显存、完成率 |
 | 4B 迁移 | 在 2B 验收后单独测量 | 算法可迁移性和实际成本 |
@@ -22,9 +25,9 @@ vLLM extra 是 >=0.23.0,<0.35.0。不要在已有科研环境内直接升级所�
 
 ## 下一阶段的真实执行顺序
 
-1. 在新 GPU 环境解析 `pip install -e '.[train]'`，根据新模型需求锁定 Transformers 等完整版本；先记录依赖，不启动长训。
+1. 在独立 GPU 环境选择支持目标硬件的 CUDA PyTorch wheel，再安装 `pip install -e '.[train]'` 的直接版本，并核验实际 wheel 及传递依赖；CPU 锁文件不适用于此步骤。
 2. `posttrainlab doctor --training --require-gpu` 验证导入与设备；它不构成训练验收。
-3. 冻结模型卡和模型 revision，核验视觉塔冻结、混合层 LoRA 注入与对话模板。不要把旧 `q_proj/v_proj` 列表当通用配置。
+3. 使用已冻结的模型 revision；当前 SFT 适配器明确走文本 `AutoModelForCausalLM` 路径，不声明多模态训练。实际核验混合层 LoRA 命中和模型 forward；真实 tokenizer 模板检查已独立接通，不能替代模型运行。
 4. 对真实准入数据执行 forward → backward → optimizer step → checkpoint → reload；记录 trainable 参数变化与显存。
 5. 建立原始模型独立评测后，执行短 SFT 与同步 GRPO pilot；对 rollout 缺失概率、mask 错误、非有限值 fail closed。
 6. 真实测量决定长训规模。多卡异步为另一个独立实验，不等待它才能完成单卡研究。

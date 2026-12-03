@@ -9,3 +9,11 @@ ownership of their methods, or reproduction of their reported results.
 Model weights, datasets, and third-party dependencies retain their own licenses.
 See UPSTREAMS.md and evidence/ for the inspected provenance snapshots.
 
+The MBPP ingestion recipe references Mostly Basic Python Problems (sanitized),
+Google Research; Jacob Austin et al., 2021. Dataset: CC-BY-4.0.
+Source: google-research/google-research, revision
+f82046ba5aabbbb427dbfd38a254d26bff08b533, mbpp/sanitized-mbpp.json.
+No task data are bundled. The recipe converts records, excludes prompting IDs,
+quarantines exact cross-split duplicates, and separates verifier records.
+Attribution and license links are retained in docs/data_mbpp.md and manifests.
+

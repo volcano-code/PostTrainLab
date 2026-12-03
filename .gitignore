@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
+.venv-*/
 venv/
 .env
 .env.*
@@ -12,6 +13,8 @@ outputs/
 runs/
 checkpoints/
 datasets/
+!configs/datasets/
+!configs/datasets/*.json
 *.safetensors
 *.pt
 *.pth

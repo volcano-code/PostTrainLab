@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "name": "mbpp-sanitized",
+  "repository": "google-research/google-research",
+  "path": "mbpp/sanitized-mbpp.json",
+  "revision": "f82046ba5aabbbb427dbfd38a254d26bff08b533",
+  "url": "https://raw.githubusercontent.com/google-research/google-research/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/sanitized-mbpp.json",
+  "sha256": "ca95deaa9a01ef0a6f439f88bcf0dd3db3563d22f22aad6cae04ebb9a8d8c8e9",
+  "license": "CC-BY-4.0",
+  "expected_records": 427,
+  "expected_split_counts": {"train": 120, "dev": 43, "test": 257, "prompt": 7},
+  "checked_on": "2026-12-03",
+  "attribution": {
+    "title": "Mostly Basic Python Problems (MBPP), sanitized subset",
+    "creators": "Google Research; Jacob Austin et al.",
+    "paper": "https://arxiv.org/abs/2108.07732",
+    "source_page": "https://github.com/google-research/google-research/tree/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp",
+    "split_rules": "https://github.com/google-research/google-research/blob/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/README.md",
+    "license_statement": "https://github.com/google-research/google-research/blob/f82046ba5aabbbb427dbfd38a254d26bff08b533/README.md",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "modifications": "Converted to PostTrainLab JSONL; excluded prompting IDs; quarantined exact cross-split prompt/AST-code duplicates; isolated verifier records."
+  },
+  "mirror_metadata": {
+    "dataset_id": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+    "metadata_url": "https://huggingface.co/api/datasets/google-research-datasets/mbpp",
+    "note": "Provenance cross-check only; admission consumes the pinned upstream raw JSON array."
+  }
+}
