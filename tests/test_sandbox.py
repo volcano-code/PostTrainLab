@@ -10,6 +10,7 @@ import subprocess
 import time
 import types
 import unittest
+from collections import Counter
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -33,6 +34,29 @@ class VerifierTests(unittest.TestCase):
         spec.loader.exec_module(worker)  # Definitions only; main/candidate execution is never called.
         self.assertEqual(decode_value(worker.encode_value(value)), value)
         self.assertEqual(worker.decode_value(encode_value(value)), value)
+
+    def test_worker_counter_is_plain_bounded_mapping_on_host(self):
+        worker_path = Path(__file__).resolve().parents[1] / "sandbox/python_worker.py"
+        spec = importlib.util.spec_from_file_location("worker_codec_only", worker_path)
+        worker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(worker)  # Codec definitions only; never candidate execution.
+        value = Counter([10, 10, 20, 30, 30, 30])
+        decoded = decode_value(worker.encode_value(value))
+        self.assertIs(type(decoded), dict)
+        self.assertEqual(decoded, {10: 2, 20: 1, 30: 3})
+        self.assertEqual(decode_value(worker.encode_value([value])), [decoded])
+        with self.assertRaises(WireValueError):
+            encode_value(value)  # Host still accepts exact builtin values only.
+        with self.assertRaises(WireValueError):
+            decode_value({"t": "Counter", "v": []})
+        with self.assertRaises(ValueError):
+            worker.encode_value(Counter(range(8193)))
+
+        class CustomCounter(Counter):
+            pass
+
+        with self.assertRaises(ValueError):
+            worker.encode_value(CustomCounter(value))
 
     def test_typed_wire_rejects_objects_nonfinite_duplicates_and_amplification(self):
         invalid = [
@@ -72,6 +96,30 @@ class VerifierTests(unittest.TestCase):
         ], ["import math"])
         values = {"f": 2, "z": 1 + 2j, "_sum": 3}
         self.assertTrue(plan.check(lambda name, args, kwargs: values[name])["success"])
+
+    def test_declared_builtin_name_is_candidate_and_keeps_host_comparison(self):
+        calls = []
+        plan = compile_verifier(["assert sum(10, 15) == 6"], [], candidate_names=["sum"])
+        outcome = plan.check(lambda name, args, kwargs: calls.append((name, args, kwargs)) or 6)
+        self.assertTrue(outcome["success"])
+        self.assertEqual(calls, [("sum", [10, 15], {})])
+        self.assertEqual(outcome["candidate_calls"], 1)
+        self.assertFalse(plan.check(lambda *args: 5)["success"])
+
+    def test_undeclared_builtin_stays_host_intrinsic(self):
+        calls = []
+        plan = compile_verifier(["assert sum([value(), 2]) == 3"], [], candidate_names=["value"])
+        outcome = plan.check(lambda name, args, kwargs: calls.append((name, args, kwargs)) or 0)
+        self.assertFalse(outcome["success"])
+        self.assertEqual(calls, [("value", [], {})])
+        self.assertEqual(outcome["candidate_calls"], 1)
+
+    def test_explicit_candidate_names_reject_unknown_calls_and_invalid_declarations(self):
+        for names in ([], ["different"], ["f", "f"], ["__import__"], ["class"], [1], "f"):
+            with self.subTest(names=names):
+                self.assertTrue(validate_verifier(["assert f() == 1"], [], candidate_names=names))
+        self.assertEqual(validate_verifier(["assert f() == 1"], [], candidate_names=["f"]), [])
+        self.assertEqual(validate_verifier(["assert f() == 1"], []), [])
 
     def test_expected_outputs_and_assertion_text_never_enter_candidate_call(self):
         observed = []
@@ -120,6 +168,17 @@ class DockerPolicyTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertEqual(result["status"], "infrastructure_error")
         self.assertFalse(result["candidate_executed"])
+        process.assert_not_called()
+
+    def test_unknown_declared_interface_fails_before_docker_preflight(self):
+        sandbox = DockerSandbox({"image": IMAGE})
+        with patch.object(sandbox, "preflight") as preflight, \
+             patch("posttrainlab.sandbox.subprocess.Popen") as process:
+            result = sandbox.run("def f(): return 1", ["assert f() == 1"], [], candidate_names=[])
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "unsupported_verifier")
+        self.assertFalse(result["candidate_executed"])
+        preflight.assert_not_called()
         process.assert_not_called()
 
     def test_preflight_inspects_resource_enforcement_image_and_implementation(self):

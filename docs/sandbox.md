@@ -12,7 +12,11 @@
 
 传输使用带类型标签的 JSON，支持有限的 `None`、bool、int、有限 float/complex、str、list、tuple、set、frozenset、dict。宿主机不反序列化 pickle，也不根据返回值调用任意构造器、属性或方法。解码限制为深度 32、8,192 个节点、累计 65,536 个文本字符和 4,096 位整数；容器附加输出还受到独立字节上限约束。
 
+容器内允许精确的标准库 `collections.Counter` 返回值，并按其键值项编码为普通 `dict`（MBPP 任务 88）。转换沿用相同的深度、节点和文本限制；不扩展宿主类型集合，不恢复 Counter 类或其他自定义对象，也不接受任意 mapping 子类。
+
 断言语言支持固定的字面量、容器、比较、布尔运算、有限算术、命名候选函数调用及少量纯函数，例如 `set`、`sum`、`math.isclose`。乘方、移位、序列重复在分配前检查预算，防止候选返回值诱导宿主机进行不受限计算。任意属性遍历、导入执行、推导式、lambda、赋值和语句块不属于该协议。协议不支持的测试在执行整个评测前拒绝；不会静默过滤它们。
+
+候选函数名由冻结的公开函数签名确定，作为 `candidate_names` 显式传给验证器；不会读取模型输出中的定义来改变评分规则。简单函数调用优先匹配该列表，因此任务 126 的 `sum(a, b)` 调用容器中的候选函数；列表只含 `value` 时，`sum([value(), 2])` 的 `sum` 仍在宿主按内置函数计算，候选修改 builtins 不影响评分。显式列表模式拒绝未声明且不在纯函数白名单中的调用。底层 API 的 `None` 默认值仅保留独立调用者的隐式非内置候选名兼容行为，冻结评测使用显式列表。
 
 当前静态检查覆盖固定 MBPP sanitized 的全部 427 条原始任务。任务 124 的复数由有限 complex 类型支持；任务 798 的 `_sum` 是普通候选函数；开发任务 596 的 `sys.getsizeof` 是唯一允许的 sys 调用，且只作用于已解码的内置值。它依赖 CPython 版本与架构，因此报告保留控制器 Python、实现名称、机器架构和指针位数；跨平台大小结果不能直接比较。
 
@@ -48,7 +52,8 @@ Docker 官方参考：[运行容器](https://docs.docker.com/engine/containers/r
 ```python
 backend = DockerSandbox(protocol["sandbox"])
 readiness = backend.preflight()
-outcome = backend.run(candidate_code, test_list, test_imports)
+outcome = backend.run(candidate_code, test_list, test_imports,
+                      candidate_names=frozen_public_function_names)
 ```
 
 `ok` 表示验证器与基础设施有效，`success` 表示所有断言通过。候选错误的 `ok=true, success=false` 仍占完整评测分母；`infrastructure_error` 和 `unsupported_verifier` 的 `ok=false` 使整体能力指标失效。状态不混用。
@@ -63,4 +68,4 @@ python scripts/check_sandbox.py \
   --output outputs/sandbox-report.json
 ```
 
-该检查要求干净且已提交的源码、新报告路径和已拉取的固定镜像。它测试正确/错误返回、复杂类型、提前退出零、伪造判定、修改 builtins、无限循环、输出洪泛、内存上限、非 root/零 capabilities、无网络接口、只读根目录、宿主 canary 隔离、PID 上限及固定 hash seed。所有候选片段都经 Docker 执行。单元测试的 mock/管道消息与真实 Docker 检查分开；真实检查成功也仅证明相应软件约束，不是模型能力成绩。
+该检查要求干净且已提交的源码、新报告路径和已拉取的固定镜像。它测试正确/错误返回、复杂类型、Counter 返回、候选与内置函数同名、提前退出零、伪造判定、修改 builtins、无限循环、输出洪泛、内存上限、非 root/零 capabilities、无网络接口、只读根目录、宿主 canary 隔离、PID 上限及固定 hash seed。所有候选片段都经 Docker 执行。单元测试的 mock/管道消息与真实 Docker 检查分开；真实检查成功也仅证明相应软件约束，不是模型能力成绩。

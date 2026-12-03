@@ -320,7 +320,8 @@ class DockerSandbox:
             self._ready["image_id"], "python", "-P", "-s", "-S", "-B", "-u", "/worker.py",
         ]
 
-    def run(self, code: str, tests: list[str], imports: list[str]) -> dict:
+    def run(self, code: str, tests: list[str], imports: list[str], *,
+            candidate_names: list[str] | None = None) -> dict:
         started = time.monotonic()
         result = {"ok": False, "success": False, "status": "infrastructure_error",
                   "tests_passed": 0, "tests_total": len(tests) if isinstance(tests, list) else 0,
@@ -333,7 +334,7 @@ class DockerSandbox:
         created = creation_attempted = False
         try:
             try:
-                plan = compile_verifier(tests, imports)
+                plan = compile_verifier(tests, imports, candidate_names=candidate_names)
             except (UnsupportedVerifier, ValueError, TypeError, RecursionError) as exc:
                 result.update(status="unsupported_verifier", errors=[str(exc)])
                 return result

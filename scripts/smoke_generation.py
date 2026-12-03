@@ -86,6 +86,7 @@ def main() -> int:
         public_path.write_text("".join(json.dumps(task) + "\n" for task in tasks))
         protocol = {
             "schema_version": 1, "name": "mbpp-sanitized-signatures-v1", "attempts_per_task": 1,
+            "candidate_name_resolution": "frozen-public-signatures-first-v1",
             "generation": profile["generation"],
             "sandbox": {"image": "sha256:" + "0" * 64, "memory_mb": 256, "pids_limit": 32,
                         "output_bytes": 65536, "wall_time_seconds": 5, "cpus": 1},

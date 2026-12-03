@@ -28,6 +28,7 @@ def write_jsonl(path, values):
 def protocol():
     return {
         "schema_version": 1, "name": "mbpp-sanitized-signatures-v1", "attempts_per_task": 1,
+        "candidate_name_resolution": "frozen-public-signatures-first-v1",
         "generation": {"do_sample": False, "enable_thinking": False, "max_new_tokens": 512, "max_prompt_tokens": 2048, "seed": 17},
         "sandbox": {"image": "python@sha256:" + "a" * 64, "wall_time_seconds": 5, "memory_mb": 256, "cpus": 1, "pids_limit": 32, "output_bytes": 65536},
     }
@@ -37,6 +38,7 @@ class FakeSandbox:
     def __init__(self, outcomes=None, preflight=True, on_run=None):
         self.calls = []
         self.preflight_calls = 0
+        self.candidate_names = []
         self.outcomes = outcomes or []
         self.ready = preflight
         self.on_run = on_run
@@ -46,8 +48,9 @@ class FakeSandbox:
         return {"ok": self.ready, "evidence_level": "unit_test_mock", "image_id": "sha256:" + "2" * 64,
                 "implementation_sha256": "3" * 64}
 
-    def run(self, code, tests, imports):
+    def run(self, code, tests, imports, *, candidate_names=None):
         self.calls.append((code, tests, imports))
+        self.candidate_names.append(candidate_names)
         if self.on_run:
             self.on_run()
         if self.outcomes:
@@ -71,6 +74,7 @@ class CodeEvaluationTests(unittest.TestCase):
         write_json(raw_path, raw)
         source.update(sha256=file_sha256(raw_path), expected_records=4,
                       expected_split_counts={"train": 1, "dev": 1, "test": 2, "prompt": 0})
+        self.source = source
         self.admission_dir = self.root / "admitted"
         result = import_mbpp(raw_path, self.admission_dir, source)
         self.assertTrue(result["ok"], result)
@@ -138,6 +142,46 @@ class CodeEvaluationTests(unittest.TestCase):
         for secret in ("secret", "SECRET", "helper", "return"):
             self.assertNotIn(secret, result)
 
+    def test_builtin_spelled_candidate_is_frozen_without_shadowing_real_builtin_calls(self):
+        raw = json.loads((self.root / "raw.json").read_text())
+        raw[0].update(code="def sum(a, b):\n    return a + b\n",
+                      test_list=["assert sum(1, 2) == 3"])
+        raw[1].update(code="def value():\n    return 1\n",
+                      test_list=["assert sum([value(), 2]) == 3"])
+        raw_path = self.root / "shadow-raw.json"
+        write_json(raw_path, raw)
+        source = {**self.source, "sha256": file_sha256(raw_path)}
+        admitted = self.root / "shadow-admitted"
+        self.assertTrue(import_mbpp(raw_path, admitted, source)["ok"])
+        bundle = self.root / "shadow-bundle"
+        prepared = prepare_eval_bundle(admitted / "admission_manifest.json", self.protocol, bundle)
+        self.assertTrue(prepared["ok"], prepared)
+        _, public, private = load_eval_bundle(bundle / "bundle_manifest.json", include_private=True)
+        self.assertEqual([row["candidate_names"] for row in private], [["sum"], ["value"]])
+        self.assertIn("def sum(a, b):", public[0]["prompt"])
+        self.assertNotIn("def sum", public[1]["prompt"])
+
+    def test_private_candidate_names_must_match_public_signatures_even_if_files_are_rehashed(self):
+        path = self.bundle_dir / "verifiers.jsonl"
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        rows[0]["candidate_names"] = ["sum"]
+        write_jsonl(path, rows)
+        manifest = json.loads(self.bundle.read_text())
+        manifest["files"]["verifiers.jsonl"]["sha256"] = file_sha256(path)
+        manifest.pop("bundle_id")
+        manifest["bundle_id"] = canonical_sha256(manifest)
+        write_json(self.bundle, manifest)
+        with self.assertRaisesRegex(ValueError, "candidate names"):
+            load_eval_bundle(self.bundle, include_private=True)
+
+    def test_legacy_protocol_without_explicit_candidate_resolution_is_rejected(self):
+        legacy = protocol()
+        legacy.pop("candidate_name_resolution")
+        write_json(self.protocol, legacy)
+        result = prepare_eval_bundle(self.admission, self.protocol, self.root / "legacy")
+        self.assertFalse(result["ok"])
+        self.assertIn("candidate name resolution", result["errors"][0])
+
     def test_generation_loader_does_not_require_or_read_private_file(self):
         (self.bundle_dir / "verifiers.jsonl").unlink()
         manifest, public, private = load_eval_bundle(self.bundle, include_private=False)
@@ -193,6 +237,7 @@ class CodeEvaluationTests(unittest.TestCase):
         self.assertEqual(result["metrics"]["pass_at_1"], .5)
         self.assertFalse(result["model_quality_evaluated"])
         self.assertEqual(len(backend.calls), 2)
+        self.assertEqual(backend.candidate_names, [["solve_11"], ["solve_12"]])
         self.assertTrue((self.output / "evaluation_manifest.json").is_file())
         self.assertNotIn("def solve", (self.output / "results.jsonl").read_text())
 

@@ -126,6 +126,8 @@ def validate_eval_protocol(protocol: Any) -> list[str]:
         errors.append("protocol schema_version must be 1")
     if protocol.get("name") != "mbpp-sanitized-signatures-v1":
         errors.append("protocol name must disclose the derived signature-public MBPP protocol")
+    if protocol.get("candidate_name_resolution") != "frozen-public-signatures-first-v1":
+        errors.append("protocol must declare frozen-public-signatures-first-v1 candidate name resolution")
     if type(protocol.get("attempts_per_task")) is not int or protocol["attempts_per_task"] != 1:
         errors.append("exactly one preselected attempt per task is required")
     generation = protocol.get("generation")
@@ -198,6 +200,26 @@ def public_signatures(reference: str, tests: list[str]) -> str:
     return "\n\n".join(signatures)
 
 
+def _candidate_names_from_prompt(prompt: str) -> list[str]:
+    """Recover only the frozen interface declarations, never candidate source."""
+    opening = "Required public function interface(s):\n```python\n"
+    closing = _PROMPT.split("{signatures}", 1)[1]
+    _, marker, tail = prompt.rpartition(opening)
+    if not marker or not tail.endswith(closing):
+        raise ValueError("public task lacks its frozen signature interface block")
+    module = ast.parse(tail[:-len(closing)])
+    names = []
+    for node in module.body:
+        if (not isinstance(node, ast.FunctionDef) or node.decorator_list or node.returns is not None
+                or len(node.body) != 1 or not isinstance(node.body[0], ast.Expr)
+                or not isinstance(node.body[0].value, ast.Constant) or node.body[0].value.value is not Ellipsis):
+            raise ValueError("public interface block must contain only sanitized function signatures")
+        names.append(node.name)
+    if not names or len(set(names)) != len(names):
+        raise ValueError("public interface names must be nonempty and unique")
+    return names
+
+
 def prepare_eval_bundle(admission_path: Path, protocol_path: Path, output_dir: Path, *, split: str = "test") -> dict:
     """Freeze an entire admitted split; never sample, repair, or silently omit tasks."""
     output = Path(output_dir)
@@ -257,15 +279,18 @@ def prepare_eval_bundle(admission_path: Path, protocol_path: Path, output_dir: P
                     or source["license"] != admission["source"]["license"]
                     or row.get("upstream_task_id") != verifier["task_id"]):
                 raise ValueError("task provenance differs from its admitted source/verifier")
-            verifier_errors = validate_verifier(verifier["test_list"], verifier["test_imports"])
+            prompt = _PROMPT.format(description=row["prompt"], signatures=public_signatures(row["answer"], verifier["test_list"]))
+            candidate_names = _candidate_names_from_prompt(prompt)
+            verifier_errors = validate_verifier(verifier["test_list"], verifier["test_imports"],
+                                                candidate_names=candidate_names)
             if verifier_errors:
                 raise ValueError(f"unsupported verifier for {row['id']}: " + "; ".join(verifier_errors))
-            prompt = _PROMPT.format(description=row["prompt"], signatures=public_signatures(row["answer"], verifier["test_list"]))
             item = {"task_id": row["id"], "task_family": row["task_family"], "split": split, "prompt": prompt}
             item["task_sha256"] = canonical_sha256(item)
             public.append(item)
             private_output.append({"task_id": row["id"], "split": split,
-                                   "test_list": verifier["test_list"], "test_imports": verifier["test_imports"]})
+                                   "test_list": verifier["test_list"], "test_imports": verifier["test_imports"],
+                                   "candidate_names": candidate_names})
         tracked = {admission_path: admission_hash, Path(protocol_path).resolve(): protocol_file_hash,
                    source_entry["path"]: source_hash, verifier_path: verifier_hash}
         if _input_changes(tracked):
@@ -352,8 +377,11 @@ def load_eval_bundle(manifest_path: Path, *, include_private: bool = False) -> t
         if [row.get("task_id") for row in private] != ids or any(row.get("split") != manifest["split"] for row in private):
             raise ValueError("private verifier task set/order differs from frozen bundle")
         from .verifier import validate_verifier
-        for row in private:
-            errors = validate_verifier(row.get("test_list"), row.get("test_imports"))
+        for task, row in zip(public, private, strict=True):
+            declared = row.get("candidate_names")
+            if declared != _candidate_names_from_prompt(task["prompt"]):
+                raise ValueError("private candidate names differ from the frozen public interface")
+            errors = validate_verifier(row.get("test_list"), row.get("test_imports"), candidate_names=declared)
             if errors:
                 raise ValueError("unsupported private verifier: " + "; ".join(errors))
     return manifest, public, private
@@ -568,7 +596,8 @@ def evaluate_candidates(bundle_manifest_path: Path, predictions_path: Path, gene
             except (ValueError, SyntaxError, UnicodeError, RecursionError):
                 outcome = {"ok": True, "success": False, "status": "syntax_error", "wall_seconds": 0.0}
             else:
-                outcome = sandbox.run(code, verifier["test_list"], verifier["test_imports"])
+                outcome = sandbox.run(code, verifier["test_list"], verifier["test_imports"],
+                                      candidate_names=verifier["candidate_names"])
             if not isinstance(outcome, dict) or outcome.get("ok") is not True:
                 raise RuntimeError(f"isolated evaluation infrastructure/verifier failed for {task['task_id']}")
             status = outcome.get("status")

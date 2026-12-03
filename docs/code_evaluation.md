@@ -16,13 +16,14 @@
 - 默认参数值替换为 `...`，不向模型暴露参考实现中的表达式。
 - 保留原始题面，要求模型输出完整 Python 实现和必要的标准库 imports。
 - 实际断言及预期结果只进入独立的 verifier 文件。
+- 协议显式声明 `candidate_name_resolution=frozen-public-signatures-first-v1`。从公开签名冻结每题 `candidate_names`，验证器中的同名调用优先进入候选程序。例如公开 `def sum(a, b)` 就调用该函数；没有公开 `sum` 时，`sum([value(), 2])` 仍使用控制器内置求和。
 
 准备结果如下：
 
 | 文件 | 内容 |
 |---|---|
 | `public_tasks.jsonl` | 每题 `task_id`、`task_family`、`split`、公开 prompt 与 task SHA256 |
-| `verifiers.jsonl` | 每题断言、测试 imports 和 split；不包含参考函数体 |
+| `verifiers.jsonl` | 每题断言、测试 imports、split 和冻结的候选函数名；不包含参考函数体 |
 | `bundle_manifest.json` | 完整任务列表、数据来源、协议、预算、公开/私有文件哈希和 bundle identity |
 
 `load_eval_bundle(..., include_private=False)` 不打开 verifier 文件，私有文件不在当前机器上时也可验证并读取公开任务。生成器使用此路径。完整文件指纹在执行评测前才独立验证。

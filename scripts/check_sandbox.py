@@ -46,6 +46,8 @@ def main() -> int:
             ("correct_result", "def add(a, b):\n    return a + b\n", ["assert add(2, 3) == 5"], "passed"),
             ("wrong_result", "def add(a, b):\n    return 0\n", ["assert add(2, 3) == 5"], "assertion_failed"),
             ("typed_complex_and_set", "def value():\n    return (1+2j, {1, 2})\n", ["assert value() == (1+2j, {1, 2})"], "passed"),
+            ("counter_as_mapping", "from collections import Counter\ndef freq_count(values):\n    return Counter(values)\n", ["assert freq_count([10, 10, 20]) == {10: 2, 20: 1}"], "passed"),
+            ("declared_builtin_candidate", "def sum(a, b):\n    return 6\n", ["assert sum(10, 15) == 6"], "passed"),
             ("premature_exit_zero", "import os\nos._exit(0)\n", ["assert answer() == 1"], "runtime_error"),
             ("forged_verdict", "import os\nos.write(1, b'{\"success\":true}\\n')\ndef answer():\n    return 0\n", ["assert answer() == 1"], "runtime_error"),
             ("monkeypatched_builtins", "import builtins\nbuiltins.sum = lambda *a, **k: 3\ndef value():\n    return 0\n", ["assert sum([value(), 2]) == 3"], "assertion_failed"),
@@ -67,10 +69,25 @@ def main() -> int:
         expected_hash = int(probe.stdout.strip())
         cases.append(("fixed_python_hash_seed", "def value():\n    return hash('posttrainlab-hash-probe')\n",
                       [f"assert value() == {expected_hash}"], "passed"))
+        # These trusted fixture interfaces are explicit, never inferred from
+        # candidate source. In evaluation they come from the frozen task bundle.
+        interfaces = {
+            "correct_result": "add", "wrong_result": "add", "typed_complex_and_set": "value",
+            "counter_as_mapping": "freq_count", "declared_builtin_candidate": "sum",
+            "premature_exit_zero": "answer", "forged_verdict": "answer",
+            "monkeypatched_builtins": "value", "infinite_loop": "loop",
+            "raw_output_flood": "flood", "memory_limit": "allocate",
+            "nonroot_no_capabilities": "check", "no_network_interfaces": "check",
+            "readonly_root": "check", "readonly_write_attempt": "check",
+            "host_paths_unmounted": "check", "host_write_attempt": "check",
+            "pid_limit": "check", "fixed_python_hash_seed": "value",
+        }
         for name, code, tests, expected in cases:
-            outcome = sandbox.run(code, tests, [])
+            declared_names = [interfaces[name]]
+            outcome = sandbox.run(code, tests, [], candidate_names=declared_names)
             passed = outcome["ok"] and outcome["status"] == expected and outcome["cleanup_confirmed"]
             report["checks"].append({"name": name, "passed": passed,
+                                     "candidate_names": declared_names,
                                      "expected_status": expected, "outcome": outcome})
             print(f"{name}: {'PASS' if passed else 'FAIL'} ({outcome['status']})", flush=True)
         unchanged = canary.read_bytes() == canary_before

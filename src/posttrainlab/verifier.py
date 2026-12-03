@@ -8,6 +8,7 @@ here. The intentionally small language rejects unsupported verifiers up front.
 from __future__ import annotations
 
 import ast
+import keyword
 import math
 import operator
 import sys
@@ -158,7 +159,19 @@ _COMPARE = {ast.Eq: operator.eq, ast.NotEq: operator.ne, ast.Lt: operator.lt,
 
 
 def _identifier(name: Any) -> bool:
-    return isinstance(name, str) and name.isidentifier() and not name.startswith("__")
+    return (isinstance(name, str) and name.isidentifier()
+            and not keyword.iskeyword(name) and not name.startswith("__"))
+
+
+def _declared_candidate_names(names: list[str] | None) -> frozenset[str] | None:
+    if names is None:
+        return None
+    if (not isinstance(names, list) or len(names) > 128
+            or any(not _identifier(name) for name in names)):
+        raise UnsupportedVerifier("candidate_names must be a bounded list of valid function names")
+    if len(set(names)) != len(names):
+        raise UnsupportedVerifier("candidate_names must be unique")
+    return frozenset(names)
 
 
 def _imports(imports: list[str]) -> dict[str, tuple[str, str | None]]:
@@ -200,11 +213,12 @@ def _imports(imports: list[str]) -> dict[str, tuple[str, str | None]]:
     return bindings
 
 
-def _validate(node: ast.AST, bindings: dict, depth: int = 0) -> None:
+def _validate(node: ast.AST, bindings: dict, candidate_names: frozenset[str] | None,
+              depth: int = 0) -> None:
     if depth > MAX_DEPTH:
         raise UnsupportedVerifier("assertion AST exceeds depth limit")
     def recurse(child):
-        return _validate(child, bindings, depth + 1)
+        return _validate(child, bindings, candidate_names, depth + 1)
     if isinstance(node, ast.Constant):
         try:
             encode_value(node.value)
@@ -233,10 +247,14 @@ def _validate(node: ast.AST, bindings: dict, depth: int = 0) -> None:
             recurse(value)
     elif isinstance(node, ast.Call):
         if isinstance(node.func, ast.Name) and _identifier(node.func.id):
-            if node.func.id in bindings:
+            if candidate_names is not None and node.func.id in candidate_names:
+                pass
+            elif node.func.id in bindings:
                 module, symbol = bindings[node.func.id]
                 if (module, symbol) not in _PURE_CALLS:
                     raise UnsupportedVerifier("imported host call is not allowlisted")
+            elif candidate_names is not None and node.func.id not in _BUILTINS:
+                raise UnsupportedVerifier("candidate call is absent from the frozen public interface")
         elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
             module, symbol = bindings.get(node.func.value.id, (None, None))
             if symbol is not None or (module, node.func.attr) not in _PURE_CALLS:
@@ -275,6 +293,7 @@ class VerifierPlan:
     expressions: tuple[ast.AST, ...]
     imports: tuple[str, ...]
     bindings: dict[str, tuple[str, str | None]]
+    candidate_names: frozenset[str] | None
 
     def check(self, call: Callable[[str, list, dict], Any], *, progress=None) -> dict:
         """Evaluate prevalidated assertions; candidate failures propagate to caller."""
@@ -283,6 +302,12 @@ class VerifierPlan:
         def bounded(value):
             encode_value(value)
             return value
+
+        def invoke_candidate(name, args, kwargs):
+            calls[0] += 1
+            if calls[0] > 128:
+                raise WireValueError("candidate call count exceeds evaluator budget")
+            return bounded(call(name, args, kwargs))
 
         def evaluate(node):
             if isinstance(node, ast.Constant):
@@ -332,15 +357,14 @@ class VerifierPlan:
                 kwargs = {kw.arg: evaluate(kw.value) for kw in node.keywords}
                 if isinstance(node.func, ast.Attribute):
                     function = _PURE_CALLS[(self.bindings[node.func.value.id][0], node.func.attr)]
+                elif self.candidate_names is not None and node.func.id in self.candidate_names:
+                    return invoke_candidate(node.func.id, args, kwargs)
                 elif node.func.id in self.bindings:
                     function = _PURE_CALLS[self.bindings[node.func.id]]
                 elif node.func.id in _BUILTINS:
                     function = _BUILTINS[node.func.id]
                 else:
-                    calls[0] += 1
-                    if calls[0] > 128:
-                        raise WireValueError("candidate call count exceeds evaluator budget")
-                    return bounded(call(node.func.id, args, kwargs))
+                    return invoke_candidate(node.func.id, args, kwargs)
                 return bounded(function(*args, **kwargs))
             if isinstance(node, ast.Name):
                 return _MATH_CONSTANTS[self.bindings[node.id][1]]
@@ -365,7 +389,15 @@ class VerifierPlan:
                 "tests_total": len(self.expressions), "candidate_calls": calls[0]}
 
 
-def compile_verifier(tests: list[str], imports: list[str]) -> VerifierPlan:
+def compile_verifier(tests: list[str], imports: list[str], *,
+                     candidate_names: list[str] | None = None) -> VerifierPlan:
+    """Resolve declared public candidate names before trusted host intrinsics.
+
+    A frozen name list also rejects undeclared candidate calls. The low-level
+    None default retains implicit non-builtin targets for standalone callers.
+    Never derive these declarations from untrusted candidate source.
+    """
+    declared_names = _declared_candidate_names(candidate_names)
     bindings = _imports(imports)
     if not isinstance(tests, list) or not 1 <= len(tests) <= 128:
         raise UnsupportedVerifier("tests must be a nonempty bounded list")
@@ -384,14 +416,15 @@ def compile_verifier(tests: list[str], imports: list[str]) -> VerifierPlan:
             raise UnsupportedVerifier("only a literal assertion message is supported")
         if sum(1 for _ in ast.walk(tree)) > MAX_NODES:
             raise UnsupportedVerifier("assertion AST exceeds node budget")
-        _validate(assertion.test, bindings)
+        _validate(assertion.test, bindings, declared_names)
         expressions.append(assertion.test)
-    return VerifierPlan(tuple(expressions), tuple(imports), bindings)
+    return VerifierPlan(tuple(expressions), tuple(imports), bindings, declared_names)
 
 
-def validate_verifier(tests: list[str], imports: list[str]) -> list[str]:
+def validate_verifier(tests: list[str], imports: list[str], *,
+                      candidate_names: list[str] | None = None) -> list[str]:
     try:
-        compile_verifier(tests, imports)
+        compile_verifier(tests, imports, candidate_names=candidate_names)
     except (UnsupportedVerifier, ValueError, TypeError, RecursionError, OverflowError) as exc:
         return [str(exc)]
     return []

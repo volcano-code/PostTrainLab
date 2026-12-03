@@ -7,6 +7,7 @@ or expected outputs. Responses are untrusted values, not a pass/fail authority.
 from __future__ import annotations
 
 import contextlib
+from collections import Counter
 import io
 import json
 import math
@@ -51,11 +52,13 @@ def encode_value(value, depth=0, budget=None):
         if len(value) > MAX_NODES:
             raise ValueError("sequence limit")
         return {"t": kind.__name__, "v": [encode_value(v, depth + 1, budget) for v in value]}
-    if kind is dict:
+    if kind in (dict, Counter):
         if len(value) > MAX_NODES:
             raise ValueError("mapping limit")
+        # Exact stdlib Counter values (MBPP task 88) cross as plain mapping
+        # entries. No custom objects/classes are reconstructed on the host.
         return {"t": "dict", "v": [[encode_value(k, depth + 1, budget),
-                                      encode_value(v, depth + 1, budget)] for k, v in value.items()]}
+                                      encode_value(v, depth + 1, budget)] for k, v in dict.items(value)]}
     raise ValueError("unsupported return type")
 
 
