@@ -1,4 +1,4 @@
-name: PostTrainLab integrity and SFT
+name: PostTrainLab training and isolated evaluation
 
 on:
   push:
@@ -70,8 +70,12 @@ jobs:
           posttrainlab --output outputs/sft-preflight.json sft --config configs/qwen35_2b_sft_pilot.json --admission datasets/mbpp_sanitized_v1/admission_manifest.json --run-dir runs/qwen35-2b-sft-pilot --check-only
       - name: Verify real CPU updates and adapter reload
         run: python scripts/smoke_sft.py --output-dir outputs/sft-cpu-smoke
+      - name: Verify real CPU generation and frozen budgets
+        run: python scripts/smoke_generation.py --output-dir outputs/generation-cpu-smoke
       - name: Verify pinned Qwen tokenizer against admitted train and dev
         run: python scripts/check_sft_tokenizer.py --config configs/qwen35_2b_sft_pilot.json --admission datasets/mbpp_sanitized_v1/admission_manifest.json --output-dir outputs/qwen35-tokenizer
+      - name: Verify real Qwen generation metadata without loading weights
+        run: python scripts/check_generation_metadata.py --config configs/qwen35_2b_generation.json --output outputs/qwen35-generation-metadata.json
       - name: Upload measured software and admission reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -84,7 +88,50 @@ jobs:
             outputs/sft-preflight.json
             outputs/sft-cpu-smoke/smoke_result.json
             outputs/sft-cpu-smoke/training/sft_result.json
+            outputs/generation-cpu-smoke/smoke_result.json
+            outputs/generation-cpu-smoke/first/generation_manifest.json
             outputs/qwen35-tokenizer/tokenizer_result.json
+            outputs/qwen35-generation-metadata.json
             datasets/mbpp_sanitized_v1/admission_manifest.json
+          if-no-files-found: warn
+
+  code-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install the dependency-free controller
+        run: python -m pip install -e .
+      - name: Pull the immutable Python sandbox image
+        run: docker pull python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
+      - name: Verify real isolation and adversarial failure handling
+        run: python scripts/check_sandbox.py --protocol configs/mbpp_code_eval_v1.json --output outputs/sandbox-report.json
+      - name: Admit the complete pinned public corpus
+        run: |
+          posttrainlab fetch-data --source configs/datasets/mbpp_sanitized.json --destination datasets/raw/mbpp-sanitized.json
+          posttrainlab prepare-data --source configs/datasets/mbpp_sanitized.json --raw datasets/raw/mbpp-sanitized.json --destination datasets/mbpp_sanitized_v1
+          cmp datasets/mbpp_sanitized_v1/admission_manifest.json evidence/mbpp-admission-2026-12-03.json
+      - name: Execute every held-out reference solution in isolated containers
+        run: python scripts/check_code_eval.py --admission datasets/mbpp_sanitized_v1/admission_manifest.json --protocol configs/mbpp_code_eval_v1.json --output-dir outputs/reference-test
+      - name: Upload actual isolation and verifier evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phase2-isolated-evaluation
+          retention-days: 30
+          path: |
+            outputs/sandbox-report.json
+            outputs/reference-test/reference_check.json
+            outputs/reference-test/bundle/bundle_manifest.json
+            outputs/reference-test/reference_generation_manifest.json
+            outputs/reference-test/evaluation/evaluation_manifest.json
+            outputs/reference-test/evaluation/results.jsonl
           if-no-files-found: warn
 

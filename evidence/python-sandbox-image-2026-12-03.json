@@ -1,0 +1,12 @@
+{
+  "repository": "docker.io/library/python",
+  "tag_observed": "3.12-slim-bookworm",
+  "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+  "platform": "linux/amd64",
+  "index_digest": "sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64",
+  "manifest_digest": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+  "config_digest": "sha256:f4a31709c79ea38eafccf1234211e87d36625b5f9752d3df28319b43b48c0f23",
+  "source_url": "https://registry-1.docker.io/v2/library/python/manifests/3.12-slim-bookworm",
+  "registry": "https://registry-1.docker.io",
+  "observed_on": "2026-12-03"
+}

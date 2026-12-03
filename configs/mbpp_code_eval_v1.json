@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "mbpp-sanitized-signatures-v1",
+  "dataset_protocol": "mbpp-sanitized-official-splits-dedup-v1",
+  "attempts_per_task": 1,
+  "generation": {
+    "do_sample": false,
+    "max_new_tokens": 512,
+    "max_prompt_tokens": 2048,
+    "enable_thinking": false,
+    "seed": 20261203
+  },
+  "public_interface": "original prompt and top-level function signatures; no function bodies, reference answers or assertions",
+  "code_extraction": "one complete python fence or parseable raw Python; no repair or retries",
+  "verifier": "restricted AST assertions on controller; candidate-only typed JSON RPC in a container",
+  "sandbox": {
+    "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "wall_time_seconds": 5,
+    "memory_mb": 256,
+    "cpus": 1,
+    "pids_limit": 32,
+    "output_bytes": 65536
+  },
+  "scope": "Derived historical public coding protocol, not an unchanged official MBPP score. Task-level intervals do not measure training-seed variation or remove task dependence."
+}

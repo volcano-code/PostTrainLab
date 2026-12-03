@@ -72,6 +72,28 @@ def main(argv: list[str] | None = None) -> int:
     sft.add_argument("--admission", type=Path, required=True)
     sft.add_argument("--run-dir", type=Path, required=True)
     sft.add_argument("--check-only", action="store_true")
+    sandbox_check = commands.add_parser("sandbox-doctor", help="verify the isolated Docker execution backend")
+    sandbox_check.add_argument("--protocol", type=Path, required=True)
+    eval_prepare = commands.add_parser("prepare-code-eval", help="freeze public tasks and separate verifiers")
+    eval_prepare.add_argument("--admission", type=Path, required=True)
+    eval_prepare.add_argument("--protocol", type=Path, required=True)
+    eval_prepare.add_argument("--output-dir", type=Path, required=True)
+    eval_prepare.add_argument("--split", choices=("test", "dev"), default="test")
+    gen_check = commands.add_parser("check-generation-config")
+    gen_check.add_argument("path", type=Path)
+    generate = commands.add_parser("generate-code", help="generate one immutable-budget candidate per public task")
+    generate.add_argument("--config", type=Path, required=True)
+    generate.add_argument("--bundle", type=Path, required=True)
+    generate.add_argument("--run-dir", type=Path, required=True)
+    code_eval = commands.add_parser("evaluate-code", help="evaluate the complete frozen split in isolated containers")
+    code_eval.add_argument("--bundle", type=Path, required=True)
+    code_eval.add_argument("--predictions", type=Path, required=True)
+    code_eval.add_argument("--generation-manifest", type=Path, required=True)
+    code_eval.add_argument("--output-dir", type=Path, required=True)
+    code_eval.add_argument("--allow-fixture", action="store_true")
+    compare = commands.add_parser("compare-code-eval", help="paired comparison under matching tasks and budgets")
+    compare.add_argument("left", type=Path)
+    compare.add_argument("right", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == "doctor":
@@ -100,6 +122,26 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "sft":
             from .training_run import launch_sft
             result = launch_sft(args.config, args.admission, args.run_dir, check_only=args.check_only)
+        elif args.command == "sandbox-doctor":
+            from .sandbox import DockerSandbox
+            result = DockerSandbox(_read(args.protocol)["sandbox"]).preflight()
+        elif args.command == "prepare-code-eval":
+            from .code_eval import prepare_eval_bundle
+            result = prepare_eval_bundle(args.admission, args.protocol, args.output_dir, split=args.split)
+        elif args.command == "check-generation-config":
+            from .generation import validate_generation_config
+            errors = validate_generation_config(_read(args.path))
+            result = {"ok": not errors, "errors": errors, "model_execution_verified": False}
+        elif args.command == "generate-code":
+            from .generation import generate_candidates
+            result = generate_candidates(args.config, args.bundle, args.run_dir)
+        elif args.command == "evaluate-code":
+            from .code_eval import evaluate_candidates
+            result = evaluate_candidates(args.bundle, args.predictions, args.generation_manifest,
+                                         args.output_dir, allow_fixture=args.allow_fixture)
+        elif args.command == "compare-code-eval":
+            from .comparison import compare_evaluations
+            result = compare_evaluations(args.left, args.right)
         elif args.command == "plan":
             head, dirty = code_checkout()
             result = build_run_manifest(_read(args.config), args.data, _read(args.protocol),

@@ -217,7 +217,9 @@ class SFTAdmissionTests(unittest.TestCase):
         self.assertEqual(report["status"], "failed")
         self.assertFalse(report["training_executed"])
         self.assertFalse(report["model_quality_evaluated"])
-        self.assertEqual(report["consumed_ids"], {"train": ["train-id"], "dev": ["dev-id"]})
+        self.assertEqual(report["admitted_ids"], {"train": ["train-id"], "dev": ["dev-id"]})
+        self.assertEqual(report["consumed_ids"], {"train": [], "dev": []})
+        self.assertEqual(report["cost"]["forwards"]["train"]["examples"], 0)
         self.assertFalse((self.output / "sft_result.json.tmp").exists())
         self.assertEqual(original, config())
 

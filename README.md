@@ -4,11 +4,11 @@
 
 面向大模型算法研究的可复现实验项目：在固定生成 token、工具调用和训练计算预算下，研究后训练如何提升多轮任务成功率、失败恢复与泛化能力。
 
-## 当前状态：Phase 1 数据准入与 SFT 集成
+## 当前状态：数据、SFT 与隔离评测链路
 
-在 Phase 0 的数据、轨迹、评测和实验身份检查之上，已实现真实公开数据准入、**TRL v1.19.0 的 SFT 训练适配器**、LoRA 参数更新与 checkpoint 验证，以及独立的真实 tokenizer 检查。
+已实现真实公开数据准入、**TRL v1.19.0 的 SFT 训练适配器**、LoRA 参数更新与 checkpoint 验证、固定模型的生成适配器，以及 Docker 隔离代码执行与配对评测。当前推进到 Phase 1.5 评测工程阶段；DPO、GRPO 和多轮研究仍按后续阶段验收。
 
-MBPP sanitized 427 条原始任务经过固定规则准入后，得到 **119 train / 42 dev / 257 test**。CPU 集成测试通过实际 SFTTrainer 对微型随机 Qwen2 执行 **2 次优化器更新**，验证梯度、参数变化、Adam 状态和同一基座上的适配器重载。这是训练软件证据。**Qwen3.5-2B 完整权重训练、代码通过率提升和 RTX 5090 D 显存适配仍待 GPU 实测。**
+MBPP sanitized 427 条原始任务经过固定规则准入后，得到 **119 train / 42 dev / 257 test**。CPU 集成测试通过实际 SFTTrainer 对微型随机 Qwen2 执行 **2 次优化器更新**，验证梯度、参数变化、Adam 状态和同一基座上的适配器重载；生成 smoke 使用真实 `model.generate()` 检查预算与重复运行。隔离评测 CI 执行全部 257 条测试任务的参考程序，并检查容器限制与故障分类。这些是软件证据。**Qwen3.5-2B 完整权重训练、基模/SFT 实际分数和 RTX 5090 D 显存适配仍待 GPU 实测。**
 
 ## 快速验证（CPU，无需下载模型）
 
@@ -38,6 +38,7 @@ python -m pip install --require-hashes -r requirements/train-cpu.lock
 python -m pip install --no-build-isolation --no-deps -e .
 posttrainlab doctor --training
 python scripts/smoke_sft.py --output-dir outputs/sft-cpu-smoke
+python scripts/smoke_generation.py --output-dir outputs/generation-cpu-smoke
 ```
 
 测试在本地生成随机小模型与 fixture 数据，不下载预训练权重；通过同一个 SFT 适配器执行训练、保存和数值重载，报告明确标记 `software_fixture`。CPU 锁文件包含完整传递依赖、wheel 哈希和 PyTorch CPU 下载源，**不能用于 CUDA 环境或 Python 3.11**。重新执行时请使用新的输出目录。
@@ -50,6 +51,11 @@ python scripts/smoke_sft.py --output-dir outputs/sft-cpu-smoke
 | `sft` | 真实 TRL/PEFT 优化；回答标签；LoRA 实际命中；梯度、参数变化和 optimizer checkpoint | 2B/GPU pilot 仍需实际设备运行；没有能力提升结论 |
 | `smoke_sft.py` | CPU 实际更新小模型，保存 Adam 状态、重载相同基座与 adapter、比较 logits | 软件数值集成，不是预训练模型实验 |
 | `check_sft_tokenizer.py` | 固定 Qwen tokenizer；全量 train/dev 模板、前缀和长度检查 | 不验证模型 forward、CUDA 或任务完成率 |
+| `prepare-code-eval` | 验证数据准入，冻结完整 dev/test 集、函数签名、提示词、独立 verifier 与协议哈希 | 历史公开数据的训练流程隔离不等于消除预训练污染 |
+| `generate-code` | 固定基座 revision；可校验并加载已完成 SFT 的完整 adapter 文件清单；一次贪心生成，记录实际 token 与结束原因 | 随机微型模型 smoke 不等于真实 Qwen 推理或任务提升 |
+| `evaluate-code` | 候选程序在无网络、只读、限资源容器内执行；断言与评分留在控制器；执行器故障使整轮无效 | 容器共享宿主内核；参考答案通过不等于模型通过率 |
+| `compare-code-eval` | 同任务、预算、实际解码设置、运行环境和执行器的严格匹配；逐题胜负、配对 bootstrap 和 McNemar | 单次固定测试集的区间不代表训练种子方差或算法因果优势 |
+| SFT 成本与产物身份 | 实际成功前向的样本暴露次数、输入/监督 token、阶段耗时和保存文件哈希；有 CUDA 时记录峰值显存 | CPU 报告的 GPU 数值为空；不推算 2B 的显存或训练速度 |
 | `data-audit` | 流式 JSONL、来源/许可标签、文件哈希、全文件 ID、prompt 和任务组跨 split 泄漏检查 | 语义近重复清除、许可证法律结论、真实数据质量 |
 | `trajectory-audit` | token/role/loss mask/logprob 对齐；工具观察排除；终止/截断；上下文变换声明；episode 去重 | 实际 tokenizer 对齐或行为策略概率来源真实 |
 | `summarize-eval` | 每题一次尝试、统一模型/协议、pass@1、Wilson 区间、任务族宏平均、token/工具成本 | 模型运行完成或种子间方差；本模块只汇总输入记录 |
@@ -82,6 +88,45 @@ python scripts/check_sft_tokenizer.py \
 
 `--check-only` 校验来源、文件、配置和源码身份，不下载模型、不运行训练。tokenizer 检查只下载同一固定模型 revision 的分词器与模板；它不加载权重，也不读取测试集内容。完整 GPU 命令与验收见 [SFT 文档](docs/sft.md)，数据来源与隔离规则见 [MBPP 文档](docs/data_mbpp.md)。
 
+## 隔离评测与基模/SFT 对比
+
+评测使用单独的 `mbpp-sanitized-signatures-v1` 派生协议：只提供任务描述和被测试函数的签名，每题一次、最多 512 个新 token、关闭 thinking。分数不能冒充 MBPP 官方标准提示下的成绩。开发阶段使用 dev，测试集在模型与配置冻结后评测。
+
+在 Linux 本地 Docker 环境中准备镜像与任务；容器服务和生成设备可以位于受控云端：
+
+```bash
+docker pull python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
+posttrainlab sandbox-doctor --protocol configs/mbpp_code_eval_v1.json
+posttrainlab prepare-code-eval \
+  --admission datasets/mbpp_sanitized_v1/admission_manifest.json \
+  --protocol configs/mbpp_code_eval_v1.json \
+  --output-dir datasets/mbpp_eval_test --split test
+```
+
+在 GPU 环境执行基模生成，候选内容不直接执行于推理进程：
+
+```bash
+posttrainlab generate-code \
+  --config configs/qwen35_2b_generation.json \
+  --bundle datasets/mbpp_eval_test/bundle_manifest.json \
+  --run-dir runs/qwen35-base-generation
+posttrainlab evaluate-code \
+  --bundle datasets/mbpp_eval_test/bundle_manifest.json \
+  --predictions runs/qwen35-base-generation/predictions.jsonl \
+  --generation-manifest runs/qwen35-base-generation/generation_manifest.json \
+  --output-dir runs/qwen35-base-evaluation
+```
+
+完成 `runs/qwen35-2b-sft-pilot` 的真实 SFT 后，以 `configs/qwen35_2b_sft_generation.json` 重复生成、评测，输出目录分别使用 `runs/qwen35-sft-generation`、`runs/qwen35-sft-evaluation`。该配置的 `sft_run` 相对配置文件目录解析，要求真实训练记录与 `model/` 并列且所有文件哈希一致。随后比较：
+
+```bash
+posttrainlab --output outputs/base-vs-sft.json compare-code-eval \
+  runs/qwen35-base-evaluation/evaluation_manifest.json \
+  runs/qwen35-sft-evaluation/evaluation_manifest.json
+```
+
+这里的命令定义可复核运行步骤；仓库尚未提供真实基模/SFT 分数。CI 的 `check_code_eval.py` 使用公开参考答案验证完整执行链，产物明确标记 `reference_code`、`fixture=true`、`model_quality_evaluated=false`。没有 Docker 时直接拒绝执行，不降级到宿主 Python。
+
 自有数据则按 [数据与轨迹契约](docs/data_contracts.md) 生成 JSONL；以下是通用审计与计划接口示例，文件应由实际数据流程提供：
 
 ```bash
@@ -113,6 +158,9 @@ posttrainlab --output runs/experiment-plan.json plan \
 
 - [2026-12-03 云端实测报告归档](evidence/phase1-2026-12-03/README.md)
 - [SFT 实现、运行与验收](docs/sft.md)
+- [冻结任务、独立评分与配对统计](docs/code_evaluation.md)
+- [真实生成、adapter 核对与成本](docs/generation.md)
+- [Docker 隔离边界与故障处理](docs/sandbox.md)
 - [MBPP 来源、去重与准入协议](docs/data_mbpp.md)
 - [2026-12-01 技术与招聘审计](docs/technology_audit_2026-12-01.md)
 - [架构与研究问题](docs/architecture.md)

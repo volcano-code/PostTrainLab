@@ -139,6 +139,20 @@ def main() -> int:
         optimizer = torch.load(checkpoint / "optimizer.pt", map_location="cpu", weights_only=True)
         if not optimizer.get("state") or not any("exp_avg" in state for state in optimizer["state"].values()):
             raise RuntimeError("saved checkpoint lacks updated Adam optimizer moments")
+        from posttrainlab.provenance import canonical_sha256, file_sha256
+
+        expected_counts = {"train": {"examples": 4, "input_tokens": 38, "supervised_tokens": 8},
+                           "dev": {"examples": 1, "input_tokens": 9, "supervised_tokens": 2}}
+        for split, counts in expected_counts.items():
+            if any(result["cost"]["forwards"][split][name] != count for name, count in counts.items()):
+                raise RuntimeError("measured training token/example exposure differs from the fixture")
+        if result["cost"]["gpu_memory"]["measured"]:
+            raise RuntimeError("CPU fixture cannot report a measured CUDA memory peak")
+        artifact_hashes = result["model_artifact_sha256"]
+        if any(file_sha256(model_path / name) != digest for name, digest in artifact_hashes.items()):
+            raise RuntimeError("saved model artifact fingerprint mismatch")
+        if canonical_sha256(artifact_hashes) != result["model_artifact_identity"]:
+            raise RuntimeError("saved model artifact identity mismatch")
         report.update({
             "status": "passed", "training_executed": True, "global_step": result["global_step"],
             "environment_versions": result["environment_versions"],
@@ -149,6 +163,10 @@ def main() -> int:
             "reload_tolerance": {"rtol": 1e-5, "atol": 1e-6},
             "training_result": str(output / "training" / "sft_result.json"),
             "fixture_base": str(fixture_base),
+            "actual_exposure_counts_verified": True,
+            "model_artifact_hashes_verified": True,
+            "training_input_tokens": result["cost"]["forwards"]["train"]["input_tokens"],
+            "training_supervised_tokens": result["cost"]["forwards"]["train"]["supervised_tokens"],
         })
     except Exception as exc:
         report.update(status="failed", error={"type": type(exc).__name__, "message": str(exc)})

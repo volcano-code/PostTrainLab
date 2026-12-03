@@ -8,12 +8,14 @@
 |---|---|---|
 | CPU 云端基础检查 | Python 3.11/3.12，标准库核心 | 数据/轨迹/评测/计划正确性 |
 | CPU 数值集成 | Python 3.12、随机微型 Qwen2、LoRA、2 optimizer steps | 已验证实际梯度、16 个参数张量变化、Adam 状态读取、adapter 重载 logits 一致 |
+| CPU 生成集成 | 随机微型模型、3 个 fixture 任务、两次贪心生成 | 实际 `generate()`、相同 token ID、EOS/长度终止、每题预算；不代表真实模型质量 |
+| Docker 代码评测 | Linux amd64、固定 Python 3.12 镜像；每题 1 CPU、256 MiB、5 秒、32 PID | 隔离限制与失败路径、257 个完整测试任务的参考实现兼容性 |
 | 2B SFT pilot | LoRA，batch 1，短上下文；混合模型先核验加载路径和 target modules | 有限 loss/梯度、真实参数更新、重载一致 |
 | 2B 同步 GRPO | group 2、总上下文 2048、新 token 512、最多 4 次工具调用作为初始测量预算 | policy logprob 对齐、有限梯度、峰值显存、完成率 |
 | 4B 迁移 | 在 2B 验收后单独测量 | 算法可迁移性和实际成本 |
 | 异步 GRPO | 远程至少分开的训练与生成 GPU | staleness、权重同步、吞吐与样本效率 |
 
-GPU pilot 只证明配置可运行；训练步数和数据量需根据真实成本确定。GPU 小时、峰值 allocated/reserved、rollout token、工具次数、验证器时间和实际 wall time 均进入运行报告。更长上下文、更多 group 或并发模型会改变显存，不能由参数量单独推导。
+GPU pilot 只证明配置可运行；训练步数和数据量需根据真实成本确定。现有 SFT 报告已经统计成功 forward 的实际样本暴露、输入/监督 token、阶段 wall time 与 CUDA 峰值；生成报告统计实际 token、逐题耗时和可用的 CUDA 峰值。评测另记验证器 wall time。后续多轮 rollout 再补齐工具次数及各环节成本。CPU 报告不填造 GPU 指标；更长上下文、更多 group 或并发模型会改变显存，不能由参数量单独推导。
 
 ## 上游约束
 
@@ -29,6 +31,6 @@ vLLM extra 是 >=0.23.0,<0.35.0。不要在已有科研环境内直接升级所�
 2. `posttrainlab doctor --training --require-gpu` 验证导入与设备；它不构成训练验收。
 3. 使用已冻结的模型 revision；当前 SFT 适配器明确走文本 `AutoModelForCausalLM` 路径，不声明多模态训练。实际核验混合层 LoRA 命中和模型 forward；真实 tokenizer 模板检查已独立接通，不能替代模型运行。
 4. 对真实准入数据执行 forward → backward → optimizer step → checkpoint → reload；记录 trainable 参数变化与显存。
-5. 建立原始模型独立评测后，执行短 SFT 与同步 GRPO pilot；对 rollout 缺失概率、mask 错误、非有限值 fail closed。
+5. 使用已实现的 `generate-code`、`evaluate-code`、`compare-code-eval` 完成冻结协议下的基模/短 SFT 对照，再接入同步 GRPO；对 rollout 缺失概率、mask 错误、非有限值 fail closed。
 6. 真实测量决定长训规模。多卡异步为另一个独立实验，不等待它才能完成单卡研究。
 

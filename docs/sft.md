@@ -6,7 +6,7 @@
 
 正式入口 `posttrainlab sft` 要求成功的数据准入 manifest、干净且已提交的源码、固定模型 revision。入口校验 manifest 自身摘要和实际 train/dev 字节、条数、来源、许可与 schema；保存 test 声明的指纹，但不打开其内容。独立评测使用测试集时还必须验证该指纹。
 
-`src/posttrainlab/sft.py` 使用同一 revision 加载 `AutoModelForCausalLM` 和 `AutoTokenizer`，`trust_remote_code=false`。Qwen3.5 走文本模型路径。LoRA 对每个 target 检查实际模块匹配，报告完整命中名称；不存在的 target 直接失败。该列表不声称覆盖所有混合注意力层。
+`src/posttrainlab/sft.py` 使用同一 revision 加载 `AutoModelForCausalLM` 和 `AutoTokenizer`，`trust_remote_code=false`，模型权重要求 safetensors。实际 loader 显式关闭可选 Hub kernels，并选择内置 SDPA attention；安装可选包不会因此自动从其他 Hub revision 加载 kernel 代码。Qwen3.5 走文本模型路径。LoRA 对每个 target 检查实际模块匹配，报告完整命中名称；不存在的 target 直接失败。该列表不声称覆盖所有混合注意力层。
 
 每条记录经过真实 chat template，`enable_thinking=false`；显式要求 `return_dict=false` 获取 token ID 列表。完整问答序列必须以 generation prompt 的 token 序列开头，只监督回答及结束 token。prompt labels 为 `-100`，padding 按位置追加 `-100`；EOS 同时作为 PAD 时，真实回答中的 EOS 不会被误屏蔽。
 
@@ -33,6 +33,8 @@ CPU smoke 创建随机微型 Qwen2 与 WordLevel tokenizer，使用 fixture 两�
 3. 保存 model/adapter、tokenizer、trainer state、optimizer 和 scheduler。
 4. 从保存的 optimizer 文件读取已经更新的 Adam moments。
 5. 使用训练前保存的同一个随机基座重载 adapter；保存后的 tokenizer token ID 相同，logits 在 `rtol=1e-5, atol=1e-6` 下相同。
+6. 在实际完成的 loss forward 后统计样本暴露次数和 token；本 fixture 两次更新共消费 4 个训练样本批次项、38 个输入 token、8 个有效监督 token；dev 为 9 个输入 token、2 个监督 token。
+7. 对保存的模型目录生成完整文件 SHA256 清单，验证数值结果与产物身份可以关联。
 
 根报告为 `smoke_result.json`，训练详情为 `training/sft_result.json`。报告标记 `software_fixture`、`model_quality_evaluated=false`、`pretrained_qwen35_validated=false`。读取 optimizer moments 与重载 adapter，并不等于已验证中断后的 optimizer 续训；当前不宣称该能力。
 
@@ -70,10 +72,18 @@ posttrainlab sft \
 
 check-only 不创建 run-dir，正式训练使用新目录并拒绝覆盖。当前适配器只支持单训练进程，使用 PyTorch AdamW；CUDA 路径启用 activation checkpointing。训练输出 `sft_result.json`，正式 launcher 另外保存 `training_run.json`，绑定配置、准入、train/dev 字节、模型、环境和源码 Git SHA。训练后重新核验文件与 checkout；中途修改会使最终报告失效。失败报告和部分 checkpoint 留作定位，不能当作成功运行。
 
-原生 `run_sft` 保存 optimizer checkpoint，但 `checkpoint_reload_verified` 保持 false；本轮数值重载证据来自 CPU smoke 的单独检查。真实 Qwen GPU 验收还需完成独立重载、峰值 allocated/reserved 显存、wall time、样本/token 成本记录和基模对照。当前没有伪造这些指标。
+原生 `run_sft` 保存 optimizer checkpoint，但 `checkpoint_reload_verified` 保持 false；数值重载证据来自 CPU smoke 的单独检查。真实 Qwen GPU 验收还需完成独立重载和基模对照；当前没有该 GPU 运行的结果。
+
+## 实际成本与模型产物
+
+`sft_result.json` 区分 `admitted_ids` 与 `consumed_ids`：前者是通过输入检查的记录，后者仅包含实际成功完成 loss forward 的样本。`cost.forwards.train`、`cost.forwards.dev` 保存 forward 次数、样本次数、非 padding 输入 token 和移位后非 `-100` 的监督 token；`cost.example_exposures` 保存逐 ID 暴露次数。它们不把未被训练器采到的记录计作训练消费；也不冒充 FLOPs、backward 次数或不同硬件可直接比较的成本。
+
+报告保存模型加载、训练和 dev 评估的 wall time；训练阶段包含 Trainer 自身的日志、checkpoint 等开销。CUDA 运行还记录当前设备实际峰值 allocated/reserved 与设备容量，CPU 报告的显存字段为空并标记未测量。失败运行也尽量保存已完成 forward 的部分成本，不能当作完整训练结果。
+
+`model_artifact_sha256` 为 `model/` 下全部文件的相对路径与 SHA256，`model_artifact_identity` 是该清单的组合摘要。生成器要求成功的真实 SFT launcher 记录和这个完整清单，再加载 safetensors LoRA adapter。`training_args.bin` 只参与字节哈希，生成器不反序列化它。输出目录整体移动后仍可使用；相对路径和完整清单避免依赖训练机器的绝对路径。
 
 ## 尚未完成的能力实验
 
-119 条历史训练任务用于打通数据与训练链，不足以建立算法结论。后续完成安全隔离的代码执行评测、固定函数接口与公开示例协议、基模/SFT 对照、新鲜保留集，再推进 DPO、同步 GRPO 与多轮失败恢复。MBPP 测试本身公开，拆分 verifier 只形成训练流程隔离，不能使其成为私密测试。
+119 条历史训练任务用于打通数据与训练链，不足以建立算法结论。隔离代码评测、固定函数签名协议和基模/SFT 的生成与比较接口已经实现；仍需用真实权重执行完整对照，并加入新鲜保留集，再推进 DPO、同步 GRPO 与多轮失败恢复。MBPP 测试本身公开，拆分 verifier 只形成训练流程隔离，不能使其成为私密测试。
 
 本阶段没有 MBPP pass@1、模型提升、吞吐提升或 5090 D 适配结论。这些结论必须来自后续实际报告和对应 commit 的可复核运行。

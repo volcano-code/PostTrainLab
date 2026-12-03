@@ -17,12 +17,14 @@ import json
 import math
 import os
 import re
+import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
 from .data import audit_dataset
-from .provenance import canonical_sha256
+from .provenance import canonical_sha256, file_sha256
 
 
 _EVIDENCE_LEVELS = {"real_data_sft", "software_fixture"}
@@ -311,12 +313,36 @@ def run_sft(
         "config": config,
         "config_sha256": canonical_sha256(config),
         "data_audit": audit,
-        "consumed_ids": {split: [r["id"] for r in rows] for split, rows in partitions.items()},
+        "admitted_ids": {split: [r["id"] for r in rows] for split, rows in partitions.items()},
+        "consumed_ids": {"train": [], "dev": []},
         "test_data_consumed": False,
         "model": {**config["model"], "injected_fixture": injected},
     }
+    run_started = time.perf_counter()
+    forward_counts = {
+        split: {"batches": 0, "examples": 0, "input_tokens": 0, "supervised_tokens": 0}
+        for split in ("train", "dev")
+    }
+    exposures = {split: Counter() for split in ("train", "dev")}
+    timings: dict[str, float] = {}
+
+    def capture_cost() -> None:
+        result["consumed_ids"] = {split: list(counts) for split, counts in exposures.items()}
+        result["cost"] = {
+            "scope": "successful loss forwards; optimizer training wall time includes trainer checkpoint/logging overhead",
+            "forwards": {split: {name: int(value) for name, value in counts.items()}
+                         for split, counts in forward_counts.items()},
+            "example_exposures": {split: dict(counts) for split, counts in exposures.items()},
+            "wall_seconds": {**timings, "total": time.perf_counter() - run_started},
+            "gpu_memory": {"measured": False, "peak_allocated_bytes": None,
+                           "peak_reserved_bytes": None},
+        }
+
     _atomic_json(output / "sft_result.json", result)
     try:
+        # Optional Hub kernels are a separate code-loading path in the pinned
+        # Transformers release; trust_remote_code alone does not disable them.
+        os.environ["USE_HUB_KERNELS"] = "NO"
         result["environment_versions"] = _environment_versions()
         import torch
         from datasets import Dataset
@@ -332,19 +358,24 @@ def run_sft(
                 raise RuntimeError("CUDA requested but unavailable")
             if sft["dtype"] == "bfloat16" and not torch.cuda.is_bf16_supported():
                 raise RuntimeError("bfloat16 requested but unsupported on the selected CUDA device")
+            torch.cuda.synchronize()
+            torch.cuda.reset_peak_memory_stats()
         set_seed(sft["seed"])
         dtype = torch.float32 if sft["dtype"] == "float32" else torch.bfloat16
+        loading_started = time.perf_counter()
         if not injected:
             # This selects the language-only Qwen3.5 backbone. Passing a checkpoint
             # string to TRL would instead follow its conditional-generation architecture.
             model = AutoModelForCausalLM.from_pretrained(
                 config["model"]["id"], revision=config["model"]["revision"],
-                trust_remote_code=False, dtype=dtype,
+                trust_remote_code=False, dtype=dtype, use_safetensors=True,
+                use_kernels=False, attn_implementation="sdpa",
             )
             tokenizer = AutoTokenizer.from_pretrained(
                 config["model"]["id"], revision=config["model"]["revision"],
                 trust_remote_code=False,
             )
+        timings["model_and_tokenizer_loading"] = time.perf_counter() - loading_started
         if tokenizer.pad_token_id is None:
             if tokenizer.eos_token_id is None:
                 raise ValueError("tokenizer needs an existing pad token or EOS token")
@@ -359,11 +390,15 @@ def run_sft(
             "model_type": getattr(model.config, "model_type", None),
             "loading_api": "injected_offline_fixture" if injected else "AutoModelForCausalLM",
             "text_only": True,
+            "hub_kernels": None if injected else False,
+            "attention_implementation": getattr(model.config, "_attn_implementation", None),
         })
         prepared = {}
         result["row_preparation"] = {}
         for split, records in partitions.items():
             rows, report = prepare_sft_rows(records, tokenizer, sft["max_length"])
+            for row, record in zip(rows, records):
+                row["_posttrainlab_id"] = record["id"]
             prepared[split] = Dataset.from_list(rows)
             result["row_preparation"][split] = report
 
@@ -371,13 +406,15 @@ def run_sft(
             width = max(len(row["input_ids"]) for row in features)
             # Padding is position-based: an EOS used as PAD remains supervised
             # when it belongs to the response rather than to the padded suffix.
-            return {
+            batch = {
                 key: torch.tensor([
                     row[key] + [fill] * (width - len(row[key])) for row in features
                 ], dtype=torch.long)
                 for key, fill in (("input_ids", tokenizer.pad_token_id),
                                   ("attention_mask", 0), ("labels", -100))
             }
+            batch["_posttrainlab_ids"] = [row["_posttrainlab_id"] for row in features]
+            return batch
 
         peft_config = None
         matched_modules: dict[str, list[str]] = {}
@@ -411,7 +448,28 @@ def run_sft(
                 self.steps.append({"optimizer_step": state.global_step + 1, "gradient_l2_norm": norm})
 
         gradients = GradientEvidence()
-        trainer = SFTTrainer(
+
+        class MeasuredSFTTrainer(SFTTrainer):
+            def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+                batch_ids = inputs.pop("_posttrainlab_ids")
+                split = "train" if model.training else "dev"
+                attention = inputs["attention_mask"]
+                labels = inputs["labels"]
+                outcome = super().compute_loss(
+                    model, inputs, return_outputs=return_outputs,
+                    num_items_in_batch=num_items_in_batch,
+                )
+                counts = forward_counts[split]
+                counts["batches"] += 1
+                counts["examples"] += len(batch_ids)
+                # Retain scalar tensors until reporting to avoid per-batch GPU
+                # synchronization merely for instrumentation.
+                counts["input_tokens"] += attention.detach().sum()
+                counts["supervised_tokens"] += (labels[..., 1:] != -100).detach().sum()
+                exposures[split].update(batch_ids)
+                return outcome
+
+        trainer = MeasuredSFTTrainer(
             model=model,
             args=SFTConfig(
                 output_dir=str(output),
@@ -452,7 +510,13 @@ def run_sft(
             "matched_lora_modules": matched_modules,
         }
         result["training_executed"] = True
+        if sft["device"] == "cuda":
+            torch.cuda.synchronize()
+        training_started = time.perf_counter()
         outcome = trainer.train()
+        if sft["device"] == "cuda":
+            torch.cuda.synchronize()
+        timings["optimizer_training"] = time.perf_counter() - training_started
         result["global_step"] = int(trainer.state.global_step)
         if result["global_step"] != sft["max_steps"]:
             raise RuntimeError("training stopped before the requested optimizer-step budget")
@@ -463,7 +527,12 @@ def run_sft(
         changed = [name for name, p in parameters.items() if before[name] != fingerprint(p)]
         if not changed:
             raise RuntimeError("training changed no trainable parameter")
-        metrics = {"train": outcome.metrics, "dev": trainer.evaluate()}
+        evaluation_started = time.perf_counter()
+        dev_metrics = trainer.evaluate()
+        if sft["device"] == "cuda":
+            torch.cuda.synchronize()
+        timings["dev_evaluation"] = time.perf_counter() - evaluation_started
+        metrics = {"train": outcome.metrics, "dev": dev_metrics}
         for split_metrics in metrics.values():
             for value in split_metrics.values():
                 if isinstance(value, (int, float)) and not math.isfinite(value):
@@ -476,6 +545,24 @@ def run_sft(
         required_checkpoint_files = ("optimizer.pt", "scheduler.pt", "trainer_state.json")
         if not all((checkpoint / name).is_file() for name in required_checkpoint_files):
             raise RuntimeError("final optimizer checkpoint is incomplete")
+        artifact_files = sorted(path for path in model_output.rglob("*") if path.is_file())
+        if not artifact_files or any(path.is_symlink() for path in model_output.rglob("*")):
+            raise RuntimeError("saved model artifacts must be nonempty regular files without symlinks")
+        result["model_artifact_sha256"] = {
+            path.relative_to(model_output).as_posix(): file_sha256(path) for path in artifact_files
+        }
+        result["model_artifact_identity"] = canonical_sha256(result["model_artifact_sha256"])
+        capture_cost()
+        if sft["device"] == "cuda":
+            device = torch.cuda.current_device()
+            props = torch.cuda.get_device_properties(device)
+            result["cost"]["gpu_memory"] = {
+                "measured": True, "device_index": device, "device_name": props.name,
+                "device_total_bytes": props.total_memory,
+                "peak_allocated_bytes": torch.cuda.max_memory_allocated(device),
+                "peak_reserved_bytes": torch.cuda.max_memory_reserved(device),
+                "scope": "since CUDA preflight through training, dev evaluation and save",
+            }
         result.update({
             "status": "completed", "metrics": metrics,
             "gpu_validated": sft["device"] == "cuda",
@@ -495,6 +582,10 @@ def run_sft(
         _atomic_json(output / "sft_result.json", result)
         return result
     except BaseException as exc:
+        try:
+            capture_cost()
+        except Exception:
+            result["cost_capture_failed"] = True
         result.update({
             "status": "failed", "finished_at": datetime.now(timezone.utc).isoformat(),
             "error": {"type": type(exc).__name__, "message": str(exc)},
