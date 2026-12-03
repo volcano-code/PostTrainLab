@@ -29,6 +29,7 @@ def main() -> int:
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
     os.environ["TOKENIZERS_PARALLELISM"] = "false"
+    os.environ["USE_HUB_KERNELS"] = "NO"
     report = {
         "schema_version": 1, "status": "running", "evidence_level": "software_fixture",
         "scope": "actual CPU training, adapter persistence, optimizer state and numerical reload",
@@ -72,7 +73,10 @@ def main() -> int:
         )
         Qwen2ForCausalLM(tiny_config).save_pretrained(str(fixture_base))
         tokenizer.save_pretrained(str(fixture_base))
-        model = AutoModelForCausalLM.from_pretrained(str(fixture_base), local_files_only=True)
+        model = AutoModelForCausalLM.from_pretrained(
+            str(fixture_base), local_files_only=True, trust_remote_code=False,
+            use_safetensors=True, use_kernels=False, attn_implementation="sdpa",
+        )
         inputs = output / "inputs"
         inputs.mkdir()
 
@@ -126,7 +130,10 @@ def main() -> int:
         ):
             raise RuntimeError("saved tokenizer changed probe token IDs")
         reloaded = PeftModel.from_pretrained(
-            AutoModelForCausalLM.from_pretrained(str(fixture_base), local_files_only=True),
+            AutoModelForCausalLM.from_pretrained(
+                str(fixture_base), local_files_only=True, trust_remote_code=False,
+                use_safetensors=True, use_kernels=False, attn_implementation="sdpa",
+            ),
             str(model_path), local_files_only=True,
         )
         reloaded.eval()
@@ -153,6 +160,8 @@ def main() -> int:
             raise RuntimeError("saved model artifact fingerprint mismatch")
         if canonical_sha256(artifact_hashes) != result["model_artifact_identity"]:
             raise RuntimeError("saved model artifact identity mismatch")
+        if model.use_kernels or reloaded.use_kernels or result["model"]["hub_kernels"]:
+            raise RuntimeError("CPU fixture unexpectedly enabled Hub kernels")
         report.update({
             "status": "passed", "training_executed": True, "global_step": result["global_step"],
             "environment_versions": result["environment_versions"],
@@ -165,6 +174,7 @@ def main() -> int:
             "fixture_base": str(fixture_base),
             "actual_exposure_counts_verified": True,
             "model_artifact_hashes_verified": True,
+            "hub_kernels_disabled_verified": True,
             "training_input_tokens": result["cost"]["forwards"]["train"]["input_tokens"],
             "training_supervised_tokens": result["cost"]["forwards"]["train"]["supervised_tokens"],
         })

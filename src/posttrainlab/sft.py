@@ -375,6 +375,14 @@ def run_sft(
                 config["model"]["id"], revision=config["model"]["revision"],
                 trust_remote_code=False,
             )
+        # Injection may predate this process policy. Require the fixture to
+        # have been loaded with kernels disabled too; never merely relabel an
+        # already kernelized model as the built-in implementation.
+        if model.use_kernels:
+            raise RuntimeError("load the offline fixture with use_kernels=False before injection")
+        model.set_attn_implementation("sdpa")
+        if model.use_kernels or model.config._attn_implementation != "sdpa":
+            raise RuntimeError("training runtime differs from the frozen SDPA/no-Hub-kernels profile")
         timings["model_and_tokenizer_loading"] = time.perf_counter() - loading_started
         if tokenizer.pad_token_id is None:
             if tokenizer.eos_token_id is None:
@@ -390,7 +398,7 @@ def run_sft(
             "model_type": getattr(model.config, "model_type", None),
             "loading_api": "injected_offline_fixture" if injected else "AutoModelForCausalLM",
             "text_only": True,
-            "hub_kernels": None if injected else False,
+            "hub_kernels": False,
             "attention_implementation": getattr(model.config, "_attn_implementation", None),
         })
         prepared = {}

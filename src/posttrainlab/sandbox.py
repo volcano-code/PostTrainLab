@@ -56,6 +56,39 @@ def _json_bytes(value: bytes):
     return json.loads(value, object_pairs_hook=_json_object, parse_constant=_constant)
 
 
+def _disconnect_attachment(process: subprocess.Popen) -> list[str]:
+    """Release output backpressure before asking the daemon to remove a container.
+
+    A flooding worker can fill the attach client's stdout pipe. Force-removing
+    that container while the client remains attached can leave the daemon
+    waiting for its output copier. Close all local pipe ends and reap the CLI
+    first; each cleanup action is attempted even if an earlier action failed.
+    """
+    errors = []
+    for stream in (process.stdin, process.stdout, process.stderr):
+        try:
+            if stream:
+                stream.close()
+        except (OSError, ValueError) as exc:
+            errors.append("Docker attachment pipe cleanup failed: " + type(exc).__name__)
+    try:
+        if process.poll() is None:
+            process.terminate()
+    except OSError as exc:
+        errors.append("Docker attachment termination failed: " + type(exc).__name__)
+    try:
+        process.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        try:
+            process.kill()
+            process.wait(timeout=2)
+        except (OSError, subprocess.SubprocessError) as exc:
+            errors.append("Docker attachment reap failed: " + type(exc).__name__)
+    except (OSError, subprocess.SubprocessError) as exc:
+        errors.append("Docker attachment reap failed: " + type(exc).__name__)
+    return errors
+
+
 def validate_sandbox_config(config: Any) -> list[str]:
     if not isinstance(config, dict):
         return ["sandbox config must be an object"]
@@ -293,6 +326,7 @@ class DockerSandbox:
                   "tests_passed": 0, "tests_total": len(tests) if isinstance(tests, list) else 0,
                   "candidate_calls": 0, "candidate_executed": False, "errors": [],
                   "worker_ready": False,
+                  "attachment_disconnected": False,
                   "model_quality_evaluated": False, "cleanup_confirmed": False}
         process = rpc = None
         name = "posttrainlab-" + uuid.uuid4().hex
@@ -375,6 +409,12 @@ class DockerSandbox:
                 except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
                     result.update(ok=False, success=False, status="infrastructure_error")
                     result["errors"].append(str(exc))
+            if process is not None:
+                attachment_errors = _disconnect_attachment(process)
+                result["attachment_disconnected"] = not attachment_errors
+                if attachment_errors:
+                    result.update(ok=False, success=False, status="infrastructure_error")
+                    result["errors"].extend(attachment_errors)
             if creation_attempted:
                 try:
                     cleanup = self._control(["rm", "--force", name])
@@ -384,22 +424,5 @@ class DockerSandbox:
                 except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
                     result.update(ok=False, success=False, status="infrastructure_error")
                     result["errors"].append(str(exc))
-            if process is not None:
-                try:
-                    if process.stdin:
-                        process.stdin.close()
-                    if process.poll() is None:
-                        process.terminate()
-                    try:
-                        process.wait(timeout=2)
-                    except subprocess.TimeoutExpired:
-                        process.kill()
-                        process.wait(timeout=2)
-                    for stream in (process.stdout, process.stderr):
-                        if stream:
-                            stream.close()
-                except (OSError, subprocess.SubprocessError) as exc:
-                    result.update(ok=False, success=False, status="infrastructure_error")
-                    result["errors"].append("Docker attachment cleanup failed: " + type(exc).__name__)
             result["wall_seconds"] = time.monotonic() - started
         return result

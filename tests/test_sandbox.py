@@ -161,7 +161,8 @@ class DockerPolicyTests(unittest.TestCase):
 
 
 class DockerStartupClassificationTests(unittest.TestCase):
-    def run_mock(self, *, bootstrap=True, request_results=None, state=None, inspect_failed=False):
+    def run_mock(self, *, bootstrap=True, request_results=None, state=None, inspect_failed=False,
+                 require_disconnected=False, disconnect_failed=False):
         sandbox = DockerSandbox({"image": IMAGE})
         sandbox._ready = {
             "ok": True, "image": IMAGE, "image_id": "sha256:" + "b" * 64,
@@ -172,6 +173,8 @@ class DockerStartupClassificationTests(unittest.TestCase):
                           "ExitCode": 0, "Error": "", "StartedAt": "2026-12-03T00:00:00Z"}
         process = Mock()
         process.poll.return_value = 0
+        if disconnect_failed:
+            process.stdout.close.side_effect = OSError("failed pipe close")
         rpc = Mock(read_bytes=0)
         if not bootstrap:
             rpc.wait_ready.side_effect = CandidateFailure("runtime_error", "worker ended")
@@ -182,6 +185,11 @@ class DockerStartupClassificationTests(unittest.TestCase):
                 return subprocess.CompletedProcess(args, 0, "d" * 64 + "\n", "")
             if args[0] == "inspect":
                 return subprocess.CompletedProcess(args, 1 if inspect_failed else 0, json.dumps(state), "")
+            if args[0] == "rm" and require_disconnected:
+                # Reproduce the actual CI failure mode: forced removal is held
+                # up by a still-attached, backpressured output client.
+                if not all(stream.close.called for stream in (process.stdin, process.stdout, process.stderr)) or not process.wait.called:
+                    raise subprocess.TimeoutExpired(["docker", "rm"], 15)
             return subprocess.CompletedProcess(args, 0, "removed\n", "")
 
         with patch.object(sandbox, "_control", side_effect=control), \
@@ -230,6 +238,25 @@ class DockerStartupClassificationTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertFalse(result["success"])
         self.assertEqual(result["status"], "infrastructure_error")
+        self.assertTrue(result["cleanup_confirmed"])
+
+    def test_output_limit_disconnects_attach_before_forced_container_removal(self):
+        result, _ = self.run_mock(
+            request_results=[None, CandidateFailure("output_limit", "attached output exceeds byte budget")],
+            require_disconnected=True,
+        )
+        self.assertTrue(result["ok"], result)
+        self.assertFalse(result["success"])
+        self.assertEqual(result["status"], "output_limit")
+        self.assertTrue(result["attachment_disconnected"])
+        self.assertTrue(result["cleanup_confirmed"])
+
+    def test_attachment_failure_still_attempts_removal_and_invalidates_a_pass(self):
+        result, _ = self.run_mock(disconnect_failed=True, require_disconnected=True)
+        self.assertFalse(result["ok"])
+        self.assertFalse(result["success"])
+        self.assertEqual(result["status"], "infrastructure_error")
+        self.assertFalse(result["attachment_disconnected"])
         self.assertTrue(result["cleanup_confirmed"])
 
 
