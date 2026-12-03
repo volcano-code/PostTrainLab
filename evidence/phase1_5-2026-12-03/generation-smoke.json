@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "kind": "generation_software_smoke",
+  "ok": true,
+  "status": "passed",
+  "evidence_level": "software_fixture",
+  "model_quality_evaluated": false,
+  "pretrained_qwen35_validated": false,
+  "gpu_compatibility_verified": false,
+  "generated_code_executed": false,
+  "model_execution_verified": true,
+  "task_count": 3,
+  "inference_runs": 2,
+  "deterministic_token_ids_match": true,
+  "frozen_token_budget_respected": true,
+  "generation_consumer_contract_passed": true,
+  "private_verifiers_present": false,
+  "completion_tokens": [
+    8,
+    8,
+    2
+  ],
+  "terminations": [
+    "length",
+    "length",
+    "eos"
+  ],
+  "policy_sha256": "d2463ee70c6e7e5b6c06008d3f742755653ff8d64435fc236631f315d0b5a48d",
+  "report_paths": [
+    "/home/runner/work/PostTrainLab/PostTrainLab/outputs/generation-cpu-smoke/first/generation_manifest.json",
+    "/home/runner/work/PostTrainLab/PostTrainLab/outputs/generation-cpu-smoke/repeat/generation_manifest.json"
+  ]
+}

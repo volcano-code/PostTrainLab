@@ -10,6 +10,8 @@
 
 MBPP sanitized 427 条原始任务经过固定规则准入后，得到 **119 train / 42 dev / 257 test**。CPU 集成测试通过实际 SFTTrainer 对微型随机 Qwen2 执行 **2 次优化器更新**，验证梯度、参数变化、Adam 状态和同一基座上的适配器重载；生成 smoke 使用真实 `model.generate()` 检查预算与重复运行。隔离评测 CI 执行全部 257 条测试任务的参考程序，并检查容器限制与故障分类。这些是软件证据。**Qwen3.5-2B 完整权重训练、基模/SFT 实际分数和 RTX 5090 D 显存适配仍待 GPU 实测。**
 
+**2026-12-03 云端验收通过：**Python 3.11/3.12 各 198 项契约测试、20 项隔离检查、全部 257 个参考实现通过（冻结 verifier 含 776 条断言），实际 CPU SFT 与生成集成通过。四个 CI job 的原始报告、失败定位过程和 SHA256 见 [Phase 1.5 验证归档](evidence/phase1_5-2026-12-03/README.md)。参考实现通过率仅用于验证评测软件。
+
 ## 快速验证（CPU，无需下载模型）
 
 ```bash
@@ -156,6 +158,7 @@ posttrainlab --output runs/experiment-plan.json plan \
 
 ## 文档
 
+- [2026-12-03 隔离评测、生成与成本实测归档](evidence/phase1_5-2026-12-03/README.md)
 - [2026-12-03 云端实测报告归档](evidence/phase1-2026-12-03/README.md)
 - [SFT 实现、运行与验收](docs/sft.md)
 - [冻结任务、独立评分与配对统计](docs/code_evaluation.md)

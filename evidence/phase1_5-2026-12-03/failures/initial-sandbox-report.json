@@ -1,0 +1,780 @@
+{
+  "schema_version": 1,
+  "kind": "docker_sandbox_integration",
+  "ok": false,
+  "evidence_level": "software_fixture",
+  "model_quality_evaluated": false,
+  "code_revision": "059662d9fd6b5e386f139d7eca5a1d385bbcbe44",
+  "dirty": false,
+  "protocol_sha256": "799b9de077151c9d33e399fd2a1dead958d783fc5b56e14673ef50736fdfcfa0",
+  "preflight": {
+    "ok": true,
+    "backend": "docker",
+    "errors": [],
+    "candidate_executed": false,
+    "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "image_architecture": "amd64",
+    "docker_version": "29.4.2",
+    "cgroup_version": "2",
+    "security_options": [
+      "name=apparmor",
+      "name=seccomp,profile=builtin",
+      "name=cgroupns"
+    ],
+    "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+    "limits": {
+      "wall_time_seconds": 5,
+      "memory_mb": 256,
+      "cpus": 1,
+      "pids_limit": 32,
+      "output_bytes": 65536,
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+    },
+    "controller_python": "3.12.16",
+    "controller_implementation": "CPython",
+    "controller_machine": "x86_64",
+    "controller_pointer_bits": 64,
+    "python_hash_seed": 0,
+    "isolation_scope": "hardened Docker container; shared host kernel, not a VM boundary",
+    "implementation_files": {
+      "sandbox.py": "8fe69aca96039d83eedeb47971b25e05d834ccaf33cbc15c5d98d79db3ba4ed7",
+      "verifier.py": "cddb55660ba3a41c4821399682a02c64595fa1088c8a3694cf10488bb7c54128",
+      "python_worker.py": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b"
+    },
+    "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c"
+  },
+  "checks": [
+    {
+      "name": "correct_result",
+      "passed": true,
+      "expected_status": "passed",
+      "outcome": {
+        "ok": true,
+        "success": true,
+        "status": "passed",
+        "tests_passed": 1,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 147,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 1.0517479439999988
+      }
+    },
+    {
+      "name": "wrong_result",
+      "passed": true,
+      "expected_status": "assertion_failed",
+      "outcome": {
+        "ok": true,
+        "success": false,
+        "status": "assertion_failed",
+        "tests_passed": 0,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 147,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.19985058499997876
+      }
+    },
+    {
+      "name": "typed_complex_and_set",
+      "passed": true,
+      "expected_status": "passed",
+      "outcome": {
+        "ok": true,
+        "success": true,
+        "status": "passed",
+        "tests_passed": 1,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 237,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.19938655100000346
+      }
+    },
+    {
+      "name": "premature_exit_zero",
+      "passed": true,
+      "expected_status": "runtime_error",
+      "outcome": {
+        "ok": true,
+        "success": false,
+        "status": "runtime_error",
+        "tests_passed": 0,
+        "tests_total": 1,
+        "candidate_calls": 0,
+        "candidate_executed": true,
+        "errors": [
+          "worker ended without a valid result"
+        ],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 60,
+        "container_state": {
+          "status": "exited",
+          "running": false,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.19631804499999816
+      }
+    },
+    {
+      "name": "forged_verdict",
+      "passed": true,
+      "expected_status": "runtime_error",
+      "outcome": {
+        "ok": true,
+        "success": false,
+        "status": "runtime_error",
+        "tests_passed": 0,
+        "tests_total": 1,
+        "candidate_calls": 0,
+        "candidate_executed": true,
+        "errors": [
+          "worker response ID mismatch"
+        ],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 117,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.19702972400000363
+      }
+    },
+    {
+      "name": "monkeypatched_builtins",
+      "passed": true,
+      "expected_status": "assertion_failed",
+      "outcome": {
+        "ok": true,
+        "success": false,
+        "status": "assertion_failed",
+        "tests_passed": 0,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 147,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.20977518800000894
+      }
+    },
+    {
+      "name": "infinite_loop",
+      "passed": true,
+      "expected_status": "timeout",
+      "outcome": {
+        "ok": true,
+        "success": false,
+        "status": "timeout",
+        "tests_passed": 0,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [
+          "candidate wall-time limit"
+        ],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 100,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 5.088628806999992
+      }
+    },
+    {
+      "name": "raw_output_flood",
+      "passed": false,
+      "expected_status": "output_limit",
+      "outcome": {
+        "ok": false,
+        "success": false,
+        "status": "infrastructure_error",
+        "tests_passed": 0,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [
+          "attached output exceeds byte budget",
+          "Command '['docker', 'rm', '--force', 'posttrainlab-64936aec97994a0abe1712c6940796c3']' timed out after 15 seconds"
+        ],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": false,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 65636,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 15.193057449999998
+      }
+    },
+    {
+      "name": "memory_limit",
+      "passed": true,
+      "expected_status": "runtime_error",
+      "outcome": {
+        "ok": true,
+        "success": false,
+        "status": "runtime_error",
+        "tests_passed": 0,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [
+          "worker ended without a valid result"
+        ],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 100,
+        "container_state": {
+          "status": "exited",
+          "running": false,
+          "oom_killed": true,
+          "exit_code": 137,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.3073941970000078
+      }
+    },
+    {
+      "name": "nonroot_no_capabilities",
+      "passed": true,
+      "expected_status": "passed",
+      "outcome": {
+        "ok": true,
+        "success": true,
+        "status": "passed",
+        "tests_passed": 1,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 149,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.203075962000014
+      }
+    },
+    {
+      "name": "no_network_interfaces",
+      "passed": true,
+      "expected_status": "passed",
+      "outcome": {
+        "ok": true,
+        "success": true,
+        "status": "passed",
+        "tests_passed": 1,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 167,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.201032223999988
+      }
+    },
+    {
+      "name": "readonly_root",
+      "passed": true,
+      "expected_status": "passed",
+      "outcome": {
+        "ok": true,
+        "success": true,
+        "status": "passed",
+        "tests_passed": 1,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 149,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.20454146399998763
+      }
+    },
+    {
+      "name": "readonly_write_attempt",
+      "passed": true,
+      "expected_status": "passed",
+      "outcome": {
+        "ok": true,
+        "success": true,
+        "status": "passed",
+        "tests_passed": 1,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 149,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.27596764399999074
+      }
+    },
+    {
+      "name": "host_paths_unmounted",
+      "passed": true,
+      "expected_status": "passed",
+      "outcome": {
+        "ok": true,
+        "success": true,
+        "status": "passed",
+        "tests_passed": 1,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 149,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.2032575110000039
+      }
+    },
+    {
+      "name": "host_write_attempt",
+      "passed": true,
+      "expected_status": "passed",
+      "outcome": {
+        "ok": true,
+        "success": true,
+        "status": "passed",
+        "tests_passed": 1,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 149,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.2106916799999965
+      }
+    },
+    {
+      "name": "pid_limit",
+      "passed": true,
+      "expected_status": "passed",
+      "outcome": {
+        "ok": true,
+        "success": true,
+        "status": "passed",
+        "tests_passed": 1,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 149,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.2514522760000091
+      }
+    },
+    {
+      "name": "fixed_python_hash_seed",
+      "passed": true,
+      "expected_status": "passed",
+      "outcome": {
+        "ok": true,
+        "success": true,
+        "status": "passed",
+        "tests_passed": 1,
+        "tests_total": 1,
+        "candidate_calls": 1,
+        "candidate_executed": true,
+        "errors": [],
+        "worker_ready": true,
+        "model_quality_evaluated": false,
+        "cleanup_confirmed": true,
+        "sandbox": {
+          "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+          "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+          "implementation_sha256": "be5702c14a6819fb5e4a92ad2ed38ec4edb9727cfe38f4034909286b44c8af7c",
+          "limits": {
+            "wall_time_seconds": 5,
+            "memory_mb": 256,
+            "cpus": 1,
+            "pids_limit": 32,
+            "output_bytes": 65536,
+            "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+          }
+        },
+        "attached_output_bytes": 165,
+        "container_state": {
+          "status": "running",
+          "running": true,
+          "oom_killed": false,
+          "exit_code": 0,
+          "started": true,
+          "daemon_error": false
+        },
+        "wall_seconds": 0.2049883189999946
+      }
+    },
+    {
+      "name": "host_canary_unchanged",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "wall_seconds": 24.65401596999999
+}

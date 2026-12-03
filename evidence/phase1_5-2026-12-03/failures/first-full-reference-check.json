@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "kind": "reference_verifier_check",
+  "ok": false,
+  "evidence_level": "reference_code",
+  "fixture": true,
+  "model_quality_evaluated": false,
+  "model_execution_verified": false,
+  "code_revision": "fe2f4379d5fd643f5c8a7090f42dc96047bf678f",
+  "split": "test",
+  "errors": [
+    "Some admitted reference solutions failed; inspect without removing tasks"
+  ],
+  "evaluation_status": "completed",
+  "evaluation_manifest": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/reference-test/evaluation/evaluation_manifest.json",
+  "bundle_id": "cb9458930eb51e51413594399e8b584c364cdd22263b6e62027872130dd96d33",
+  "task_count": 257,
+  "metrics": {
+    "task_count": 257,
+    "correct": 255,
+    "pass_at_1": 0.9922178988326849,
+    "pass_at_1_ci95": [
+      0.9720745691150752,
+      0.9978632664723097
+    ],
+    "split": "test",
+    "macro_task_family_pass_at_1": 0.9922178988326849,
+    "family_metrics": {
+      "python_code": {
+        "task_count": 257,
+        "correct": 255,
+        "pass_at_1": 0.9922178988326849
+      }
+    },
+    "status_counts": {
+      "passed": 255,
+      "runtime_error": 2
+    },
+    "mean_completion_tokens": null,
+    "total_execution_wall_seconds": 77.169668752,
+    "uncertainty_scope": "task-level descriptive Wilson interval; task independence and training-seed variation are not established"
+  },
+  "sandbox_preflight": {
+    "ok": true,
+    "backend": "docker",
+    "errors": [],
+    "candidate_executed": false,
+    "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "image_architecture": "amd64",
+    "docker_version": "29.4.2",
+    "cgroup_version": "2",
+    "security_options": [
+      "name=apparmor",
+      "name=seccomp,profile=builtin",
+      "name=cgroupns"
+    ],
+    "worker_sha256": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b",
+    "limits": {
+      "wall_time_seconds": 5,
+      "memory_mb": 256,
+      "cpus": 1,
+      "pids_limit": 32,
+      "output_bytes": 65536,
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+    },
+    "controller_python": "3.12.16",
+    "controller_implementation": "CPython",
+    "controller_machine": "x86_64",
+    "controller_pointer_bits": 64,
+    "python_hash_seed": 0,
+    "isolation_scope": "hardened Docker container; shared host kernel, not a VM boundary",
+    "implementation_files": {
+      "sandbox.py": "fc2122559843478be26f54e96bc995510165b3c33c824203762d37a0fee498f5",
+      "verifier.py": "cddb55660ba3a41c4821399682a02c64595fa1088c8a3694cf10488bb7c54128",
+      "python_worker.py": "515118f17b18d8594cddea36e19e4f90ea9280481d8f3e062054b55940a7f36b"
+    },
+    "implementation_sha256": "36f2a8c44270353cfa0ce390119bb7dd94125565979130de8f0d76d8f2f66bf6"
+  },
+  "reference_failures": [
+    {
+      "task_id": "mbpp:88",
+      "status": "runtime_error"
+    },
+    {
+      "task_id": "mbpp:126",
+      "status": "runtime_error"
+    }
+  ]
+}

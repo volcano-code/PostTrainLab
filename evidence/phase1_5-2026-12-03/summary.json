@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "kind": "ci_verification_archive",
+  "observed_at": "2026-12-03T13:03:54.205995+00:00",
+  "source_commit": "51bf7cf6c9e7f7c8f3f1068fffc282edfcf618bb",
+  "workflow_run_id": 47111216515,
+  "workflow_url": "https://github.com/volcano-code/PostTrainLab/actions/runs/47111216515",
+  "workflow_conclusion": "success",
+  "jobs": {
+    "code-eval": "success",
+    "sft-cpu": "success",
+    "cpu (3.12)": "success",
+    "cpu (3.11)": "success"
+  },
+  "artifact_digests": {
+    "15722781007": "sha256:5f0ff9e43ca029103895ec95aa9121a97a513670e6f5ee05b3e07af20c3ffe1a",
+    "15722730833": "sha256:290df2db712c9804e857d67e16eb791a72fd2215c99cc8fce0fdadd81c6a98b6",
+    "15722545831": "sha256:21f99c7caa1d778bff306bd1d0cc13ac8757e46d9a4fce0aee283d8ae9dcee02",
+    "15721466624": "sha256:05722f8964aa23a1c5958e74b92c774f07ef52bcc72788619400061d2ec1392e"
+  },
+  "contracts": {
+    "3.11": {
+      "ok": true,
+      "tests": 198,
+      "dirty": false
+    },
+    "3.12": {
+      "ok": true,
+      "tests": 198,
+      "dirty": false
+    }
+  },
+  "sandbox": {
+    "ok": true,
+    "checks": 20,
+    "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "implementation_sha256": "0d2b318747a6c235e5986488c809d55bb2a560230ac8c1aa233e76c635d2788a"
+  },
+  "reference_verification": {
+    "ok": true,
+    "tasks": 257,
+    "passed": 257,
+    "assertions_in_frozen_verifiers": 776,
+    "source_verifiers_sha256": "da97569d84470fdf5b3e34332d11a381e512ebace6359e4cadd9e4221a343aa2",
+    "bundle_id": "ce6f821a5afb42757314abdb763ee6841b90de27ea198c09421ffbf1eae4feb7",
+    "protocol_sha256": "2d6000e6791a87e222d35aee7f1091cc4401c92e128a02947e5fb9816047d7c5",
+    "model_quality_evaluated": false,
+    "evidence_level": "reference_code",
+    "scope": "Complete reference implementation execution; not a model benchmark"
+  },
+  "sft_software": {
+    "status": "passed",
+    "global_step": 2,
+    "changed_parameter_tensor_count": 16,
+    "adapter_reload_logits_match": true,
+    "reload_max_absolute_logit_difference": 0.0,
+    "actual_exposure_counts_verified": true,
+    "model_artifact_hashes_verified": true,
+    "hub_kernels_disabled_verified": true,
+    "training_input_tokens": 38,
+    "training_supervised_tokens": 8,
+    "model_quality_evaluated": false
+  },
+  "sft_actual_forward_cost": {
+    "dev": {
+      "batches": 1,
+      "examples": 1,
+      "input_tokens": 9,
+      "supervised_tokens": 2
+    },
+    "train": {
+      "batches": 2,
+      "examples": 4,
+      "input_tokens": 38,
+      "supervised_tokens": 8
+    }
+  },
+  "generation_software": {
+    "ok": true,
+    "task_count": 3,
+    "inference_runs": 2,
+    "completion_tokens": [
+      8,
+      8,
+      2
+    ],
+    "terminations": [
+      "length",
+      "length",
+      "eos"
+    ],
+    "deterministic_token_ids_match": true,
+    "generation_consumer_contract_passed": true,
+    "private_verifiers_present": false,
+    "model_quality_evaluated": false
+  },
+  "qwen_metadata": {
+    "ok": true,
+    "model": {
+      "id": "Qwen/Qwen3.5-2B",
+      "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "trust_remote_code": false
+    },
+    "eos_token_ids": [
+      248044,
+      248046
+    ],
+    "pad_token_id": 248044,
+    "resolved_generation_config_sha256": "42b7cbf654d8bff8b7037b93b52574f9e9a72c9999bea5e9b2a241de631f499a",
+    "model_weights_loaded": false,
+    "model_forward_executed": false,
+    "model_quality_evaluated": false
+  },
+  "ci_iterations": [
+    {
+      "commit": "059662d9fd6b5e386f139d7eca5a1d385bbcbe44",
+      "run_id": 47108999693,
+      "conclusion": "failure",
+      "findings": [
+        "output flood blocked attach cleanup; fixed before forcing container removal",
+        "offline SFT fixture inherited optional Hub kernels; disabled at initial load and reload"
+      ]
+    },
+    {
+      "commit": "fe2f4379d5fd643f5c8a7090f42dc96047bf678f",
+      "run_id": 47109908852,
+      "conclusion": "failure",
+      "findings": [
+        "all original 18 isolation checks passed",
+        "complete 257 reference executions: 255 passed, Counter task 88 and same-name sum task 126 failed"
+      ]
+    },
+    {
+      "commit": "51bf7cf6c9e7f7c8f3f1068fffc282edfcf618bb",
+      "run_id": 47111216515,
+      "conclusion": "success",
+      "findings": [
+        "all 20 isolation checks and all 257 reference implementations passed; original references and assertions unchanged"
+      ]
+    }
+  ],
+  "reports": {
+    "source-fetch.json": {
+      "sha256": "91ea86e391ed5485738e3fdb076af8949da6e538fcaca71167c40f4b4395a22f",
+      "source_member": "outputs/source-fetch.json",
+      "artifact_id": 15722781007
+    },
+    "sft-preflight.json": {
+      "sha256": "633b79985192252f5bfb7abff03003c9eaaedd213597a3fff1b9dc4f1615ea84",
+      "source_member": "outputs/sft-preflight.json",
+      "artifact_id": 15722781007
+    },
+    "training-doctor.json": {
+      "sha256": "11d27938ceb34387726a86d2770bb748165398fdfa14ec5144f8fbe6611487c8",
+      "source_member": "outputs/training-doctor.json",
+      "artifact_id": 15722781007
+    },
+    "sft-smoke.json": {
+      "sha256": "488f54fbeb0b82e8ac8783ede12adaab49e00ac8fc1c42ad8bfdaa32d4edb5b0",
+      "source_member": "outputs/sft-cpu-smoke/smoke_result.json",
+      "artifact_id": 15722781007
+    },
+    "sft-result.json": {
+      "sha256": "a5f7e27d47c382149455923eacc71822fcb43427b4eab2ac99b101aaa634f65a",
+      "source_member": "outputs/sft-cpu-smoke/training/sft_result.json",
+      "artifact_id": 15722781007
+    },
+    "generation-smoke.json": {
+      "sha256": "060b5fbff35f793ed4c55317c7db9904d9f9e862267509b2cae9bda831148f61",
+      "source_member": "outputs/generation-cpu-smoke/smoke_result.json",
+      "artifact_id": 15722781007
+    },
+    "generation-manifest.json": {
+      "sha256": "8efe0e2ed5a7fd108a1a78b09943d08a504eeb0cfccbe4890f01dc5312b5727f",
+      "source_member": "outputs/generation-cpu-smoke/first/generation_manifest.json",
+      "artifact_id": 15722781007
+    },
+    "tokenizer-result.json": {
+      "sha256": "894b4cc4a87cbf84ba3cf2e143c5bab758e8eea6d43f9b7c279e1807c4009d17",
+      "source_member": "outputs/qwen35-tokenizer/tokenizer_result.json",
+      "artifact_id": 15722781007
+    },
+    "qwen-generation-metadata.json": {
+      "sha256": "577ee43573c73574029217d64aa8e3f7589da488651c6148f7b486554c01097e",
+      "source_member": "outputs/qwen35-generation-metadata.json",
+      "artifact_id": 15722781007
+    },
+    "admission_manifest.json": {
+      "sha256": "97c63e2fdcc6b480d8784bb4d4528931e4047316e2f172ade3de7f5a07a953c1",
+      "source_member": "datasets/mbpp_sanitized_v1/admission_manifest.json",
+      "artifact_id": 15722781007
+    },
+    "contracts-python-3.12.json": {
+      "sha256": "32b6519c17ca9f266bf050cad8ba4e7ad5645038f0a04862d526fad2a88e5fea",
+      "source_member": "phase0-report.json",
+      "artifact_id": 15722730833
+    },
+    "contracts-python-3.11.json": {
+      "sha256": "36d3dc0dbed0e29f26afdcef2b214550c62841c94edffc5a4f5fb61a585e8a17",
+      "source_member": "phase0-report.json",
+      "artifact_id": 15722545831
+    },
+    "sandbox-report.json": {
+      "sha256": "fbe82c13c30fd5622acf09c75e7f48c5e40e88e674599133246f9c79ac33864d",
+      "source_member": "sandbox-report.json",
+      "artifact_id": 15721466624
+    },
+    "reference-check.json": {
+      "sha256": "f18213880f67fa413ae3153c5d5b0b91bd51ae564845caffa0427b020d611859",
+      "source_member": "reference-test/reference_check.json",
+      "artifact_id": 15721466624
+    },
+    "bundle_manifest.json": {
+      "sha256": "3f2c32f2ec146ad163f07b93b70fb9b89aa98e5906c061b9e14122d2c3e03d79",
+      "source_member": "reference-test/bundle/bundle_manifest.json",
+      "artifact_id": 15721466624
+    },
+    "reference-generation-manifest.json": {
+      "sha256": "ffd869db390e25fa27aa63172d8e003299a8cb6193e32e09a63a7efc42e840ff",
+      "source_member": "reference-test/reference_generation_manifest.json",
+      "artifact_id": 15721466624
+    },
+    "evaluation/evaluation_manifest.json": {
+      "sha256": "63f833fa11ed722d5ce5bbabc75e8cc74e06dcc672cbc045b5344cdabb518896",
+      "source_member": "reference-test/evaluation/evaluation_manifest.json",
+      "artifact_id": 15721466624
+    },
+    "evaluation/results.jsonl": {
+      "sha256": "4e742e83d962c9aec0266084f2549df75f64a920dbd47190a7c1f841bafc1176",
+      "source_member": "reference-test/evaluation/results.jsonl",
+      "artifact_id": 15721466624
+    },
+    "failures/initial-sandbox-report.json": {
+      "sha256": "f2fcd1f65e966e2807305162a0381143a869fcc72479771ec2911628c7954406",
+      "source_member": "sandbox-report.json",
+      "artifact_id": 15720558424,
+      "artifact_digest": "sha256:550e4fb97d0b536eb24dd72aaf123a7be4a82aa0b478c9152f105099a9e3f909"
+    },
+    "failures/first-full-reference-check.json": {
+      "sha256": "6c3199d18a378b34025b34891e060631eaa15c0b0c86fd826444dafc78d861ae",
+      "source_member": "reference-test/reference_check.json",
+      "artifact_id": 15718929968,
+      "artifact_digest": "sha256:083aa0ab42690a89d1fd2a393f7c11348782e222f47caa12799589d13fd13c91"
+    }
+  },
+  "scope": "Original CI report bytes with verified GitHub ZIP SHA256. Software evidence only; no pretrained Qwen GPU training, model-quality delta, RL completion, or CUDA fit claim."
+}
