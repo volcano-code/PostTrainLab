@@ -4,13 +4,15 @@
 
 面向大模型算法研究的可复现实验项目：在固定生成 token、工具调用和训练计算预算下，研究后训练如何提升多轮任务成功率、失败恢复与泛化能力。
 
-## 当前状态：GRPO 独立重载与三策略开发集对照
+## 当前状态：固定 SFT 偏好采集、DPO 与四策略开发集对照
 
-v0.5.0 将 **TRL v1.19.0 的 SFT 与同步 GRPO 训练适配器**接入完整的基模 → SFT → SFT+GRPO 实验链。GRPO 保存之前捕获实际训练 rollout 的数值探针，随后由新 Python 进程加载固定基座与 adapter 验证。生成器只接受通过独立重载核对的 GRPO 产物，统一入口在同一份完整 dev 任务和同一生成预算下执行三组配对比较。DPO、多轮任务与预训练模型的能力验收继续按后续阶段推进。
+v0.6.0 在 **TRL v1.19.0 的 SFT / 同步 GRPO** 基础上补齐 **DPO 并行分支**。固定的已验证 SFT 在完整 train 上真实采样，Docker 执行结果决定 chosen/rejected；DPO 与 GRPO 都从同一个 SFT checkpoint 开始。DPO 参考策略使用该版本 TRL 复制的冻结 SFT adapter，实测 completion-only mask、实际 loss、参考参数稳定性、梯度与 Adam 更新。训练产物通过保存前探针和新进程数值重载后，才能进入同任务评测。
+
+统一入口支持 base、SFT、SFT→DPO、SFT→GRPO **25 个阶段、6 组配对报告**。四策略共用完整 dev 与固定推理预算；偏好采集和两种算法的训练计算成本分别记录，**不声明训练成本相同或算法已提升模型能力**。DPO 是必要的经典偏好基线，不以版本新旧冒充算法新颖性。多轮工具环境、新鲜保留集和多训练种子研究继续按路线图推进。
 
 MBPP sanitized 427 条原始任务经过固定规则准入后，得到 **119 train / 42 dev / 257 test**。CPU 集成测试通过实际 SFTTrainer 对微型随机 Qwen2 执行 **2 次优化器更新**，验证梯度、参数变化、Adam 状态和同一基座上的适配器重载；生成 smoke 使用真实 `model.generate()` 检查预算与重复运行。隔离评测 CI 执行全部 257 条测试任务的参考程序，并检查容器限制与故障分类。这些是软件证据。**Qwen3.5-2B 完整权重训练、基模/SFT 实际分数和 RTX 5090 D 显存适配仍待 GPU 实测。**
 
-SFT 与 GRPO 均支持**新解释器与保存前探针对比**，同时检查全部可训练参数的字节、形状和精度。GRPO 从训练集冻结公共任务与私有 verifier，真实采样代码并在隔离容器中打分；执行器故障使训练中止，错误程序得到 0 分。记录原始 completion token、奖励、advantage、梯度、参数变化、优化器状态与实际成本。微型模型的受限词表只用于软件验收；生产路径使用完整词表。
+SFT、DPO 与 GRPO 均支持**新解释器与保存前探针对比**，同时检查全部可训练参数的字节、形状和精度。GRPO 从训练集冻结公共任务与私有 verifier，真实采样代码并在隔离容器中打分；执行器故障使训练中止，错误程序得到 0 分。记录原始 completion token、奖励、advantage、梯度、参数变化、优化器状态与实际成本。微型模型的受限词表只用于软件验收；生产路径使用完整词表。
 
 **2026-12-04 / Phase 2.1 云端验收通过：**5 个 CI job；Python 3.11/3.12 各 **313 项**契约测试、**26 项**隔离检查、全部 **119 条 train 参考程序 / 391 条断言**和 **257 条 test 参考程序**通过。GRPO 实际采样 16 个程序、由 Docker 判分并完成 2 次 Adam 更新；16 个 LoRA 张量在独立进程重载后字节完全一致，保存前探针 logits 最大误差 **0.0**，数值负例误差 **1.0** 被拒绝。保存的基模和 GRPO adapter 又完成 **6 次实际生成**、冻结 synthetic dev 的隔离评分与同协议比较。**50 份原始报告**和哈希见 [Phase 2.1 验证归档](evidence/phase2_1-2026-12-04/README.md)。这些数值属于软件集成与参考程序验收；完整预训练模型 SFT→GRPO 三策略实验仍待 GPU 执行。
 
@@ -60,13 +62,15 @@ python scripts/smoke_generation.py --output-dir outputs/generation-cpu-smoke
 | `smoke_sft.py` | CPU 实际更新小模型，保存 Adam 状态、重载相同基座与 adapter、比较 logits | 软件数值集成，不是预训练模型实验 |
 | `check_sft_tokenizer.py` | 固定 Qwen tokenizer；全量 train/dev 模板、前缀和长度检查 | 不验证模型 forward、CUDA 或任务完成率 |
 | `prepare-code-eval` | 验证数据准入，冻结完整 dev/test 集、函数签名、提示词、独立 verifier 与协议哈希 | 历史公开数据的训练流程隔离不等于消除预训练污染 |
-| `generate-code` | 固定基座 revision；完整 SFT/GRPO adapter 文件清单；GRPO 必须有独立重载证据；一次贪心生成，记录实际 token 与结束原因 | 随机微型模型 smoke 不等于真实 Qwen 推理或任务提升 |
+| `generate-code` | 固定基座 revision；完整 SFT/DPO/GRPO adapter 文件清单；DPO/GRPO 必须有独立重载证据；一次贪心生成，记录实际 token 与结束原因 | 随机微型模型 smoke 不等于真实 Qwen 推理或任务提升 |
 | `evaluate-code` | 候选程序在无网络、只读、限资源容器内执行；断言与评分留在控制器；执行器故障使整轮无效 | 容器共享宿主内核；参考答案通过不等于模型通过率 |
 | `compare-code-eval` | 同任务、预算、实际解码设置、运行环境和执行器的严格匹配；逐题胜负、配对 bootstrap 和 McNemar | 单次固定测试集的区间不代表训练种子方差或算法因果优势 |
 | `prepare-rl-tasks` / `VerifiedCodeReward` | 仅消费全量 train；固定公共签名和私有断言；Docker 二值奖励、哈希链 ledger；基础设施故障立即中止 | 训练奖励不是保留集分数；不排除奖励漏洞或预训练污染 |
+| `collect-preferences` | 固定已验证 SFT、全量 train、每题 K 次真实采样；Docker 二值评分；保留所有候选、无法成对覆盖与奖励 ledger | 受限微型 fixture 验证软件；生产偏好覆盖率须实际模型采样 |
+| `dpo` | 从同一 SFT 继续训练，冻结初始 SFT 参考；官方 sigmoid loss；实际 token/mask、参考参数、梯度和 optimizer 核验 | 单一经典基线；没有模型质量、GPU 显存或同计算成本优势结论 |
 | `grpo` | 真实 TRL 同步采样、组相对优势、policy loss 和 LoRA 更新；采样分布与训练概率一致；显式截断与零方差统计 | `loss_type=dapo` 不等于完整 DAPO 论文复现；未完成 GPU 或能力验收 |
-| `verify-sft-reload` / `verify-grpo-reload` | 新进程重载固定基座和 safetensors adapter，比较保存前探针与所有可训练张量；GRPO 探针绑定实际被 loss 消费的 rollout | 不等于 optimizer 断点续训，有限探针不证明全输入数值等价 |
-| `experiment` | 独立进程执行基模/SFT/可选 GRPO/重载/配对比较；完整 dev 默认；产物与输入逐阶段核对；三组对照保留全部结果 | 入口、check-only 和编排单测不等于真实 GPU 实验完成；三次比较不构成整体显著性结论 |
+| `verify-sft-reload` / `verify-dpo-reload` / `verify-grpo-reload` | 新进程重载固定基座和 safetensors adapter，比较保存前探针与所有可训练张量；GRPO/DPO 探针绑定实际被 loss 消费的 rollout / preference pair | 不等于 optimizer 断点续训，有限探针不证明全输入数值等价 |
+| `experiment` | 独立进程执行基模/SFT/可选 DPO、GRPO 分支；完整 dev 默认；产物与输入逐阶段核对；四策略六组对照保留全部结果 | 入口、check-only 和编排单测不等于真实 GPU 实验完成；六次比较不构成整体显著性结论 |
 | SFT 成本与产物身份 | 实际成功前向的样本暴露次数、输入/监督 token、阶段耗时和保存文件哈希；有 CUDA 时记录峰值显存 | CPU 报告的 GPU 数值为空；不推算 2B 的显存或训练速度 |
 | `data-audit` | 流式 JSONL、来源/许可标签、文件哈希、全文件 ID、prompt 和任务组跨 split 泄漏检查 | 语义近重复清除、许可证法律结论、真实数据质量 |
 | `trajectory-audit` | token/role/loss mask/logprob 对齐；工具观察排除；终止/截断；上下文变换声明；episode 去重 | 实际 tokenizer 对齐或行为策略概率来源真实 |
@@ -100,7 +104,7 @@ python scripts/check_sft_tokenizer.py \
 
 `--check-only` 校验来源、文件、配置和源码身份，不下载模型、不运行训练。tokenizer 检查只下载同一固定模型 revision 的分词器与模板；它不加载权重，也不读取测试集内容。完整 GPU 命令与验收见 [SFT 文档](docs/sft.md)，数据来源与隔离规则见 [MBPP 文档](docs/data_mbpp.md)。
 
-## 隔离评测与基模/SFT/GRPO 对比
+## 隔离评测与基模/SFT/DPO/GRPO 对比
 
 评测使用单独的 `mbpp-sanitized-signatures-v1` 派生协议：只提供任务描述和被测试函数的签名，每题一次、最多 512 个新 token、关闭 thinking。分数不能冒充 MBPP 官方标准提示下的成绩。开发阶段使用 dev，测试集在模型与配置冻结后评测。
 
@@ -144,13 +148,13 @@ posttrainlab --output outputs/base-vs-sft.json compare-code-eval \
 已准备准入数据、CUDA 训练环境和 Docker 时：
 
 ```bash
-posttrainlab experiment --config configs/qwen35_2b_grpo_experiment.json --run-dir runs/qwen35-base-sft-grpo-dev --check-only
-posttrainlab experiment --config configs/qwen35_2b_grpo_experiment.json --run-dir runs/qwen35-base-sft-grpo-dev
+posttrainlab experiment --config configs/qwen35_2b_posttrain_experiment.json --run-dir runs/qwen35-base-sft-dpo-grpo-dev --check-only
+posttrainlab experiment --config configs/qwen35_2b_posttrain_experiment.json --run-dir runs/qwen35-base-sft-dpo-grpo-dev
 ```
 
-此入口先完成固定基模评测，再训练、独立重载和评测 SFT，随后从已验证的 SFT 权重继续 GRPO、独立重载并评测。三种策略共用全部 **42 条 dev**、每题一次和最多 **512 个新 token**，输出 base/SFT、SFT/GRPO、base/GRPO 三组配对统计与全部阶段日志、哈希和成本。保留原 `qwen35_2b_sft_experiment.json` 可只运行基模/SFT。
+此入口先完成固定起点模型与 SFT 的评测，再由固定 SFT 采样 train 偏好并训练 DPO，最后从原始 SFT 单独训练 GRPO。每种已训练策略都独立重载后评测。四种策略共用全部 **42 条 dev**、每题一次、最多 **512 个新 token**，保留六组配对统计、全部日志、哈希和实际成本。`qwen35_2b_sft_experiment.json`、`qwen35_2b_dpo_experiment.json`、`qwen35_2b_grpo_experiment.json` 分别保留二/三策略入口。
 
-云端 GPU 的手动 workflow 默认执行完整三策略实验，要求已配置的受控 runner。自动 CPU CI 继续执行真实 Docker GRPO 软件验收，并增加独立重载后的实际生成、隔离评测与配对比较。详见 [完整实验文档](docs/experiments.md)。
+云端 GPU 手动 workflow 默认执行完整四策略实验，要求已配置的受控 runner。自动 CPU CI 新增实际 tiny SFT→独立重载→固定采样/Docker 偏好→DPO→独立重载→下游生成评测，产物明确标记为 `software_fixture`。详见 [完整实验文档](docs/experiments.md)、[偏好采集](docs/preferences.md) 与 [DPO 实现](docs/dpo.md)。
 
 同步 GRPO 的真实数据入口：
 
@@ -159,7 +163,7 @@ posttrainlab prepare-rl-tasks --admission datasets/mbpp_sanitized_v1/admission_m
 posttrainlab grpo --config configs/qwen35_2b_grpo_train.json --bundle datasets/mbpp_rl_train/rl_manifest.json --run-dir runs/qwen35-grpo-pilot --check-only
 ```
 
-实际训练去掉 `--check-only`。从 SFT 继续训练时，额外提供 `--sft-run` 与 `--sft-reload`，分别指向真实训练记录和独立重载报告；已有 LoRA 权重继续优化。完成后运行 `verify-grpo-reload`，再由同时声明 `grpo_run` 与 `grpo_reload` 的生成配置消费产物。完整三策略入口自动传递这些路径。参数、限制与验收见 [GRPO 文档](docs/grpo.md)。原有 `qwen35_2b_grpo_pilot.json` 是 Phase 0 的研究计划配置，执行训练使用 `qwen35_2b_grpo_train.json`。
+实际训练去掉 `--check-only`。从 SFT 继续训练时，额外提供 `--sft-run` 与 `--sft-reload`，分别指向真实训练记录和独立重载报告；已有 LoRA 权重继续优化。完成后运行 `verify-grpo-reload`，再由同时声明 `grpo_run` 与 `grpo_reload` 的生成配置消费产物。完整实验入口自动传递这些路径。参数、限制与验收见 [GRPO 文档](docs/grpo.md)。原有 `qwen35_2b_grpo_pilot.json` 是 Phase 0 的研究计划配置，执行训练使用 `qwen35_2b_grpo_train.json`。
 
 自有数据则按 [数据与轨迹契约](docs/data_contracts.md) 生成 JSONL；以下是通用审计与计划接口示例，文件应由实际数据流程提供：
 
@@ -195,10 +199,12 @@ posttrainlab --output runs/experiment-plan.json plan \
 - [2026-12-03 隔离评测、生成与成本实测归档](evidence/phase1_5-2026-12-03/README.md)
 - [2026-12-03 云端实测报告归档](evidence/phase1-2026-12-03/README.md)
 - [SFT 实现、运行与验收](docs/sft.md)
+- [固定 SFT 偏好采集与完整覆盖审计](docs/preferences.md)
+- [DPO 参考策略、实际 loss 与续训验收](docs/dpo.md)
 - [同步 GRPO 与采样概率一致性](docs/grpo.md)
 - [训练任务与可验证奖励](docs/rl_rewards.md)
-- [独立 SFT/GRPO 重载与数值证据](docs/reload.md)
-- [完整基模/SFT/GRPO 实验与云端 GPU 入口](docs/experiments.md)
+- [独立 SFT/DPO/GRPO 重载与数值证据](docs/reload.md)
+- [完整四策略实验与云端 GPU 入口](docs/experiments.md)
 - [冻结任务、独立评分与配对统计](docs/code_evaluation.md)
 - [真实生成、adapter 核对与成本](docs/generation.md)
 - [Docker 隔离边界与故障处理](docs/sandbox.md)

@@ -24,6 +24,8 @@ def main() -> int:
         ("contract_tests", ["-m", "unittest", "discover", "-s", "tests", "-v"]),
         ("cpu_doctor", ["-m", "posttrainlab", "doctor"]),
         ("pilot_config", ["-m", "posttrainlab", "check-config", "configs/qwen35_2b_grpo_pilot.json"]),
+        ("preference_config", ["-m", "posttrainlab", "check-preference-config", "configs/qwen35_2b_preferences.json"]),
+        ("dpo_config", ["-m", "posttrainlab", "check-dpo-config", "configs/qwen35_2b_dpo_train.json"]),
         ("source_snapshot", ["-m", "posttrainlab", "check-evidence", "evidence/upstreams-2026-12-01.json", "--as-of", "2026-12-01"]),
         ("fixture_admission", ["-m", "posttrainlab", "data-audit", "examples/fixtures/admission.jsonl", "--allowed-license", "Apache-2.0"]),
     ]

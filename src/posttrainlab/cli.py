@@ -115,7 +115,25 @@ def main(argv: list[str] | None = None) -> int:
     grpo.add_argument("--sft-run", type=Path)
     grpo.add_argument("--sft-reload", type=Path)
     grpo.add_argument("--check-only", action="store_true")
-    for method in ("sft", "grpo"):
+    preference_check = commands.add_parser("check-preference-config")
+    preference_check.add_argument("path", type=Path)
+    preferences = commands.add_parser("collect-preferences", help="sample fixed verified SFT and score train-only candidates in Docker")
+    preferences.add_argument("--config", type=Path, required=True)
+    preferences.add_argument("--bundle", type=Path, required=True)
+    preferences.add_argument("--run-dir", type=Path, required=True)
+    preferences.add_argument("--sft-run", type=Path, required=True)
+    preferences.add_argument("--sft-reload", type=Path, required=True)
+    preferences.add_argument("--check-only", action="store_true")
+    dpo_check = commands.add_parser("check-dpo-config")
+    dpo_check.add_argument("path", type=Path)
+    dpo = commands.add_parser("dpo", help="continue verified SFT with completion-only DPO and a frozen SFT reference")
+    dpo.add_argument("--config", type=Path, required=True)
+    dpo.add_argument("--bundle", type=Path, required=True)
+    dpo.add_argument("--run-dir", type=Path, required=True)
+    dpo.add_argument("--sft-run", type=Path, required=True)
+    dpo.add_argument("--sft-reload", type=Path, required=True)
+    dpo.add_argument("--check-only", action="store_true")
+    for method in ("sft", "grpo", "dpo"):
         reload_check = commands.add_parser(
             f"verify-{method}-reload",
             help=f"compare a fresh-process reload to pre-save {method.upper()} probes",
@@ -124,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
         reload_check.add_argument("--report", type=Path, required=True)
         reload_check.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
         reload_check.add_argument("--dtype", choices=("float32", "bfloat16"), default="bfloat16")
-    experiment = commands.add_parser("experiment", help="run a complete base/SFT/optional-GRPO paired experiment")
+    experiment = commands.add_parser("experiment", help="run base/SFT with optional parallel DPO and GRPO branches")
     experiment.add_argument("--config", type=Path, required=True)
     experiment.add_argument("--run-dir", type=Path, required=True)
     experiment.add_argument("--check-only", action="store_true")
@@ -188,6 +206,24 @@ def main(argv: list[str] | None = None) -> int:
             result = launch_grpo(args.config, args.bundle, args.run_dir,
                                  check_only=args.check_only, sft_run=args.sft_run,
                                  sft_reload=args.sft_reload)
+        elif args.command == "check-preference-config":
+            from .preferences import validate_preference_config
+            errors = validate_preference_config(_read(args.path))
+            result = {"ok": not errors, "errors": errors, "model_execution_verified": False}
+        elif args.command == "collect-preferences":
+            from .preferences import collect_preferences
+            result = collect_preferences(args.config, args.bundle, args.run_dir,
+                                         sft_run=args.sft_run, sft_reload=args.sft_reload,
+                                         check_only=args.check_only)
+        elif args.command == "check-dpo-config":
+            from .dpo import validate_dpo_config
+            errors = validate_dpo_config(_read(args.path))
+            result = {"ok": not errors, "errors": errors, "training_executed": False}
+        elif args.command == "dpo":
+            from .dpo import launch_dpo
+            result = launch_dpo(args.config, args.bundle, args.run_dir,
+                                sft_run=args.sft_run, sft_reload=args.sft_reload,
+                                check_only=args.check_only)
         elif args.command == "verify-sft-reload":
             from .reload import verify_sft_reload
             result = verify_sft_reload(args.training_run, args.report,
@@ -196,6 +232,10 @@ def main(argv: list[str] | None = None) -> int:
             from .reload import verify_grpo_reload
             result = verify_grpo_reload(args.training_run, args.report,
                                        device=args.device, dtype=args.dtype)
+        elif args.command == "verify-dpo-reload":
+            from .reload import verify_dpo_reload
+            result = verify_dpo_reload(args.training_run, args.report,
+                                      device=args.device, dtype=args.dtype)
         elif args.command == "experiment":
             from .experiment import run_experiment
             result = run_experiment(args.config, args.run_dir, check_only=args.check_only)

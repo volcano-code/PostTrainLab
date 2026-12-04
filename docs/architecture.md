@@ -10,27 +10,29 @@
 
 ```mermaid
 flowchart TD
-    D["来源与任务划分"] --> A["数据准入与版本"]
-    A --> T["TRL SFT / LoRA"]
-    A --> B["冻结任务与独立断言"]
-    T --> R["独立进程重载验证"]
-    R --> P["基座或校验后的 SFT adapter"]
-    P --> G["固定预算的模型生成"]
+    A["数据准入与版本"] --> T["TRL SFT / LoRA"]
+    T --> R["独立进程验证 SFT"]
+    A --> B["冻结 dev 任务与独立断言"]
+    A --> RT["完整 train 任务与 verifier"]
+    R --> P["固定 SFT 采样与 Docker 偏好"]
+    RT --> P
+    P --> D["DPO：冻结初始 SFT 参考"]
+    R --> D
+    R --> RL["同步 GRPO 与 Docker 奖励"]
+    RT --> RL
+    D --> DR["独立验证 DPO checkpoint"]
+    RL --> RR["独立验证 GRPO checkpoint"]
+    R --> G["同预算生成与隔离评分"]
+    DR --> G
+    RR --> G
     B --> G
-    G --> E["候选代码隔离执行"]
-    B --> V["控制器独立判分"]
-    E --> V
-    V --> M["逐题结果与配对统计"]
-    A --> RT["仅训练集任务与断言"]
-    RT --> RL["TRL 同步 GRPO"]
-    R --> RL
-    RL --> RW["Docker 执行奖励"]
-    RT --> RW
-    RW --> RL
+    BASE["固定起点模型"] --> G
+    G --> M["四策略六组配对结果与成本"]
 ```
 
-图中组件已实现，软件验收与模型能力验收分别记录。SFT、独立重载、生成与 GRPO 使用随机微型模型检查实际数值路径，Docker 集成由 GitHub Actions 验收。真实预训练 Qwen 的 GPU 训练与评测仍需实测。GRPO 产物的生产级独立重载与保留集生成适配、DPO、多轮工具状态、TraceCredit 与模型发布仍待实现。
+图中组件已实现。DPO 与 GRPO 从同一 SFT checkpoint 并行分支，模型阶段通过独立进程顺序执行。固定 SFT 的训练集偏好采样不能读取 dev/test，DPO 参考策略不能退回未加 SFT adapter 的基座。两个后训练分支的训练计算尚未匹配，统一评测预算不等于等训练成本。
 
+软件验收与模型能力分别记录。随机微型模型用于实际训练、保存前探针、独立重载、生成和 Docker 评分；DPO 软件验收从一次实际微型 SFT 开始，保持完整续训身份。真实预训练 Qwen 的 GPU 四策略训练与评测、新鲜任务、多轮工具状态、TraceCredit 与模型发布仍待完成。
 生成器只读取公开任务文件。独立评测控制器持有断言和期望值，通过受限 AST 解释器向候选容器发送函数调用输入，再比较返回的有限、带类型 JSON 值。容器内代码无法仅凭退出码或自述 `success=true` 获得通过。一次候选的语法、运行、超时等失败进入完整任务分母；执行器或协议故障使整轮无效。
 
 实验身份不仅包含配置，还绑定实际文件字节、源码 revision、模型与 tokenizer revision、完整解码配置、adapter 保存文件、容器镜像和执行器实现。比较器验证两组结果的共同条件，然后计算逐题胜负和配对统计。详见 [代码评测](code_evaluation.md)、[生成](generation.md) 与 [隔离实现](sandbox.md)。

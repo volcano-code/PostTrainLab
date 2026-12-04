@@ -13,7 +13,7 @@ from unittest.mock import patch
 from posttrainlab.provenance import canonical_sha256, file_sha256
 from posttrainlab.reload import (
     _CAPTURE_SOURCE, _PROCESS_INSTANCE, _load_and_compare, _preflight, _worker,
-    artifact_inventory, bind_reload_probe, validate_sft_reload_evidence,
+    artifact_inventory, bind_reload_probe, validate_fixture_sft_reload_evidence, validate_sft_reload_evidence,
     verify_fixture_sft_reload, verify_sft_reload,
 )
 
@@ -295,6 +295,41 @@ class ReloadEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "explicit software_fixture"):
             verify_fixture_sft_reload(self.path, self.root, self.root / "out.json",
                                       evidence_level="real_data_sft")
+        with self.assertRaisesRegex(ValueError, "explicit software_fixture"):
+            validate_fixture_sft_reload_evidence(self.path, self.root, self.root / "out.json",
+                                                 evidence_level="real_data_sft")
+
+    def test_fixture_sft_consumer_binds_the_saved_base_and_cannot_enter_production(self):
+        base = self.root / "fixture_base"
+        base.mkdir()
+        (base / "model.safetensors").write_bytes(b"contract-only base; never loaded")
+        base_files = artifact_inventory(base)
+        self.trained.update(evidence_level="software_fixture", fixture_base={
+            "path": str(base), "files": base_files, "sha256": canonical_sha256(base_files),
+        })
+        self.trained["model"]["injected_fixture"] = True
+        self.metadata["evidence_level"] = "software_fixture"
+        (self.model / "adapter_config.json").write_text(json.dumps({
+            "peft_type": "LORA", "base_model_name_or_path": str(base),
+        }))
+        self.trained["model_artifact_sha256"] = artifact_inventory(self.model)
+        self.trained["model_artifact_identity"] = canonical_sha256(self.trained["model_artifact_sha256"])
+        self.persist()
+        trained_path = self.root / "sft_result.json"
+        report = self.report()
+        report.update(evidence_level="software_fixture", training_report_sha256=file_sha256(trained_path))
+        path = self.root / "verification.json"
+        path.write_text(json.dumps(report))
+        identity, tracked = validate_fixture_sft_reload_evidence(
+            trained_path, base, path, evidence_level="software_fixture",
+        )
+        self.assertEqual(identity["runtime"], self.metadata["runtime"])
+        self.assertIn(base / "model.safetensors", tracked)
+        with self.assertRaises(ValueError):
+            validate_sft_reload_evidence(trained_path, path)
+        (base / "added-tokenizer.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            validate_fixture_sft_reload_evidence(trained_path, base, path, evidence_level="software_fixture")
 
     def test_downstream_binds_report_and_all_training_artifacts(self):
         path = self.root / "verification.json"

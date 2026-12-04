@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "name": "qwen35-2b-mbpp-base-sft-dpo-grpo-dev-pilot",
+  "admission": "../datasets/mbpp_sanitized_v1/admission_manifest.json",
+  "eval_protocol": "mbpp_code_eval_v1.json",
+  "sft_config": "qwen35_2b_sft_pilot.json",
+  "grpo_config": "qwen35_2b_grpo_train.json",
+  "generation_config": "qwen35_2b_generation.json",
+  "split": "dev",
+  "stage_timeout_seconds": 7200,
+  "preference_config": "qwen35_2b_preferences.json",
+  "dpo_config": "qwen35_2b_dpo_train.json"
+}

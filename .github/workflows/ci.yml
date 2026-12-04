@@ -70,6 +70,7 @@ jobs:
           posttrainlab --output outputs/sft-preflight.json sft --config configs/qwen35_2b_sft_pilot.json --admission datasets/mbpp_sanitized_v1/admission_manifest.json --run-dir runs/qwen35-2b-sft-pilot --check-only
           posttrainlab --output outputs/experiment-preflight.json experiment --config configs/qwen35_2b_sft_experiment.json --run-dir runs/qwen35-base-sft-dev --check-only
           posttrainlab --output outputs/grpo-experiment-preflight.json experiment --config configs/qwen35_2b_grpo_experiment.json --run-dir runs/qwen35-base-sft-grpo-dev --check-only
+          posttrainlab --output outputs/posttrain-experiment-preflight.json experiment --config configs/qwen35_2b_posttrain_experiment.json --run-dir runs/qwen35-base-sft-dpo-grpo-dev --check-only
       - name: Verify real CPU updates and adapter reload
         run: python scripts/smoke_sft.py --output-dir outputs/sft-cpu-smoke
       - name: Verify real CPU generation and frozen budgets
@@ -90,6 +91,7 @@ jobs:
             outputs/sft-preflight.json
             outputs/experiment-preflight.json
             outputs/grpo-experiment-preflight.json
+            outputs/posttrain-experiment-preflight.json
             outputs/sft-cpu-smoke/smoke_result.json
             outputs/sft-cpu-smoke/reload_verification.json
             outputs/sft-cpu-smoke/negative_reload_verification.json
@@ -193,5 +195,46 @@ jobs:
             outputs/grpo-cpu-smoke/rl_bundle/rl_manifest.json
             outputs/grpo-generation-cpu-smoke/**/*.json
             outputs/grpo-generation-cpu-smoke/**/*.jsonl
+          if-no-files-found: warn
+
+  dpo-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      USE_HUB_KERNELS: 'NO'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements/train-cpu.lock
+      - name: Install hash-locked CPU training environment
+        run: |
+          python -m pip install --require-hashes -r requirements/train-cpu.lock
+          python -m pip install --no-build-isolation --no-deps -e .
+      - name: Pull the immutable preference execution image
+        run: docker pull python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
+      - name: Train SFT, collect real Docker preferences, continue DPO and independently reload
+        run: python scripts/smoke_dpo.py --output-dir outputs/dpo-cpu-smoke
+      - name: Generate and evaluate the independently reloaded SFT and DPO adapters
+        run: python scripts/smoke_dpo_generation.py --dpo-smoke-dir outputs/dpo-cpu-smoke --output-dir outputs/dpo-generation-cpu-smoke
+      - name: Upload actual DPO continuation and preference evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phase2-dpo-cpu-evidence
+          retention-days: 30
+          path: |
+            outputs/dpo-cpu-smoke/**/*.json
+            outputs/dpo-cpu-smoke/**/*.jsonl
+            outputs/dpo-generation-cpu-smoke/**/*.json
+            outputs/dpo-generation-cpu-smoke/**/*.jsonl
           if-no-files-found: warn
 

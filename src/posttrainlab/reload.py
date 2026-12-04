@@ -2,7 +2,7 @@
 
 Only the worker imports the optional ML stack. Public verification starts a
 fresh Python interpreter, and never loads optimizer pickle files. Production
-accepts successful immutable-base SFT/GRPO launches; the offline fixture is a
+accepts successful immutable-base SFT/DPO/GRPO launches; the offline fixture is a
 separate, explicitly labelled API.
 """
 
@@ -18,6 +18,7 @@ import subprocess
 import sys
 import time
 import uuid
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
@@ -34,6 +35,11 @@ _MAX_VOCAB = 1_000_000
 _HASH = re.compile(r"[0-9a-f]{64}\Z")
 _COMMIT = re.compile(r"[0-9a-f]{40}\Z")
 _CAPTURE_SOURCE = "final_in_memory_trained_adapter_before_save"
+_CONTEXT_POLICIES = {
+    "sft": "first_min(sequence_length_minus_one,256)_training_tokens",
+    "grpo": "first_min(sequence_length_minus_one,256)_consumed_rollout_tokens",
+    "dpo": "first_min(sequence_length_minus_one,256)_consumed_chosen_preference_tokens",
+}
 _TOLERANCES = {
     "float32": {"rtol": 1e-5, "atol": 1e-6},
     "bfloat16": {"rtol": 0.02, "atol": 0.02},
@@ -129,7 +135,7 @@ def capture_reload_probe(
     import torch
     from safetensors.torch import save_file
 
-    if training_kind not in {"sft", "grpo"}:
+    if training_kind not in _CONTEXT_POLICIES:
         raise ValueError("unsupported reload training kind")
     profile = config[training_kind]
     consumed = set(consumed_train_ids)
@@ -159,8 +165,7 @@ def capture_reload_probe(
         "model": dict(config["model"]), "config_sha256": canonical_sha256(config),
         "chat_template_sha256": chat_template_sha256,
         "enable_thinking": False, "test_data_consumed": False,
-        "context_policy": ("first_min(sequence_length_minus_one,256)_training_tokens" if training_kind == "sft"
-                           else "first_min(sequence_length_minus_one,256)_consumed_rollout_tokens"),
+        "context_policy": _CONTEXT_POLICIES[training_kind],
         "runtime": {
             "device": profile["device"], "dtype": profile["dtype"],
             "attention_implementation": "sdpa", "hub_kernels": False,
@@ -208,6 +213,13 @@ def capture_reload_probe(
                     rollout_id=row["rollout_id"],
                     source_sequence_sha256=canonical_sha256(row["input_ids"]),
                 )
+            elif training_kind == "dpo":
+                if row.get("pair_id") != row["_posttrainlab_id"] or row.get("preference_branch") != "chosen":
+                    raise RuntimeError("DPO probes require an actually consumed chosen preference sequence")
+                metadata["probes"][-1].update(
+                    pair_id=row["pair_id"], task_id=row["task_id"], preference_branch="chosen",
+                    source_sequence_sha256=canonical_sha256(row["input_ids"]),
+                )
     finally:
         model.train(was_training)
     _new_json(root / "inputs.json", metadata)
@@ -240,9 +252,7 @@ def _validate_probe(metadata: dict, trained: dict, descriptor: dict, training_ki
             or metadata.get("evidence_level") != trained.get("evidence_level")
             or metadata.get("enable_thinking") is not False
             or metadata.get("test_data_consumed") is not False
-            or metadata.get("context_policy") != (
-                "first_min(sequence_length_minus_one,256)_training_tokens" if training_kind == "sft"
-                else "first_min(sequence_length_minus_one,256)_consumed_rollout_tokens")):
+            or metadata.get("context_policy") != _CONTEXT_POLICIES.get(training_kind)):
         raise ValueError("unsupported or non-training reload probe")
     if (not isinstance(metadata.get("capture_process_instance"), str)
             or not re.fullmatch(r"[0-9a-f]{32}", metadata["capture_process_instance"])
@@ -256,7 +266,7 @@ def _validate_probe(metadata: dict, trained: dict, descriptor: dict, training_ki
             or metadata.get("chat_template_sha256") != trained.get("chat_template_sha256")):
         raise ValueError("reload probe differs from the recorded model/config/template")
     profile = config[training_kind]
-    max_sequence_length = (profile["max_length"] if training_kind == "sft"
+    max_sequence_length = (profile["max_length"] if training_kind in {"sft", "dpo"}
                            else profile["max_prompt_tokens"] + profile["max_completion_length"])
     runtime = metadata.get("runtime", {})
     if (not isinstance(runtime, dict) or runtime.get("device") != profile["device"]
@@ -283,8 +293,8 @@ def _validate_probe(metadata: dict, trained: dict, descriptor: dict, training_ki
                 or not details["shape"] or any(type(n) is not int or n <= 0 for n in details["shape"])
                 or details.get("dtype") not in {"torch.float32", "torch.bfloat16"}):
             raise ValueError("reload probe parameter shape/dtype is invalid")
-    if training_kind == "grpo" and fingerprints != trained.get("trainable_parameters", {}).get("after_sha256"):
-        raise ValueError("GRPO probe parameter bytes differ from the final optimizer result")
+    if training_kind in {"grpo", "dpo"} and fingerprints != trained.get("trainable_parameters", {}).get("after_sha256"):
+        raise ValueError(f"{training_kind.upper()} probe parameter bytes differ from the final optimizer result")
     probes = metadata.get("probes")
     if not isinstance(probes, list) or not 1 <= len(probes) <= _MAX_PROBES:
         raise ValueError("reload probe count exceeds the bounded contract")
@@ -302,6 +312,13 @@ def _validate_probe(metadata: dict, trained: dict, descriptor: dict, training_ki
             for field in ("rollout_id", "source_sequence_sha256")
         ):
             raise ValueError("GRPO reload probe must bind its actually consumed rollout and token sequence")
+        if training_kind == "dpo" and (
+            probe.get("pair_id") != probe["sample_id"] or probe.get("preference_branch") != "chosen"
+            or not isinstance(probe.get("task_id"), str) or not probe["task_id"]
+            or any(not isinstance(probe.get(field), str) or not _HASH.fullmatch(probe[field])
+                   for field in ("pair_id", "source_sequence_sha256"))
+        ):
+            raise ValueError("DPO reload probe must bind its consumed chosen pair and source sequence")
         vocabulary, ids, selected = probe.get("vocab_size"), probe.get("input_ids"), probe.get("logit_token_ids")
         if (type(vocabulary) is not int or not 1 <= vocabulary <= _MAX_VOCAB
                 or not isinstance(ids, list) or not 1 <= len(ids) <= _MAX_CONTEXT
@@ -331,10 +348,10 @@ def _jsonl_records(path: Path) -> Iterable[dict]:
     with path.open("rb") as handle:
         while raw := handle.readline(2_000_001):
             if len(raw) > 2_000_000:
-                raise ValueError("GRPO evidence ledger row exceeds the verification bound")
+                raise ValueError("training evidence ledger row exceeds the verification bound")
             record = json.loads(raw.decode("utf-8"), object_pairs_hook=_object, parse_constant=_constant)
             if not isinstance(record, dict):
-                raise ValueError("GRPO evidence ledger rows must be objects")
+                raise ValueError("training evidence ledger rows must be objects")
             canonical_sha256(record)
             yield record
 
@@ -426,9 +443,146 @@ def _grpo_probe_sources(root: Path, trained: dict, metadata: dict) -> dict[Path,
     return tracked
 
 
+def _validate_dpo_lineage(trained: dict, launch_identity: dict | None = None) -> None:
+    """DPO is a parallel branch from verified SFT with that same frozen reference."""
+    identity = trained.get("identity")
+    lineage_fields = ("model", "code_revision", "preference_bundle_id", "preference_bundle_sha256",
+                      "initial_sft_adapter", "reference_identity")
+    if (not isinstance(identity, dict) or trained.get("run_identity") != canonical_sha256(identity)
+            or identity.get("config_sha256") != trained.get("config_sha256")
+            or identity.get("model") != trained["config"]["model"]
+            or not isinstance(identity.get("code_revision"), str) or not _COMMIT.fullmatch(identity["code_revision"])
+            or any(not isinstance(identity.get(name), str) or not _HASH.fullmatch(identity[name])
+                   for name in ("preference_bundle_id", "preference_bundle_sha256"))
+            or any(name not in identity or identity[name] != trained.get(name)
+                   for name in ("initial_sft_adapter", "reference_identity"))):
+        raise ValueError("DPO trainer lineage differs from its config/base/preferences/initial SFT/reference")
+    if launch_identity is not None and (any(
+        name not in launch_identity or launch_identity[name] != identity[name] for name in lineage_fields
+    ) or launch_identity.get("train_pair_ids") != trained.get("admitted_pair_ids")):
+        raise ValueError("DPO launch and trainer lineage identities differ")
+    adapter = trained["initial_sft_adapter"]
+    if not isinstance(adapter, dict):
+        raise ValueError("DPO requires the initial verified SFT adapter")
+    files, reload_identity = adapter.get("files"), adapter.get("reload_verification")
+    fixture = trained.get("evidence_level") == "software_fixture"
+    runtime = trained["config"]["dpo"]
+    if (not isinstance(files, dict) or not {"adapter_config.json", "adapter_model.safetensors"}.issubset(files)
+            or any(not isinstance(name, str) or not isinstance(digest, str) or not _HASH.fullmatch(digest)
+                   for name, digest in files.items())
+            or adapter.get("sha256") != canonical_sha256(files)
+            or adapter.get("training_method") != "sft"
+            or adapter.get("source_kind") != ("sft_fixture_result" if fixture else "sft_launch")
+            or adapter.get("chat_template_sha256") != trained.get("chat_template_sha256")
+            or not isinstance(reload_identity, dict)
+            or reload_identity.get("model_artifact_identity") != adapter["sha256"]
+            or reload_identity.get("training_report_sha256") != adapter.get("sft_run_sha256")
+            or any(not isinstance(reload_identity.get(name), str) or not _HASH.fullmatch(reload_identity[name])
+                   for name in ("reload_report_sha256", "training_report_sha256", "probe_binding_sha256",
+                                "trainable_parameter_identity"))
+            or any(reload_identity.get("runtime", {}).get(name) != runtime[name] for name in ("device", "dtype"))):
+        raise ValueError("DPO initial SFT adapter/reload identity is inconsistent")
+    reference = trained["reference_identity"]
+    if not isinstance(reference, dict):
+        raise ValueError("DPO requires an explicit frozen initial-SFT reference")
+    parameters = reference.get("parameter_sha256")
+    checks = trained.get("reference_checks")
+    if (reference.get("kind") != "frozen_initial_sft"
+            or reference.get("reference_mode") != "trl_cloned_sft_adapter"
+            or reference.get("initial_sft_adapter_sha256") != adapter["sha256"]
+            or reference.get("frozen") is not True
+            or not isinstance(parameters, dict) or not parameters
+            or any(not isinstance(name, str) or not name or not isinstance(digest, str) or not _HASH.fullmatch(digest)
+                   for name, digest in parameters.items())
+            or reference.get("parameter_identity") != canonical_sha256(parameters)
+            or not isinstance(checks, dict) or checks.get("before_parameter_sha256") != parameters
+            or checks.get("after_parameter_sha256") != parameters
+            or checks.get("initial_adapter_parameter_bytes_equal") is not True
+            or checks.get("initial_policy_reference_logits_equal") is not True
+            or checks.get("after_logits_unchanged") is not True):
+        raise ValueError("DPO reference must remain the unchanged frozen initial SFT policy")
+    before_logits = checks.get("before_logits_sha256")
+    if (not isinstance(before_logits, list) or not 1 <= len(before_logits) <= _MAX_PROBES
+            or any(not isinstance(digest, str) or not _HASH.fullmatch(digest) for digest in before_logits)
+            or checks.get("after_logits_sha256") != before_logits):
+        raise ValueError("DPO frozen-reference logit identities changed or are incomplete")
+
+
+def _dpo_probe_sources(root: Path, trained: dict, metadata: dict) -> dict[Path, str]:
+    """Cross-check every loss exposure and bind bounded probes to consumed chosen tokens."""
+    files = trained.get("evidence_sha256")
+    if not isinstance(files, dict) or set(files) != {"consumed_pairs.jsonl", "loss_forwards.jsonl"}:
+        raise ValueError("DPO reload requires the complete consumed-pair/loss evidence inventory")
+    tracked = {}
+    for name, digest in files.items():
+        path = root / name
+        if (path.is_symlink() or not path.is_file() or not isinstance(digest, str)
+                or not _HASH.fullmatch(digest) or file_sha256(path) != digest):
+            raise ValueError("DPO consumed-pair/loss evidence bytes changed")
+        tracked[path] = digest
+    _validate_dpo_lineage(trained)
+    admitted_pairs, admitted_tasks = trained.get("admitted_pair_ids"), trained.get("admitted_train_task_ids")
+    if (not isinstance(admitted_pairs, list) or not admitted_pairs
+            or any(not isinstance(key, str) or not _HASH.fullmatch(key) for key in admitted_pairs)
+            or len(admitted_pairs) != len(set(admitted_pairs))
+            or not isinstance(admitted_tasks, list) or not admitted_tasks
+            or any(not isinstance(key, str) or not key.strip() for key in admitted_tasks)
+            or len(admitted_tasks) != len(set(admitted_tasks))):
+        raise ValueError("DPO requires complete distinct admitted pair and training-task identities")
+    exposures = trained.get("cost", {}).get("trained_pair_exposures")
+    consumed_ids = trained.get("consumed_ids", {}).get("train")
+    if (not isinstance(exposures, dict) or not exposures
+            or any(type(count) is not int or count < 1 for count in exposures.values())
+            or not isinstance(consumed_ids, list) or len(consumed_ids) != len(set(consumed_ids))
+            or set(exposures) != set(consumed_ids) or not set(exposures).issubset(admitted_pairs)):
+        raise ValueError("DPO consumed pair IDs differ from admitted pairs or actual loss exposure counts")
+    probes = {probe["pair_id"]: probe for probe in metadata["probes"]}
+    found = set()
+    actual_exposures = Counter()
+    signatures = {}
+    for record in _jsonl_records(root / "consumed_pairs.jsonl"):
+        key = record.get("pair_id")
+        if (not isinstance(key, str) or not _HASH.fullmatch(key) or key not in exposures
+                or not isinstance(record.get("task_id"), str) or not record["task_id"]
+                or record["task_id"] not in admitted_tasks
+                or any(not isinstance(record.get(name), str) or not _HASH.fullmatch(record[name])
+                       for name in ("chosen_sequence_sha256", "chosen_prefix_plus_next_token_sha256"))
+                or type(record.get("chosen_sequence_length")) is not int
+                or not 2 <= record["chosen_sequence_length"] <= trained["config"]["dpo"]["max_length"]):
+            raise ValueError("DPO consumed preference record has unadmitted identities or invalid token bounds")
+        signature = {name: record[name] for name in (
+            "task_id", "chosen_sequence_sha256", "chosen_prefix_plus_next_token_sha256", "chosen_sequence_length",
+        )}
+        if key in signatures and signatures[key] != signature:
+            raise ValueError("DPO repeated pair exposures changed the frozen source sequence")
+        signatures[key] = signature
+        actual_exposures[key] += 1
+        if key not in probes:
+            continue
+        probe = probes[key]
+        if (record["task_id"] != probe["task_id"]
+                or record["chosen_sequence_sha256"] != probe["source_sequence_sha256"]
+                or record["chosen_prefix_plus_next_token_sha256"] != canonical_sha256(
+                    probe["input_ids"] + [probe["target_token_id"]])
+                or record["chosen_sequence_length"] != probe["source_sequence_length"]):
+            raise ValueError("DPO probe differs from its actually consumed chosen preference sequence")
+        found.add(key)
+    loss_exposures = Counter()
+    for record in _jsonl_records(root / "loss_forwards.jsonl"):
+        pair_ids = record.get("pair_ids")
+        if not isinstance(pair_ids, list) or not pair_ids or any(
+            not isinstance(key, str) or key not in exposures for key in pair_ids
+        ):
+            raise ValueError("DPO loss-forward pair identities are invalid")
+        loss_exposures.update(pair_ids)
+    if (found != set(probes) or actual_exposures != exposures or loss_exposures != exposures):
+        raise ValueError("DPO preference probes/exposures did not participate in the recorded actual loss forwards")
+    return tracked
+
+
 def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = None,
                training_kind: str = "sft") -> dict:
-    if training_kind not in {"sft", "grpo"}:
+    if training_kind not in _CONTEXT_POLICIES:
         raise ValueError("unsupported reload training kind")
     if device not in {"cpu", "cuda"} or dtype not in _TOLERANCES:
         raise ValueError("reload runtime must use cpu/cuda and float32/bfloat16")
@@ -443,8 +597,10 @@ def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = 
         raise ValueError("reload requires a completed training result")
     if training_kind == "sft":
         from .sft import validate_sft_config as validate_config
-    else:
+    elif training_kind == "grpo":
         from .grpo import validate_grpo_config as validate_config
+    else:
+        from .dpo import validate_dpo_config as validate_config
 
     config = trained.get("config")
     if validate_config(config):
@@ -478,8 +634,10 @@ def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = 
     else:
         if training_kind == "sft":
             from .generation import _adapter_from_run
-        else:
+        elif training_kind == "grpo":
             from .generation import _grpo_adapter_from_run as _adapter_from_run
+        else:
+            from .generation import _dpo_adapter_from_run as _adapter_from_run
 
         model_root, _, adapter_tracked = _adapter_from_run(path, config["model"])
         tracked.update(adapter_tracked)
@@ -491,6 +649,8 @@ def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = 
             raise ValueError(f"successful {training_kind.upper()} launch identity is missing or inconsistent")
         if training_kind == "grpo":
             _validate_grpo_lineage(trained, identity)
+        elif training_kind == "dpo":
+            _validate_dpo_lineage(trained, identity)
         result_path = path.parent / f"{training_kind}_result.json"
         if result_path.is_symlink():
             raise ValueError("saved training result symlinks are forbidden")
@@ -529,6 +689,8 @@ def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = 
     _validate_probe(metadata, trained, descriptor, training_kind)
     if training_kind == "grpo":
         tracked.update(_grpo_probe_sources(path.parent, trained, metadata))
+    elif training_kind == "dpo":
+        tracked.update(_dpo_probe_sources(path.parent, trained, metadata))
     return {"run": run, "trained": trained, "metadata": metadata, "tracked": tracked,
             "model_root": model_root, "probe_root": probe_root, "fixture_base": fixture_base,
             "run_sha256": run_hash}
@@ -780,6 +942,20 @@ def verify_fixture_grpo_reload(grpo_result_path: str | Path, fixture_base_path: 
     return _launch(Path(grpo_result_path), Path(output_path), "cpu", "float32", Path(fixture_base_path), "grpo")
 
 
+def verify_dpo_reload(training_run_path: str | Path, output_path: str | Path, *,
+                      device: str = "cuda", dtype: str = "bfloat16") -> dict:
+    """Verify a real DPO adapter against probes from its actual preference loss inputs."""
+    return _launch(Path(training_run_path), Path(output_path), device, dtype, None, "dpo")
+
+
+def verify_fixture_dpo_reload(dpo_result_path: str | Path, fixture_base_path: str | Path,
+                              output_path: str | Path, *, evidence_level: str) -> dict:
+    """Start an independent CPU worker for an explicitly labelled saved DPO fixture."""
+    if evidence_level != "software_fixture":
+        raise ValueError("the local-base wrapper requires explicit software_fixture evidence")
+    return _launch(Path(dpo_result_path), Path(output_path), "cpu", "float32", Path(fixture_base_path), "dpo")
+
+
 def validate_sft_reload_evidence(training_run_path: str | Path,
                                  report_path: str | Path) -> tuple[dict, dict[Path, str]]:
     """Bind a downstream stage to successful, still-current production evidence.
@@ -796,6 +972,28 @@ def validate_grpo_reload_evidence(training_run_path: str | Path,
                                   report_path: str | Path) -> tuple[dict, dict[Path, str]]:
     """Validate a real GRPO reload report and all current model/probe/rollout bytes."""
     return _validate_reload_evidence(training_run_path, report_path, "grpo")
+
+
+def validate_dpo_reload_evidence(training_run_path: str | Path,
+                                 report_path: str | Path) -> tuple[dict, dict[Path, str]]:
+    """Validate real DPO reload evidence, including consumed-pair and frozen-SFT lineage."""
+    return _validate_reload_evidence(training_run_path, report_path, "dpo")
+
+
+def validate_fixture_sft_reload_evidence(sft_result_path: str | Path, fixture_base_path: str | Path,
+                                         report_path: str | Path, *, evidence_level: str) -> tuple[dict, dict[Path, str]]:
+    """Admit actual saved CPU SFT into an explicitly labelled fixture integration only."""
+    if evidence_level != "software_fixture":
+        raise ValueError("the local-base wrapper requires explicit software_fixture evidence")
+    return _validate_reload_evidence(sft_result_path, report_path, "sft", Path(fixture_base_path).absolute())
+
+
+def validate_fixture_dpo_reload_evidence(dpo_result_path: str | Path, fixture_base_path: str | Path,
+                                         report_path: str | Path, *, evidence_level: str) -> tuple[dict, dict[Path, str]]:
+    """CPU DPO integration only; cannot relabel fixture artifacts as pretrained evidence."""
+    if evidence_level != "software_fixture":
+        raise ValueError("the local-base wrapper requires explicit software_fixture evidence")
+    return _validate_reload_evidence(dpo_result_path, report_path, "dpo", Path(fixture_base_path).absolute())
 
 
 def validate_fixture_grpo_reload_evidence(grpo_result_path: str | Path, fixture_base_path: str | Path,
@@ -887,7 +1085,7 @@ def _main() -> int:
     parser.add_argument("--device", choices=("cpu", "cuda"), required=True)
     parser.add_argument("--dtype", choices=("float32", "bfloat16"), required=True)
     parser.add_argument("--software-fixture-base", type=Path)
-    parser.add_argument("--training-kind", choices=("sft", "grpo"), default="sft")
+    parser.add_argument("--training-kind", choices=("sft", "grpo", "dpo"), default="sft")
     args = parser.parse_args()
     report = _worker(args.input, args.output, args.device, args.dtype, args.software_fixture_base, args.training_kind)
     return 0 if report["ok"] else 1

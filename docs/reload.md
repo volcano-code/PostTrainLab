@@ -1,6 +1,6 @@
-# Independent SFT and GRPO reload verification
+# Independent SFT, DPO and GRPO reload verification
 
-Both trainers record a numerical reference from their **final in-memory trained
+All three trainers record a numerical reference from their **final in-memory trained
 model, before the final `model/` export**. A fresh Python interpreter loads the
 pinned original base plus the saved safetensors LoRA adapter, checks every
 trained parameter's bytes, shape and dtype, and compares its logits with that
@@ -8,7 +8,7 @@ reference. This verifies a persistence boundary. It does not measure task
 accuracy, prove a model-quality improvement, or verify optimizer-resume behavior.
 
 Implementation: [`reload.py`](../src/posttrainlab/reload.py), capture calls in
-[`sft.py`](../src/posttrainlab/sft.py) and [`grpo.py`](../src/posttrainlab/grpo.py),
+[`sft.py`](../src/posttrainlab/sft.py), [`dpo.py`](../src/posttrainlab/dpo.py) and [`grpo.py`](../src/posttrainlab/grpo.py),
 production entrypoints [`check_sft_reload.py`](../scripts/check_sft_reload.py) and
 [`check_grpo_reload.py`](../scripts/check_grpo_reload.py).
 
@@ -37,7 +37,8 @@ The following evidence lives beside, rather than inside, the saved model:
 | `reload_probe/logits.safetensors` | Float32 copies of the selected **original trained-model** logit values |
 | `sft_result.json` → `reload_probe` | Complete two-file probe inventory, counts, model artifact identity and canonical binding hash |
 | `grpo_result.json` → `reload_probe` | The same bounded capture for actually consumed GRPO rollouts, with a distinct `grpo_reload_probe` kind |
-| `training_run.json` | Successful real SFT launch and its embedded trainer result, including the same probe binding |
+| `dpo_result.json` → `reload_probe` | Actual consumed chosen preference sequences, pair/task IDs and a distinct `dpo_reload_probe` kind |
+| `training_run.json` | Successful real training launch and its embedded trainer result, including the same probe binding |
 | Caller-selected reload report | Independent comparison, actual error/tolerances, parameter check, runtimes and provenance |
 
 The probe binding includes both complete model artifact identity and complete
@@ -67,6 +68,36 @@ corpus, private tests, dev data or test data.
 The diagnostic comparison covers selected **raw model logits**. The tiny GRPO
 fixture's separate restricted-support policy-logprob check verifies sampling and
 loss alignment; it is a different check with a different numerical quantity.
+
+### DPO reference provenance
+
+DPO's pre-save probes use the prompt plus **chosen completion tokens from
+actually consumed preference pairs**. `sample_id` is the pair ID;
+`task_id`, `pair_id` and `preference_branch: chosen` are also recorded. They are
+not new samples or independently supplied reference answers. The diagnostic
+prefix has the same 256-token limit as SFT/GRPO.
+
+`consumed_pairs.jsonl` records every actual pair exposure, its full chosen
+sequence digest, its first `min(sequence_length, 257)` token digest and length.
+The reload check recomputes that bounded digest from the probe input and next
+token. Repeated exposures of one pair must retain the same sequence identity.
+The full exposure counters must agree among this ledger, `loss_forwards.jsonl`
+and `cost.trained_pair_exposures`, and every consumed pair/task must belong to
+the recorded admitted train identities; generated but unused preferences cannot
+authorize a probe. Both ledgers are checked before and after loading.
+
+DPO must record its verified initial SFT adapter and frozen reference. The
+reference is the TRL cloned SFT adapter over the same frozen base, with
+`reference_mode: trl_cloned_sft_adapter`. It is not a reference formed by
+disabling the learned SFT adapter. The reference identity binds that SFT
+artifact and all frozen parameter hashes. Reload admission checks the recorded
+initial policy/reference logit equality, unchanged reference parameters and
+unchanged reference logits. These checks describe the training evidence;
+the reload worker itself loads only the exported trained policy.
+
+The intended branches are SFT→DPO and SFT→GRPO. A DPO result retains the SFT
+identity even when GRPO is run in the same experiment; neither branch is
+implicitly initialized from the other.
 
 ## Run the production check
 
@@ -128,6 +159,13 @@ It produces `kind: grpo_reload_verification` and requires `real_data_grpo`
 training evidence. A SFT report cannot authorize a GRPO artifact, or vice versa.
 GRPO launches made before pre-save capture was implemented must be rerun; an old
 checkpoint cannot supply an original trained-model reference after the fact.
+
+For DPO, use `posttrainlab verify-dpo-reload` with the same arguments or
+`verify_dpo_reload(training_run_path, output_path, device=..., dtype=...)`.
+It accepts only completed `real_data_dpo` launches, emits
+`kind: dpo_reload_verification`, and validates the consumed-pair and frozen-SFT
+lineage described above. The original preference bundle ID/hash, initial SFT
+identity and reference identity must agree between launch and trainer reports.
 
 ## Admission and failure behavior
 
@@ -212,6 +250,12 @@ validators return the verified numerical `runtime` as part of the identity.
 Generation and SFT-to-GRPO continuation must use its device family and dtype;
 they cannot reuse float32 reload evidence to silently switch to bfloat16.
 
+`validate_dpo_reload_evidence(training_run_path, report_path)` applies the same
+consumer contract to DPO, including both exposure ledgers and frozen-reference
+lineage. It does not read private tests or regenerate preference candidates.
+All consumers must use the matching method's report and preserve the verified
+device family and dtype.
+
 ## Offline CPU integration and its limits
 
 ```bash
@@ -264,3 +308,21 @@ cover generated-but-unconsumed rollouts, inactive loss rows, changed bounded
 prefixes, final parameter fingerprints, ledger mutations, SFT/GRPO kind
 confusion and launch/trainer/initial-adapter lineage disagreement. Actual tensor
 comparison and fresh-process loading remain integration checks.
+
+### SFT→preference→DPO fixture integration
+
+`scripts/smoke_dpo.py` constructs a separate, explicitly labelled CPU fixture
+chain: actual SFT optimizer updates, independent SFT reload, actual SFT
+candidate sampling, real Docker verification, frozen preference pairs, actual
+DPO optimizer updates and independent DPO reload. The separate
+`validate_fixture_sft_reload_evidence(...)` allows this chain to consume a
+saved SFT fixture while binding its complete original base, adapter and probe
+inventories. Production SFT admission still requires `real_data_sft`.
+
+`verify_fixture_dpo_reload(...)` and `validate_fixture_dpo_reload_evidence(...)`
+require explicit `evidence_level="software_fixture"`, a recorded local base,
+CPU float32 and DPO-specific reports. The downstream saved-artifact generation
+integration is `scripts/smoke_dpo_generation.py`. The entry points and contract
+tests establish no numerical training evidence on their own: actual CPU/Docker
+smoke reports provide software evidence, and pretrained-model/GPU/benchmark
+claims require separate real runs.

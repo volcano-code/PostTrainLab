@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "trust_remote_code": false
+  },
+  "allowed_data_licenses": [
+    "CC-BY-4.0"
+  ],
+  "dpo": {
+    "max_length": 2560,
+    "max_steps": 16,
+    "batch_size": 1,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 5e-06,
+    "beta": 0.1,
+    "loss_type": "sigmoid",
+    "label_smoothing": 0.0,
+    "seed": 20261204,
+    "device": "cuda",
+    "dtype": "bfloat16",
+    "activation_checkpointing": true,
+    "lora": {
+      "enabled": true,
+      "r": 16,
+      "alpha": 32,
+      "dropout": 0.0,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj"
+      ]
+    }
+  }
+}

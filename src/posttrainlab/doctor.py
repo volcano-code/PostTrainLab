@@ -28,10 +28,10 @@ def doctor(*, training: bool = False, require_gpu: bool = False) -> dict:
         if not errors:
             try:
                 trl = importlib.import_module("trl")
-                for api in ("SFTConfig", "SFTTrainer", "GRPOConfig", "GRPOTrainer"):
+                for api in ("SFTConfig", "SFTTrainer", "GRPOConfig", "GRPOTrainer", "DPOConfig", "DPOTrainer"):
                     getattr(trl, api)
                 report["trl_api_imports"] = "passed"
-                report["trl_api_scope"] = "sft_and_synchronous_grpo; asynchronous backends are separate checks"
+                report["trl_api_scope"] = "sft_dpo_and_synchronous_grpo; asynchronous backends are separate checks"
             except Exception as exc:
                 errors.append(f"training API import failed: {type(exc).__name__}: {exc}")
     if require_gpu:
