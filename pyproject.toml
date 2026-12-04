@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "posttrainlab"
-version = "0.6.0"
+version = "0.7.0"
 description = "Reproducible, budget-aware post-training research for verifiable multi-turn agents"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,7 +13,8 @@ dependencies = []
 
 [project.optional-dependencies]
 # Direct versions validated by the CPU integration path. CUDA wheels remain a
-# separate installation choice; requirements/train-cpu.lock is CPU-only.
+# separate lock; train-cu128.lock resolves the Linux Python 3.12 GPU profile.
+# Resolving that lock does not establish actual CUDA execution or model fit.
 train = [
     "torch==2.9.1",
     "trl==1.19.0",

@@ -27,10 +27,11 @@ vLLM extra 是 >=0.23.0,<0.35.0。不要在已有科研环境内直接升级所�
 
 ## 下一阶段的真实执行顺序
 
-1. 在独立 GPU 环境选择支持目标硬件的 CUDA PyTorch wheel，再安装 `pip install -e '.[train]'` 的直接版本，并核验实际 wheel 及传递依赖；CPU 锁文件不适用于此步骤。
-2. `posttrainlab doctor --training --require-gpu` 验证导入与设备；它不构成训练验收。
-3. 使用已冻结的模型 revision；当前 SFT 适配器明确走文本 `AutoModelForCausalLM` 路径，不声明多模态训练。实际核验混合层 LoRA 命中和模型 forward；真实 tokenizer 模板检查已独立接通，不能替代模型运行。
-4. 对真实准入数据执行 forward → backward → optimizer step → checkpoint → reload；记录 trainable 参数变化与显存。
-5. 使用 `experiment` 完成冻结协议下的基模/短 SFT/独立重载/dev 对照，再以 `grpo` 继续经独立验证的 SFT adapter；具体命令见 [experiments.md](experiments.md)。同步 GRPO 已实现，GPU 运行与保留集模型比较分别验收。
-6. 真实测量决定长训规模。多卡异步为另一个独立实验，不等待它才能完成单卡研究。
+1. 新建独立 Python 3.12 Linux x86_64 环境，用 `requirements/train-cu128.lock` 安装 69 个固定版本及哈希；依赖解析通过，CUDA 安装和运行尚未实测。
+2. 设置 `USE_HUB_KERNELS=NO`，执行 `posttrainlab gpu-doctor` 检查版本、native backend、BF16、设备和空闲显存；不加载模型或推算显存。
+3. 执行 `scripts/check_gpu_runtime.py`：实际 CUDA loss 前反向、一轮 Qwen SFT 优化器更新、独立重载与缓存生成。保留原 microbatch/accumulation/LoRA。
+4. 核验实际 24 层文本 backbone、6 个全注意力层 / 24 个 LoRA 模块、参数变化与显存；当前 LoRA 不覆盖 DeltaNet 投影。
+5. 使用 `experiment` 完成 base/SFT/SFT→DPO/SFT→GRPO 完整 dev 比较。Canary adapter 不作为实验初始化；DPO/GRPO 显存仍需对应阶段实测。见 [experiments.md](experiments.md)。
+6. 实际测量决定长训规模；多卡异步是独立实验。
 
+操作和证据边界见 [Phase 2.3](gpu_readiness.md)。2026-12-04 检查时仓库尚无自托管 Runner，手动 workflow 的存在不代表可用 GPU。

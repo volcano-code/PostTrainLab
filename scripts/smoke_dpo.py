@@ -16,6 +16,7 @@ import copy
 import json
 import os
 import shutil
+from contextlib import nullcontext
 from pathlib import Path
 
 
@@ -24,15 +25,18 @@ GOOD = "def add_one(x):\n    return x + 1"
 BAD = "def add_one(x):\n    return x - 1"
 
 
-def fixture_config() -> dict:
+def fixture_config(*, architecture: str = "qwen2") -> dict:
+    if architecture not in ("qwen2", "qwen3_5"):
+        raise ValueError("unsupported software-fixture architecture")
     return {
         "schema_version": 1,
-        "model": {"id": "posttrainlab/tiny-qwen2-dpo-fixture", "revision": "0" * 40, "trust_remote_code": False},
+        "model": {"id": f"posttrainlab/tiny-{architecture}-dpo-fixture", "revision": "0" * 40, "trust_remote_code": False},
         "allowed_data_licenses": ["Apache-2.0"],
         "dpo": {
             "max_length": 32, "max_steps": 2, "batch_size": 1, "gradient_accumulation_steps": 2,
             "learning_rate": 0.005, "seed": SEED, "device": "cpu", "dtype": "float32",
-            "beta": 0.1, "loss_type": "sigmoid", "label_smoothing": 0.0, "activation_checkpointing": False,
+            "beta": 0.1, "loss_type": "sigmoid", "label_smoothing": 0.0,
+            "activation_checkpointing": architecture == "qwen3_5",
             "lora": {"enabled": True, "r": 4, "alpha": 8, "dropout": 0.0,
                      "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"]},
         },
@@ -43,7 +47,7 @@ def _write(path: Path, value: dict) -> None:
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
 
 
-def build_verified_sft(output: Path) -> tuple[dict, list[int], Path]:
+def build_verified_sft(output: Path, *, architecture: str = "qwen2") -> tuple[dict, list[int], Path]:
     """Train a real SFT adapter and independently compare it with the live probe."""
     import torch
     from tokenizers import Tokenizer
@@ -77,13 +81,17 @@ def build_verified_sft(output: Path) -> tuple[dict, list[int], Path]:
     if complete != prefix + [code_ids[0], tokenizer.eos_token_id]:
         raise RuntimeError("fixture template must retain exact SFT prompt prefix and assistant EOS")
     base = output / "fixture_base"
-    tiny = Qwen2Config(
-        vocab_size=len(vocabulary), hidden_size=32, intermediate_size=64, num_hidden_layers=2,
-        num_attention_heads=4, num_key_value_heads=2, max_position_embeddings=128, attention_dropout=0.0,
-        use_cache=False, bos_token_id=tokenizer.bos_token_id, eos_token_id=tokenizer.eos_token_id,
-        pad_token_id=tokenizer.pad_token_id, tie_word_embeddings=False,
-    )
-    Qwen2ForCausalLM(tiny).save_pretrained(str(base))
+    if architecture == "qwen3_5":
+        from qwen35_fixture import build_model
+        build_model(tokenizer).save_pretrained(str(base))
+    else:
+        tiny = Qwen2Config(
+            vocab_size=len(vocabulary), hidden_size=32, intermediate_size=64, num_hidden_layers=2,
+            num_attention_heads=4, num_key_value_heads=2, max_position_embeddings=128, attention_dropout=0.0,
+            use_cache=False, bos_token_id=tokenizer.bos_token_id, eos_token_id=tokenizer.eos_token_id,
+            pad_token_id=tokenizer.pad_token_id, tie_word_embeddings=False,
+        )
+        Qwen2ForCausalLM(tiny).save_pretrained(str(base))
     tokenizer.save_pretrained(str(base))
     model = AutoModelForCausalLM.from_pretrained(
         str(base), local_files_only=True, trust_remote_code=False, use_safetensors=True,
@@ -105,7 +113,7 @@ def build_verified_sft(output: Path) -> tuple[dict, list[int], Path]:
     }
     for split, rows in records.items():
         (inputs / f"{split}.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
-    profile = fixture_config()
+    profile = fixture_config(architecture=architecture)
     sft_profile = {key: copy.deepcopy(value) for key, value in profile.items() if key != "dpo"}
     sft_profile["sft"] = {
         "max_length": 32, "max_steps": 2, "batch_size": 1, "gradient_accumulation_steps": 1,
@@ -113,8 +121,18 @@ def build_verified_sft(output: Path) -> tuple[dict, list[int], Path]:
         "lora": copy.deepcopy(profile["dpo"]["lora"]),
     }
     _write(output / "sft_config.json", sft_profile)
-    sft = run_sft(sft_profile, inputs / "train.jsonl", inputs / "dev.jsonl", output / "sft",
-                  model=model, tokenizer=tokenizer, evidence_level="software_fixture", fixture_base_path=base)
+    probe = nullcontext()
+    if architecture == "qwen3_5":
+        from qwen35_fixture import HybridTrainingProbe
+        # Production SFT enables checkpointing for CUDA. The injected CPU
+        # architecture fixture exercises the same public Transformers path.
+        model.activation_checkpointing_enable(activation_checkpointing_kwargs={"use_reentrant": False})
+        probe = HybridTrainingProbe()
+    with probe:
+        sft = run_sft(sft_profile, inputs / "train.jsonl", inputs / "dev.jsonl", output / "sft",
+                      model=model, tokenizer=tokenizer, evidence_level="software_fixture", fixture_base_path=base)
+    if architecture == "qwen3_5":
+        _write(output / "sft_architecture_probe.json", probe.result())
     if sft["global_step"] != 2 or not sft["validation"]["finite_nonzero_gradient_observed"]:
         raise RuntimeError("fixture did not execute the predeclared SFT budget")
     reload_path = output / "sft" / "reload_verification.json"

@@ -4,15 +4,17 @@
 
 面向大模型算法研究的可复现实验项目：在固定生成 token、工具调用和训练计算预算下，研究后训练如何提升多轮任务成功率、失败恢复与泛化能力。
 
-## 当前状态：固定 SFT 偏好采集、DPO 与四策略开发集对照
+## 当前状态：Qwen3.5 混合架构与 CUDA 执行准备
 
-v0.6.0 在 **TRL v1.19.0 的 SFT / 同步 GRPO** 基础上补齐 **DPO 并行分支**。固定的已验证 SFT 在完整 train 上真实采样，Docker 执行结果决定 chosen/rejected；DPO 与 GRPO 都从同一个 SFT checkpoint 开始。DPO 参考策略使用该版本 TRL 复制的冻结 SFT adapter，实测 completion-only mask、实际 loss、参考参数稳定性、梯度与 Adam 更新。训练产物通过保存前探针和新进程数值重载后，才能进入同任务评测。
+v0.7.0 在 **TRL v1.19.0 的 SFT / DPO / 同步 GRPO** 链路上增加 **Qwen3.5 混合架构验证、CUDA 哈希锁与真实模型单步执行检查**。固定的已验证 SFT 在完整 train 上真实采样，Docker 执行结果决定 chosen/rejected；DPO 与 GRPO 都从同一个 SFT checkpoint 开始。DPO 参考策略使用该版本 TRL 复制的冻结 SFT adapter，实测 completion-only mask、实际 loss、参考参数稳定性、梯度与 Adam 更新。训练产物通过保存前探针和新进程数值重载后，才能进入同任务评测。
 
 统一入口支持 base、SFT、SFT→DPO、SFT→GRPO **25 个阶段、6 组配对报告**。四策略共用完整 dev 与固定推理预算；偏好采集和两种算法的训练计算成本分别记录，**不声明训练成本相同或算法已提升模型能力**。DPO 是必要的经典偏好基线，不以版本新旧冒充算法新颖性。多轮工具环境、新鲜保留集和多训练种子研究继续按路线图推进。
 
 MBPP sanitized 427 条原始任务经过固定规则准入后，得到 **119 train / 42 dev / 257 test**。CPU 集成测试通过实际 SFTTrainer 对微型随机 Qwen2 执行 **2 次优化器更新**，验证梯度、参数变化、Adam 状态和同一基座上的适配器重载；生成 smoke 使用真实 `model.generate()` 检查预算与重复运行。隔离评测 CI 执行全部 257 条测试任务的参考程序，并检查容器限制与故障分类。这些是软件证据。**Qwen3.5-2B 完整权重训练、基模/SFT 实际分数和 RTX 5090 D 显存适配仍待 GPU 实测。**
 
 SFT、DPO 与 GRPO 均支持**新解释器与保存前探针对比**，同时检查全部可训练参数的字节、形状和精度。GRPO 从训练集冻结公共任务与私有 verifier，真实采样代码并在隔离容器中打分；执行器故障使训练中止，错误程序得到 0 分。记录原始 completion token、奖励、advantage、梯度、参数变化、优化器状态与实际成本。微型模型的受限词表只用于软件验收；生产路径使用完整词表。
+
+**Phase 2.3 / v0.7.0：**新增真实 8 层 Qwen3.5 架构的 SFT→Docker 偏好→DPO 验收，观察非重入 checkpoint 下 DeltaNet 的实际反传，验证 67-token 跨分块缓存与独立重载；新增 69 包 CUDA 哈希锁、`gpu-doctor` 和完整 Qwen 单步 canary。云端新路径待 CI 验证。2026-12-04 已登录页面检查显示仓库无自托管 Runner，完整 2B GPU 四策略实验仍未执行。设计、命令和边界见 [Phase 2.3](docs/gpu_readiness.md)。
 
 **2026-12-04 / Phase 2.2 云端验收通过：**6 个 CI job，Python 3.11/3.12 各 **377 项**契约测试。新增链路从真实 tiny SFT 的 2 次更新开始，独立重载后固定采样 8 个候选，Docker 判为 4 正 / 4 负并选择 1 pair；DPO 完成 2 次更新、16 个 LoRA 张量变化，43 个基座及参考张量保持不变。独立 DPO 重载最大误差 **0.0**，改动 1.0 后重新绑定哈希的探针被数值拒绝。保存的 base/SFT/DPO 完成 **9 次生成**，其中 6 个有效 Python 候选实际进入 Docker 评分，3 个语法失败保留在分母。**129 个原始 JSON/JSONL 文件**、六个 ZIP digest 与独立复核见 [Phase 2.2 验证归档](evidence/phase2_2-2026-12-04/README.md)。这些是软件证据，完整 Qwen 四策略 GPU 实验尚未完成。
 
@@ -60,6 +62,7 @@ python scripts/smoke_generation.py --output-dir outputs/generation-cpu-smoke
 | 模块 | 实际行为 | 不能由此证明的事 |
 |---|---|---|
 | `fetch-data` / `prepare-data` | 固定 URL、SHA256、许可署名；跨划分 prompt/AST 重复隔离；verifier 与 SFT 数据分离 | MBPP 是历史公开基线，不能排除预训练污染 |
+| `gpu-doctor` / GPU canary | 锁定版本、后端策略、设备/BF16/空闲显存；实际 CUDA loss、单步 Qwen 更新/独立重载/缓存检查入口 | CPU CI 仅验证拒绝与诊断；真实 GPU canary 及完整实验待执行 |
 | `sft` | 真实 TRL/PEFT 优化；回答标签；LoRA 实际命中；梯度、参数变化和 optimizer checkpoint | 2B/GPU pilot 仍需实际设备运行；没有能力提升结论 |
 | `smoke_sft.py` | CPU 实际更新小模型，保存 Adam 状态、重载相同基座与 adapter、比较 logits | 软件数值集成，不是预训练模型实验 |
 | `check_sft_tokenizer.py` | 固定 Qwen tokenizer；全量 train/dev 模板、前缀和长度检查 | 不验证模型 forward、CUDA 或任务完成率 |
@@ -156,7 +159,7 @@ posttrainlab experiment --config configs/qwen35_2b_posttrain_experiment.json --r
 
 此入口先完成固定起点模型与 SFT 的评测，再由固定 SFT 采样 train 偏好并训练 DPO，最后从原始 SFT 单独训练 GRPO。每种已训练策略都独立重载后评测。四种策略共用全部 **42 条 dev**、每题一次、最多 **512 个新 token**，保留六组配对统计、全部日志、哈希和实际成本。`qwen35_2b_sft_experiment.json`、`qwen35_2b_dpo_experiment.json`、`qwen35_2b_grpo_experiment.json` 分别保留二/三策略入口。
 
-云端 GPU 手动 workflow 默认执行完整四策略实验，要求已配置的受控 runner。自动 CPU CI 新增实际 tiny SFT→独立重载→固定采样/Docker 偏好→DPO→独立重载→下游生成评测，产物明确标记为 `software_fixture`。详见 [完整实验文档](docs/experiments.md)、[偏好采集](docs/preferences.md) 与 [DPO 实现](docs/dpo.md)。
+云端 GPU 手动 workflow 默认先执行独立单步 canary；`canary_only=false` 时通过检查后继续完整四策略实验，要求已配置的受控 runner。自动 CPU CI 新增实际 tiny SFT→独立重载→固定采样/Docker 偏好→DPO→独立重载→下游生成评测，产物明确标记为 `software_fixture`。详见 [完整实验文档](docs/experiments.md)、[偏好采集](docs/preferences.md) 与 [DPO 实现](docs/dpo.md)。
 
 同步 GRPO 的真实数据入口：
 
@@ -207,6 +210,7 @@ posttrainlab --output runs/experiment-plan.json plan \
 - [同步 GRPO 与采样概率一致性](docs/grpo.md)
 - [训练任务与可验证奖励](docs/rl_rewards.md)
 - [独立 SFT/DPO/GRPO 重载与数值证据](docs/reload.md)
+- [Qwen3.5 架构验证与 CUDA 执行准备](docs/gpu_readiness.md)
 - [完整四策略实验与云端 GPU 入口](docs/experiments.md)
 - [冻结任务、独立评分与配对统计](docs/code_evaluation.md)
 - [真实生成、adapter 核对与成本](docs/generation.md)

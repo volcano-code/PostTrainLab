@@ -48,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     check = commands.add_parser("doctor")
     check.add_argument("--training", action="store_true")
     check.add_argument("--require-gpu", action="store_true")
+    commands.add_parser("gpu-doctor", help="check the pinned CUDA environment and backend policy; no model download")
     data = commands.add_parser("data-audit")
     data.add_argument("paths", nargs="+", type=Path)
     data.add_argument("--allowed-license", action="append", default=[])
@@ -150,6 +151,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "doctor":
             result = doctor(training=args.training, require_gpu=args.require_gpu)
+        elif args.command == "gpu-doctor":
+            from .gpu_runtime import gpu_doctor
+            result = gpu_doctor()
         elif args.command == "data-audit":
             result = audit_dataset(args.paths, set(args.allowed_license) or None)
         elif args.command == "trajectory-audit":

@@ -13,11 +13,12 @@
 | `qwen35_2b_dpo_experiment.json` | base、SFT、SFT→DPO | 18 | 3 |
 | `qwen35_2b_posttrain_experiment.json` | base、SFT、SFT→DPO、SFT→GRPO | 25 | 6 |
 
-先准备独立 Python 3.12 环境、适配驱动的 PyTorch 2.9.1 CUDA wheel、固定训练依赖与 Docker。`requirements/train-cpu.lock` 仅适用于 CPU CI，不能用于 GPU。环境说明见 [compute.md](compute.md)。
+先准备独立 Python 3.12 Linux x86_64 环境、适配驱动和 Docker，以 `requirements/train-cu128.lock` 安装固定依赖，并完成 [单步 GPU canary](gpu_readiness.md)。`requirements/train-cpu.lock` 仅适用于 CPU CI，不能用于 GPU。环境说明见 [compute.md](compute.md)。
 
 ```bash
 python -m pip install -e '.[train]'
-posttrainlab doctor --training --require-gpu
+export USE_HUB_KERNELS=NO
+posttrainlab gpu-doctor
 docker pull python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
 posttrainlab fetch-data --source configs/datasets/mbpp_sanitized.json --destination datasets/raw/mbpp-sanitized.json
 posttrainlab prepare-data --source configs/datasets/mbpp_sanitized.json --raw datasets/raw/mbpp-sanitized.json --destination datasets/mbpp_sanitized_v1
@@ -72,7 +73,7 @@ DPO 与 GRPO 训练预算**没有被匹配**：偏好采集成本、有效 pair 
 
 自动 CI 使用 GitHub Linux CPU runner，运行真实微型模型 SFT、DPO、GRPO、Docker 偏好/奖励、下游生成评测和完整参考程序回归。DPO 的软件验收链从一次实际 tiny SFT 开始，独立重载后进行固定策略采样、真实 Docker 偏好选择、DPO 更新和再次独立重载。受限 fixture 词表明确标记为软件验证，生产完整词表路径另行验收。
 
-手动 `PostTrainLab manual GPU experiment` workflow 要求预先配置 `self-hosted, linux, x64, posttrainlab-gpu` 受控 runner、CUDA、Python 3.12、完整训练依赖、Docker 和磁盘。它不会创建或租用 GPU，workflow 存在不代表已有可用设备。只允许 main 上手动运行，PR/push 不触发持久 GPU runner。
+手动 `PostTrainLab manual GPU experiment` workflow 要求预先配置 `self-hosted, linux, x64, posttrainlab-gpu` 受控 runner、GPU 驱动、Python 3.12、Docker 和磁盘。它在新的临时虚拟环境安装 CUDA hash lock，默认 `canary_only=true`；设为 false 后也先通过 canary 才执行完整实验。2026-12-04 检查时仓库无自托管 Runner。它不会创建或租用 GPU，workflow 存在不代表已有可用设备。只允许 main 上手动运行，PR/push 不触发持久 GPU runner。
 
 默认 `run_dpo=true` 且 `run_grpo=true` 执行四策略。关闭其中一个则运行相应三策略，全部关闭则保留 base/SFT。报告、候选、偏好、奖励 ledger、日志与 adapter 通过 Actions artifact 保存；原始训练与保留集结果各自保留。
 
