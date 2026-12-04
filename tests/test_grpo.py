@@ -105,6 +105,7 @@ class ConfigurationTests(unittest.TestCase):
     def test_injection_requires_complete_explicit_fixture(self):
         for kwargs in ({"model": object()}, {"model": object(), "tokenizer": object()},
                        {"fixture_sandbox": object()}, {"fixture_code_token_ids": [5, 6]},
+                       {"fixture_base_path": "not-opened"},
                        {"evidence_level": "software_fixture", "model": object()}):
             with self.subTest(kwargs=list(kwargs)), self.assertRaises(ValueError):
                 run_grpo(config(), "not-opened", "not-created", **kwargs)
@@ -115,6 +116,18 @@ class ConfigurationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "matching SFT run"):
             _checked_adapter(None, Path("not-opened"), config())
         self.assertEqual(_checked_adapter(None, None, config()), (None, None, {}))
+
+    def test_sft_continuation_cannot_change_the_verified_reload_precision(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "adapter_config.json").write_text(json.dumps({
+                "r": 4, "lora_alpha": 8, "lora_dropout": 0.0, "target_modules": ["q_proj", "v_proj"],
+            }))
+            with patch("posttrainlab.generation._adapter_from_run", return_value=(root, {}, {})), \
+                    patch("posttrainlab.reload.validate_sft_reload_evidence", return_value=(
+                        {"runtime": {"device": "cuda", "dtype": "bfloat16"}}, {})):
+                with self.assertRaisesRegex(ValueError, "continuation device and dtype"):
+                    _checked_adapter(root / "training_run.json", root / "reload.json", config())
 
 
 class PromptAndGroupTests(unittest.TestCase):

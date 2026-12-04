@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "name": "qwen35-2b-sft-grpo-mbpp-dev-greedy",
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "trust_remote_code": false
+  },
+  "runtime": {
+    "device": "cuda",
+    "dtype": "bfloat16"
+  },
+  "generation": {
+    "max_new_tokens": 512,
+    "max_prompt_tokens": 2048,
+    "do_sample": false,
+    "enable_thinking": false,
+    "seed": 20261203
+  },
+  "grpo_run": "../runs/qwen35-base-sft-grpo-dev/grpo/training_run.json",
+  "grpo_reload": "../runs/qwen35-base-sft-grpo-dev/grpo/reload_verification.json"
+}

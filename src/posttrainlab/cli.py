@@ -115,12 +115,16 @@ def main(argv: list[str] | None = None) -> int:
     grpo.add_argument("--sft-run", type=Path)
     grpo.add_argument("--sft-reload", type=Path)
     grpo.add_argument("--check-only", action="store_true")
-    reload_check = commands.add_parser("verify-sft-reload", help="compare a fresh-process reload to pre-save SFT probes")
-    reload_check.add_argument("--training-run", type=Path, required=True)
-    reload_check.add_argument("--report", type=Path, required=True)
-    reload_check.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
-    reload_check.add_argument("--dtype", choices=("float32", "bfloat16"), default="bfloat16")
-    experiment = commands.add_parser("experiment", help="run a complete base/SFT/reload/paired-evaluation experiment")
+    for method in ("sft", "grpo"):
+        reload_check = commands.add_parser(
+            f"verify-{method}-reload",
+            help=f"compare a fresh-process reload to pre-save {method.upper()} probes",
+        )
+        reload_check.add_argument("--training-run", type=Path, required=True)
+        reload_check.add_argument("--report", type=Path, required=True)
+        reload_check.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+        reload_check.add_argument("--dtype", choices=("float32", "bfloat16"), default="bfloat16")
+    experiment = commands.add_parser("experiment", help="run a complete base/SFT/optional-GRPO paired experiment")
     experiment.add_argument("--config", type=Path, required=True)
     experiment.add_argument("--run-dir", type=Path, required=True)
     experiment.add_argument("--check-only", action="store_true")
@@ -187,6 +191,10 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "verify-sft-reload":
             from .reload import verify_sft_reload
             result = verify_sft_reload(args.training_run, args.report,
+                                       device=args.device, dtype=args.dtype)
+        elif args.command == "verify-grpo-reload":
+            from .reload import verify_grpo_reload
+            result = verify_grpo_reload(args.training_run, args.report,
                                        device=args.device, dtype=args.dtype)
         elif args.command == "experiment":
             from .experiment import run_experiment

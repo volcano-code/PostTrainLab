@@ -41,7 +41,8 @@ class ExperimentIntegrityTests(unittest.TestCase):
         self.assertTrue(admitted["ok"], admitted)
         for source_name, name in (("qwen35_2b_sft_pilot.json", "sft.json"),
                                   ("qwen35_2b_generation.json", "generation.json"),
-                                  ("mbpp_code_eval_v1.json", "protocol.json")):
+                                  ("mbpp_code_eval_v1.json", "protocol.json"),
+                                  ("qwen35_2b_grpo_train.json", "grpo.json")):
             (self.root / name).write_bytes((ROOT / "configs" / source_name).read_bytes())
         self.config = {
             "schema_version": 1, "name": "unit-orchestration-only",
@@ -56,6 +57,27 @@ class ExperimentIntegrityTests(unittest.TestCase):
 
     def launch(self, **kwargs):
         return run_experiment(self.path, self.output, **kwargs)
+
+    def enable_grpo(self):
+        self.config["grpo_config"] = "grpo.json"
+        write(self.path, self.config)
+
+    def contract_stage(self, root, name, args, timeout):
+        """Mock subprocess envelopes only; never genuine training/evaluation evidence."""
+        for flag in ("--output-dir", "--run-dir"):
+            if flag in args:
+                directory = Path(args[args.index(flag) + 1])
+                directory.mkdir()
+                write(directory / "contract_test_only.json", {"stage": name})
+        result = {"ok": True, "scope": "contract_test_only"}
+        if name in ("reload", "grpo_reload"):
+            result.update(evidence_level="real_data_sft" if name == "reload" else "real_data_grpo",
+                          independent_process=True, numerical_match=True)
+            write(Path(args[args.index("--report") + 1]), result)
+        if name.startswith("comparison"):
+            result.update(fixture=False, model_quality_comparison=True)
+        return ({"name": name, "ok": True, "log": {"path": f"logs/{name}.log"},
+                 "errors": [], "report": None}, result)
 
     def test_check_only_opens_no_test_data_and_creates_no_run_or_subprocess(self):
         (self.root / "data/test.jsonl").unlink()
@@ -74,6 +96,126 @@ class ExperimentIntegrityTests(unittest.TestCase):
         for field, value in (("unexpected", True), ("stage_timeout_seconds", True), ("split", None)):
             config = {**self.config, field: value}
             self.assertTrue(validate_experiment_config(config))
+        for value in (None, "", " ", True):
+            self.assertTrue(validate_experiment_config({**self.config, "grpo_config": value}))
+
+    def test_grpo_check_only_validates_train_verifiers_without_test_or_subprocess(self):
+        self.enable_grpo()
+        (self.root / "data/test.jsonl").unlink()
+        (self.root / "data/verifiers/test.jsonl").unlink()
+        with patch("posttrainlab.experiment._run_stage") as stage:
+            result = self.launch(check_only=True)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["kind"], "base_sft_grpo_experiment")
+        self.assertEqual(result["policies"], ["base", "sft", "sft_grpo"])
+        self.assertEqual(result["rl_input_preflight"]["task_ids"], ["mbpp:601"])
+        self.assertIn(str(self.root / "data/verifiers/train.jsonl"), result["inputs"])
+        self.assertFalse(result["rl_input_preflight"]["test_content_consumed"])
+        self.assertFalse(result["model_quality_comparison"])
+        self.assertFalse(self.output.exists())
+        stage.assert_not_called()
+
+    def test_grpo_configuration_model_precision_lora_license_and_tail_mismatch_rejected(self):
+        self.enable_grpo()
+        original = json.loads((self.root / "grpo.json").read_text())
+        for transform in (
+            lambda value: value["model"].update(revision="f" * 40),
+            lambda value: value["grpo"].update(device="cpu", dtype="float32"),
+            lambda value: value["grpo"]["lora"].update(r=8),
+            lambda value: value["grpo"]["lora"].update(target_modules=["q_proj"]),
+            lambda value: value.update(allowed_data_licenses=["MIT"]),
+            lambda value: value["grpo"].update(batch_size=4),
+        ):
+            changed = copy.deepcopy(original)
+            transform(changed)
+            write(self.root / "grpo.json", changed)
+            result = self.launch(check_only=True)
+            self.assertFalse(result["ok"], result)
+            self.assertFalse(self.output.exists())
+
+    def test_grpo_missing_or_changed_train_verifiers_fail_before_hardware(self):
+        self.enable_grpo()
+        verifier = self.root / "data/verifiers/train.jsonl"
+        original = verifier.read_bytes()
+        for data in (original + b"{}\n", None):
+            if data is None:
+                verifier.unlink()
+            else:
+                verifier.write_bytes(data)
+            with patch("posttrainlab.experiment._run_stage") as stage:
+                result = self.launch(check_only=True)
+            self.assertFalse(result["ok"], result)
+            self.assertFalse(self.output.exists())
+            stage.assert_not_called()
+
+    def test_grpo_contract_stages_reuse_bundle_and_bind_both_reload_reports(self):
+        self.enable_grpo()
+        with patch("posttrainlab.experiment._run_stage", side_effect=self.contract_stage) as execute:
+            result = self.launch()
+        self.assertTrue(result["ok"], result)
+        expected_order = ["doctor", "sandbox", "freeze_tasks", "base_generation", "base_evaluation",
+                          "sft", "reload", "sft_generation", "sft_evaluation", "comparison",
+                          "freeze_rl_tasks", "grpo", "grpo_reload", "grpo_generation", "grpo_evaluation",
+                          "comparison_sft_grpo", "comparison_base_grpo"]
+        self.assertEqual(result["stage_order"], expected_order)
+        self.assertEqual([call.args[1] for call in execute.call_args_list], expected_order)
+        by_name = {call.args[1]: call.args[2] for call in execute.call_args_list}
+        for name in ("base_generation", "sft_generation", "grpo_generation", "base_evaluation", "sft_evaluation", "grpo_evaluation"):
+            args = by_name[name]
+            self.assertEqual(args[args.index("--bundle") + 1], str(self.output / "bundle/bundle_manifest.json"))
+        args = by_name["grpo"]
+        self.assertEqual(args[args.index("--sft-run") + 1], str(self.output / "sft/training_run.json"))
+        self.assertEqual(args[args.index("--sft-reload") + 1], str(self.output / "sft/reload_verification.json"))
+        for kind in ("sft", "grpo"):
+            config = json.loads((self.output / f"configs/{kind}_generation.json").read_text())
+            self.assertEqual(config[f"{kind}_run"], str(self.output / kind / "training_run.json"))
+            self.assertEqual(config[f"{kind}_reload"], str(self.output / kind / "reload_verification.json"))
+            self.assertEqual(config["generation"], json.loads((self.root / "generation.json").read_text())["generation"])
+        self.assertEqual(set(result["comparisons"]), {"base_vs_sft", "sft_vs_grpo", "base_vs_grpo"})
+        self.assertEqual(result["comparison"], result["comparisons"]["base_vs_sft"])
+        self.assertEqual(result["statistical_scope"]["multiplicity_adjustment"], "none")
+        self.assertFalse(result["statistical_scope"]["overall_winner_claimed"])
+
+    def test_grpo_reload_must_be_independent_numerical_and_real_before_generation(self):
+        self.enable_grpo()
+        for field, value in (("independent_process", False), ("numerical_match", False),
+                             ("evidence_level", "software_fixture")):
+            self.output = self.root / f"run-{field}"
+            def stage(root, name, args, timeout):
+                record, result = self.contract_stage(root, name, args, timeout)
+                if name == "grpo_reload":
+                    result[field] = value
+                return record, result
+            with patch("posttrainlab.experiment._run_stage", side_effect=stage) as execute:
+                result = self.launch()
+            self.assertFalse(result["ok"], result)
+            self.assertFalse(result["model_quality_comparison"])
+            self.assertEqual(execute.call_args_list[-1].args[1], "grpo_reload")
+            self.assertNotIn("sft_vs_grpo", result["comparisons"])
+
+    def test_grpo_partial_pairwise_comparisons_cannot_mark_experiment_complete(self):
+        self.enable_grpo()
+        def stage(root, name, args, timeout):
+            record, result = self.contract_stage(root, name, args, timeout)
+            if name == "comparison_base_grpo":
+                result.update(fixture=True, model_quality_comparison=False)
+            return record, result
+        with patch("posttrainlab.experiment._run_stage", side_effect=stage):
+            result = self.launch()
+        self.assertFalse(result["ok"])
+        self.assertFalse(result["model_quality_comparison"])
+        self.assertEqual(set(result["comparisons"]), {"base_vs_sft", "sft_vs_grpo"})
+
+    def test_grpo_train_verifier_mutation_between_stages_aborts(self):
+        self.enable_grpo()
+        def stage(root, name, args, timeout):
+            (self.root / "data/verifiers/train.jsonl").write_text("{}\n")
+            return self.contract_stage(root, name, args, timeout)
+        with patch("posttrainlab.experiment._run_stage", side_effect=stage) as execute:
+            result = self.launch()
+        self.assertFalse(result["ok"])
+        self.assertEqual(execute.call_count, 1)
+        self.assertTrue(any("input changed" in error for error in result["errors"]))
 
     def test_mismatched_model_budget_precision_and_baseline_adapter_rejected(self):
         original = json.loads((self.root / "generation.json").read_text())

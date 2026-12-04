@@ -1,15 +1,16 @@
-# Independent SFT reload verification
+# Independent SFT and GRPO reload verification
 
-The SFT trainer records a numerical reference from its **final in-memory trained
+Both trainers record a numerical reference from their **final in-memory trained
 model, before the final `model/` export**. A fresh Python interpreter loads the
 pinned original base plus the saved safetensors LoRA adapter, checks every
 trained parameter's bytes, shape and dtype, and compares its logits with that
 reference. This verifies a persistence boundary. It does not measure task
 accuracy, prove a model-quality improvement, or verify optimizer-resume behavior.
 
-Implementation: [`reload.py`](../src/posttrainlab/reload.py), capture call in
-[`sft.py`](../src/posttrainlab/sft.py), production entrypoint
-[`check_sft_reload.py`](../scripts/check_sft_reload.py).
+Implementation: [`reload.py`](../src/posttrainlab/reload.py), capture calls in
+[`sft.py`](../src/posttrainlab/sft.py) and [`grpo.py`](../src/posttrainlab/grpo.py),
+production entrypoints [`check_sft_reload.py`](../scripts/check_sft_reload.py) and
+[`check_grpo_reload.py`](../scripts/check_grpo_reload.py).
 
 ## What is captured
 
@@ -35,6 +36,7 @@ The following evidence lives beside, rather than inside, the saved model:
 | `reload_probe/inputs.json` | Actual consumed train IDs, bounded token inputs, selected vocabulary indices, original next-token ID, template/config/base identity, runtime, original process identity, final trained parameter SHA256/shape/dtype |
 | `reload_probe/logits.safetensors` | Float32 copies of the selected **original trained-model** logit values |
 | `sft_result.json` → `reload_probe` | Complete two-file probe inventory, counts, model artifact identity and canonical binding hash |
+| `grpo_result.json` → `reload_probe` | The same bounded capture for actually consumed GRPO rollouts, with a distinct `grpo_reload_probe` kind |
 | `training_run.json` | Successful real SFT launch and its embedded trainer result, including the same probe binding |
 | Caller-selected reload report | Independent comparison, actual error/tolerances, parameter check, runtimes and provenance |
 
@@ -42,6 +44,29 @@ The probe binding includes both complete model artifact identity and complete
 probe inventory. Keeping probe files outside `model/` avoids a circular hash.
 Additional inference forwards for probes have their own input-token counts and
 capture wall time; they are not added to optimizer training exposure counts.
+
+### GRPO reference provenance
+
+GRPO captures at most two distinct task IDs from rollouts that have already
+participated in a successful policy-loss forward and have at least one active
+completion loss token. The sequence is the original unpadded prompt token IDs
+followed by the actual generated completion token IDs. It is never a reference
+answer or an additional sampled continuation. The reference forward uses the
+final trained model after the prescribed optimizer updates.
+
+Each GRPO probe binds its `rollout_id` and full source-sequence SHA256. While the
+rollout is live, its ledger also records the SHA256 of the exact first
+`min(sequence_length, 257)` tokens. Verification recomputes that latter digest
+from the persisted bounded `input_ids` plus `target_token_id`, so a different
+context cannot acquire a valid source binding merely by updating the probe-file
+hashes. The original rollout record's canonical ID is checked, and the verifier
+requires that ID in `loss_forwards.jsonl`. Both ledgers and the reward ledger are
+bound to their complete recorded file hashes. This does not read the RL input
+corpus, private tests, dev data or test data.
+
+The diagnostic comparison covers selected **raw model logits**. The tiny GRPO
+fixture's separate restricted-support policy-logprob check verifies sampling and
+loss alignment; it is a different check with a different numerical quantity.
 
 ## Run the production check
 
@@ -89,6 +114,21 @@ identities are recorded; an attempt to run the tensor comparator in the capture
 interpreter fails. An experiment orchestrator should also run training in a
 separate process so training GPU allocations are released before verification.
 
+For a completed real GRPO launch, the matching command is:
+
+```bash
+posttrainlab verify-grpo-reload \
+  --training-run runs/sft-grpo-01/training_run.json \
+  --report runs/sft-grpo-01/reload_verification.json \
+  --device cuda --dtype bfloat16
+```
+
+`verify_grpo_reload(...)` has the same Python arguments as `verify_sft_reload(...)`.
+It produces `kind: grpo_reload_verification` and requires `real_data_grpo`
+training evidence. A SFT report cannot authorize a GRPO artifact, or vice versa.
+GRPO launches made before pre-save capture was implemented must be rerun; an old
+checkpoint cannot supply an original trained-model reference after the fact.
+
 ## Admission and failure behavior
 
 Production validation checks the successful SFT launch identity, fixed lowercase
@@ -99,6 +139,15 @@ The base and adapter use safetensors. `trust_remote_code=False`,
 `use_kernels=False`, `USE_HUB_KERNELS=NO` and built-in `sdpa` apply before the first
 model load. The verifier never reads a train/dev/test corpus or optimizer
 checkpoint and never invokes `torch.load`.
+
+For GRPO, the outer launch and embedded trainer identities must agree on the
+original base, source commit, RL bundle ID/hash and initial SFT adapter. The
+trainer's top-level initial adapter must agree as well. When SFT initialization
+is present, its complete adapter inventory hash must match its original
+independent reload identity and SFT training-report hash. Direct base-to-GRPO
+runs explicitly retain `initial_sft_adapter: null`. Historical SFT files need
+not remain beside the final GRPO export; this check validates the recorded
+lineage without loading the old model.
 
 After load, the worker checks the saved tokenizer's chat-template hash and every
 originally trainable parameter against the final in-memory parameter hashes.
@@ -157,6 +206,12 @@ should retain those identities and recheck the files after its own invocation.
 Rerun this helper at postflight as well: checking only the already tracked paths
 would miss a new file added to a complete artifact directory.
 
+`validate_grpo_reload_evidence(training_run_path, report_path)` provides the same
+consumer contract for GRPO, including the consumed-rollout bindings. Both
+validators return the verified numerical `runtime` as part of the identity.
+Generation and SFT-to-GRPO continuation must use its device family and dtype;
+they cannot reuse float32 reload evidence to silently switch to bfloat16.
+
 ## Offline CPU integration and its limits
 
 ```bash
@@ -191,3 +246,21 @@ artifact/probe tampering, unconsumed or dev IDs, bounds, immutable revisions,
 fixture isolation, source changes, failed numerical checks, fresh outputs and
 downstream report bindings. The actual model/tensor path is exercised by the CPU
 integration rather than mocked unit-test scores.
+
+The GRPO equivalent is `scripts/smoke_grpo.py`, which additionally requires real
+Docker execution for every candidate reward. It saves the original random base
+before training, performs two actual GRPO/Adam updates, and calls
+`verify_fixture_grpo_reload(..., evidence_level="software_fixture")` in a fresh
+interpreter. Its outputs are `reload_verification.json` and
+`negative_reload_verification.json`. The latter deliberately corrupts the
+original reference logits and rebinds the copied file hashes; the comparator
+must reject it numerically while the exact saved adapter parameter checks still
+pass. The explicit `validate_fixture_grpo_reload_evidence(...)` helper permits
+the offline CPU generation integration to consume these artifacts while
+retaining `software_fixture` provenance. Production consumers reject them.
+
+Additional contracts in [`test_grpo_reload.py`](../tests/test_grpo_reload.py)
+cover generated-but-unconsumed rollouts, inactive loss rows, changed bounded
+prefixes, final parameter fingerprints, ledger mutations, SFT/GRPO kind
+confusion and launch/trainer/initial-adapter lineage disagreement. Actual tensor
+comparison and fresh-process loading remain integration checks.

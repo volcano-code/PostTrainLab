@@ -1,6 +1,6 @@
-# 冻结任务上的基模与 SFT 生成
+# 冻结任务上的基模、SFT 与 GRPO 生成
 
-`posttrainlab generate-code` 为冻结的 public tasks 各生成一个候选。它使用真实 Transformers 因果语言模型，可选加载经过校验的 SFT LoRA adapter。生成完成只证明实际推理与记录完成；代码是否正确由后续独立容器评测判断。
+`posttrainlab generate-code` 为冻结的 public tasks 各生成一个候选。它使用真实 Transformers 因果语言模型，可选加载经过校验的 SFT 或 GRPO LoRA adapter。GRPO 必须附带最终训练模型在独立 Python 进程中的重载数值证据。生成完成只证明实际推理与记录完成；代码是否正确由后续独立容器评测判断。
 
 生产加载保留各参数已加载的 dtype：基座按配置加载，PEFT 保留的 float32 LoRA 不会被整模型 `to(bfloat16)` 再次舍入。CUDA bf16 推理采用与训练数值探针相同的 autocast 策略；执行身份同时记录该策略与参数 dtype 处理方式。它保证代码路径意图一致，实际 GPU 数值仍由运行后的独立证据确认。
 
@@ -33,15 +33,24 @@
 
 停止 token 使用模型声明的文档结束标记与 tokenizer 声明的对话轮次结束标记的并集。固定 Qwen3.5 revision 的两者不同，不能只取模型的单个 EOS 而忽略 assistant turn end。报告保存合并后的生成默认配置与哈希；逐题总长度随后由 prompt 长度和固定新增 token 预算确定。EOS 是否出现、是否触达 token 上限分别记录，避免把两个事实混为同一种终止原因。
 
-## 基模与 SFT adapter
+## 基模、SFT 与 GRPO adapter
 
-模型与 tokenizer 从同一个不可变 Hub revision 加载，`trust_remote_code=false`，使用 `AutoModelForCausalLM` 的文本加载路径。基模配置不提供 `sft_run`；SFT 配置另外加入 `sft_run`，指向成功运行的 `training_run.json`，相对路径以配置文件所在目录为基准。
+模型与 tokenizer 从同一个不可变 Hub revision 加载，`trust_remote_code=false`，使用 `AutoModelForCausalLM` 的文本加载路径。基模配置不提供 adapter 选择字段；训练后配置选择以下其中一组，相对路径都以配置文件所在目录为基准。
+
+| 策略 | 配置字段 | 必须具备的证据 |
+| --- | --- | --- |
+| SFT | `sft_run`；可加 `sft_reload` | 已完成真实 SFT optimizer 更新、完整 adapter 文件指纹；提供重载路径后必须通过独立验证 |
+| GRPO | `grpo_run` 和 `grpo_reload` | 已完成真实 GRPO optimizer 更新、完整 adapter 文件指纹、原始训练探针的独立重载验证 |
+
+`*_run` 指向该训练输出的 `training_run.json`，`*_reload` 指向相应 `verify-*-reload` 输出。GRPO 两个字段缺一不可，不能与 SFT 字段混用，也不能拿 SFT 重载报告替代 GRPO 报告。旧 SFT 配置仍然兼容；统一 `experiment` 流程为 SFT 和 GRPO 都传入独立重载路径。带重载证据时，生成的 device/dtype 必须与通过验证的运行精度一致。
 
 加载明确使用 `use_kernels=false`、`USE_HUB_KERNELS=NO` 与内置 `attn_implementation=sdpa`，防止 Transformers 根据可选安装包自动下载和切换 Hub kernels。运行报告记录这两个执行选择；它们也进入配对比较的 execution 配置哈希。
 
-adapter 必须来自真实数据 SFT，且基模 ID/revision 与当前配置一致。生成器逐文件验证 SFT 报告中的 `model_artifact_sha256`，拒绝缺失、修改、额外文件和 symlink，要求 safetensors LoRA 权重。它从该报告旁的 `model/` 加载，不跟随报告中历史机器的绝对路径。模型目录整体移动后仍可通过文件指纹验证。保存的聊天模板哈希必须匹配当前固定 tokenizer。
+adapter 必须来自对应的真实数据训练，且基模 ID/revision 与当前配置一致。生成器逐文件验证训练报告中的 `model_artifact_sha256`，拒绝缺失、修改、额外文件、symlink 和非普通文件，要求 safetensors LoRA 权重。它从该报告旁的 `model/` 加载，不跟随报告中历史机器的绝对路径。模型目录整体移动后仍可通过文件指纹验证。保存的聊天模板哈希必须匹配当前固定 tokenizer。
 
-正式入口要求干净且已提交的 PostTrainLab checkout。配置、bundle、公开任务、SFT 报告和 adapter 文件在运行结束时重新检查；输入或代码中途改变会使结果标为 `invalidated`。
+独立重载证据还绑定训练报告、模型目录、训练结束且导出前捕获的探针、参数字节、运行精度、原始进程和验证进程。GRPO 探针与实际参与 loss 的 rollout 对应。加载器通过该证据后才加载权重；只有相同 checkpoint 的成功数值验证可以授权相应 GRPO 生成。报告保留 GRPO 初始 SFT adapter 身份，便于追溯 `base → SFT → SFT+GRPO` 的训练来源。
+
+正式入口要求干净且已提交的 PostTrainLab checkout。配置、bundle、公开任务、训练与重载报告、adapter 和 probe 文件在运行结束时重新检查；同时重新枚举完整模型和探针目录，检测运行期间新添的文件。输入或代码中途改变会使结果标为 `invalidated`，不发布完整 `predictions.jsonl`。
 
 ## 输出、身份和成本
 
@@ -49,7 +58,7 @@ adapter 必须来自真实数据 SFT，且基模 ID/revision 与当前配置一�
 
 每条候选记录包括实际生成文本、完整 completion token IDs、包含 EOS 的 token 数、prompt token 数和指纹、终止原因、一次尝试编号、生成时间，以及 task/bundle/protocol/policy/generation 配置哈希。输出为空字符串但产生 EOS 是有效的一次模型尝试，后续会按无代码处理，不能重新采样。
 
-policy 身份绑定 base model、tokenizer revision、template 和可选 adapter 指纹。运行另存 dtype、device、backend 与库版本的 execution 配置哈希，配对比较要求一致。CUDA 报告记录从加载前开始的 process peak allocated/reserved 显存；CPU 对应字段为 null，不伪造显存。逐题时间包含一次请求的 prefill、decoding、输入 tensor 创建及同步，不包含 tokenizer 和模型加载，后两项通过总时长与加载时长另行说明。它不是并发服务吞吐基准。
+policy 身份绑定 base model、tokenizer revision、template、训练阶段和可选 adapter 指纹；GRPO 另保留初始 SFT adapter 指纹。运行另存 dtype、device、backend 与库版本的 execution 配置哈希，配对比较要求一致。CUDA 报告记录从加载前开始的 process peak allocated/reserved 显存；CPU 对应字段为 null，不伪造显存。逐题时间包含一次请求的 prefill、decoding、输入 tensor 创建及同步，不包含 tokenizer 和模型加载，后两项通过总时长与加载时长另行说明。它不是并发服务吞吐基准。
 
 固定种子和 greedy 设置用于复现。同一硬件软件环境的数值行为由实测确认；不同硬件、精度或算子实现之间不承诺逐比特相同输出。真实任务通过率、统计显著性及模型提升由独立评测和配对对照决定。
 
@@ -74,3 +83,19 @@ python scripts/smoke_generation.py --output-dir outputs/generation-cpu-smoke
 脚本创建微型随机 Qwen2 与 WordLevel tokenizer，对三个公开 fixture 任务实际推理两次，比较 token IDs，检查固定预算、完整任务集合、manifest 与评测消费者契约。它故意不创建 verifier 文件，验证生成阶段只需要公开内容。
 
 模型/tokenizer 注入仅允许明确的 `software_fixture`，不能转成 `model_generation`。随机模型还记录实际权重字节指纹，避免不同初始化共用一个虚构 policy 身份。该集成不执行生成代码，不证明预训练 Qwen3.5、CUDA 或模型质量。真实 GPU 调用与云端检查见根 README 和阶段路线。
+
+### 已训练 GRPO checkpoint 的消费链
+
+在真实 Docker 可用的 Linux 环境先完成 `smoke_grpo.py`，随后运行：
+
+```bash
+python scripts/smoke_grpo_generation.py \
+  --grpo-smoke-dir outputs/grpo-cpu-smoke \
+  --output-dir outputs/grpo-generation-cpu-smoke
+```
+
+这条集成分别从磁盘加载同一微型随机 Qwen2 基座和已独立重载验证的 GRPO adapter，在预先固定的三个 synthetic dev 任务上真实生成，再交由真实 Docker backend 评测并调用正式的配对比较器。两个策略使用相同公开任务、greedy 预算、完整词表、精度和隔离协议。生成阶段不使用训练 fixture 的两 token 采样限制，不注入候选或奖励，成功条件也不要求通过率提升。
+
+独立的 `generate_fixture_artifact_candidates` 软件验收入口要求显式 `software_fixture`、CPU float32 和本地模型文件；它无法输出生产模型证据，也不接受生产 adapter 选择字段。GRPO 分支先校验原始 fixture 训练记录、完整 base/adapter/probe 目录和独立重载证据，再走共享的真实加载、推理及产物检查流程。负例使用已被数值检查拒绝的报告，必须在创建推理目录前被消费者拒绝。
+
+软件集成保存 `base_generation/`、`grpo_generation/` 的实际 token IDs，两个 `*_evaluation/` 目录的隔离执行结果，以及 `comparison.json` 和总报告。比较始终声明 `model_quality_comparison=false`。这验证 checkpoint 能被下游正确消费与公平配对，不代表真实预训练 Qwen 或完整 MBPP 保留集的效果；后者必须由统一 GPU 实验实际执行后产生证据。

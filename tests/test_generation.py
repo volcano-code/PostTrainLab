@@ -12,7 +12,10 @@ from unittest.mock import patch
 from posttrainlab.generation import (
     _adapter_from_run,
     _eos_token_ids,
+    _generation_adapter,
+    _grpo_adapter_from_run,
     generate_candidates,
+    generate_fixture_artifact_candidates,
     prepare_prompt_ids,
     validate_generated_tokens,
     validate_generation_config,
@@ -107,6 +110,26 @@ class PreparationTests(unittest.TestCase):
         self.assertIs(arguments["truncation"], False)
         self.assertIs(arguments["enable_thinking"], False)
         self.assertIs(arguments["add_generation_prompt"], True)
+
+    def test_adapter_selectors_require_unambiguous_reload_binding(self):
+        for additions in (
+            {"grpo_run": "training_run.json"}, {"grpo_reload": "reload.json"},
+            {"sft_reload": "reload.json"},
+            {"grpo_run": "run.json", "grpo_reload": "reload.json", "sft_run": "sft.json"},
+            {"grpo_run": "run.json", "grpo_reload": ""},
+            {"sft_run": "run.json", "sft_reload": 2},
+        ):
+            with self.subTest(additions=additions):
+                self.assertTrue(validate_generation_config({**config(), **additions}))
+        for additions in ({"sft_run": "run.json"},
+                          {"sft_run": "run.json", "sft_reload": "reload.json"},
+                          {"grpo_run": "run.json", "grpo_reload": "reload.json"}):
+            self.assertEqual(validate_generation_config({**config(), **additions}), [])
+
+    def test_saved_local_fixture_cannot_be_promoted_to_production(self):
+        with self.assertRaisesRegex(ValueError, "explicit software_fixture"):
+            generate_fixture_artifact_candidates(Path("config"), Path("bundle"), Path("output"),
+                                                 fixture_base_path=Path("base"), evidence_level="model_generation")
 
     def test_public_record_with_answer_or_changed_prompt_is_rejected(self):
         for changes in ({"answer": "SECRET"}, {"prompt": "changed"}, {"split": "train"}):
@@ -303,6 +326,102 @@ class AdapterEvidenceTests(unittest.TestCase):
         payload.symlink_to(external)
         with self.assertRaisesRegex(ValueError, "symlinks"):
             _adapter_from_run(self.run, config()["model"])
+
+    def use_grpo(self):
+        self.report["kind"] = "grpo_launch"
+        trained = self.report["trainer_result"]
+        trained["evidence_level"] = "real_data_grpo"
+        trained["model_artifact_identity"] = canonical_sha256(trained["model_artifact_sha256"])
+        trained["initial_sft_adapter"] = {"sha256": "7" * 64, "sft_run_sha256": "8" * 64}
+        self.write()
+
+    def test_grpo_cannot_substitute_sft_or_fixture_evidence(self):
+        with self.assertRaisesRegex(ValueError, "actual GRPO"):
+            _grpo_adapter_from_run(self.run, config()["model"])
+        self.use_grpo()
+        path, identity, _ = _grpo_adapter_from_run(self.run, config()["model"])
+        self.assertEqual(path, self.model)
+        self.assertEqual(identity["training_method"], "grpo")
+        self.assertEqual(identity["initial_sft_adapter"]["sha256"], "7" * 64)
+        self.assertEqual(identity["grpo_run_sha256"], file_sha256(self.run))
+        self.report["trainer_result"]["evidence_level"] = "software_fixture"
+        self.write()
+        with self.assertRaisesRegex(ValueError, "real-data optimizer"):
+            _grpo_adapter_from_run(self.run, config()["model"])
+
+    def test_grpo_requires_full_model_identity_and_inventory(self):
+        self.use_grpo()
+        self.report["trainer_result"]["model_artifact_identity"] = "0" * 64
+        self.write()
+        with self.assertRaisesRegex(ValueError, "identity"):
+            _grpo_adapter_from_run(self.run, config()["model"])
+        self.use_grpo()
+        (self.model / "unrecorded_tokenizer.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            _grpo_adapter_from_run(self.run, config()["model"])
+
+    def test_grpo_resolver_mandates_successful_independent_reload(self):
+        self.use_grpo()
+        configured = {**config(), "grpo_run": "training_run.json"}
+        with self.assertRaisesRegex(ValueError, "independent reload"):
+            _generation_adapter(configured, self.root / "config.json")
+        configured["grpo_reload"] = "reload.json"
+        with patch("posttrainlab.reload.validate_grpo_reload_evidence", side_effect=ValueError("numerical mismatch")) as verify:
+            with self.assertRaisesRegex(ValueError, "numerical mismatch"):
+                _generation_adapter(configured, self.root / "config.json")
+        verify.assert_called_once_with(self.run, self.root / "reload.json")
+        verification = {"reload_report_sha256": "a" * 64, "probe_binding_sha256": "b" * 64,
+                        "runtime": {"device": "cpu", "dtype": "float32"}}
+        files = {self.root / "reload.json": "a" * 64}
+        with patch("posttrainlab.reload.validate_grpo_reload_evidence", return_value=(verification, files)):
+            _, metadata, tracked = _generation_adapter(configured, self.root / "config.json")
+        self.assertEqual(metadata["reload_verification"], verification)
+        self.assertEqual(tracked[self.root / "reload.json"], "a" * 64)
+
+    def test_verified_adapter_cannot_silently_change_inference_precision(self):
+        self.use_grpo()
+        configured = {**config(), "grpo_run": "training_run.json", "grpo_reload": "reload.json"}
+        for runtime in ({"device": "cuda", "dtype": "bfloat16"}, {"device": "cpu", "dtype": "bfloat16"}, {}):
+            with self.subTest(runtime=runtime), patch("posttrainlab.reload.validate_grpo_reload_evidence",
+                                                    return_value=({"runtime": runtime}, {})):
+                with self.assertRaisesRegex(ValueError, "generation device/dtype"):
+                    _generation_adapter(configured, self.root / "config.json")
+
+    def test_sft_explicit_reload_is_checked_without_breaking_legacy_sft(self):
+        configured = {**config(), "sft_run": "training_run.json"}
+        with patch("posttrainlab.reload.validate_sft_reload_evidence") as verify:
+            _generation_adapter(configured, self.root / "config.json")
+        verify.assert_not_called()
+        configured["sft_reload"] = "reload.json"
+        with patch("posttrainlab.reload.validate_sft_reload_evidence", side_effect=ValueError("stale evidence")):
+            with self.assertRaisesRegex(ValueError, "stale evidence"):
+                _generation_adapter(configured, self.root / "config.json")
+
+    def test_extra_artifact_after_inference_invalidates_complete_predictions(self):
+        import hashlib
+
+        self.report["trainer_result"]["chat_template_sha256"] = hashlib.sha256(b"immutable-template").hexdigest()
+        self.write()
+        configuration = self.root / "config.json"
+        configuration.write_text(json.dumps({**config(), "sft_run": "training_run.json"}))
+        frozen = bundle(self.root / "bundle", fixture=False)
+        output = self.root / "generated"
+
+        def inference(configured, tasks, model, tokenizer, identity, partial):
+            partial.write_text(json.dumps({"task_id": tasks[0]["task_id"]}) + "\n")
+            (self.model / "injected_file.json").write_text("{}")
+            return len(tasks), {}
+
+        with patch("posttrainlab.cli.code_checkout", return_value=("c" * 40, False)), \
+                patch("posttrainlab.generation._load_runtime", return_value=(object(), Tokenizer(), 0.01)), \
+                patch("posttrainlab.generation.importlib.metadata.version", return_value="test"), \
+                patch("posttrainlab.generation._inference_rows", side_effect=inference):
+            result = generate_candidates(configuration, frozen, output)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "invalidated")
+        self.assertIn("inventory", " ".join(result["errors"]))
+        self.assertFalse((output / "predictions.jsonl").exists())
+        self.assertTrue((output / "predictions.partial.jsonl").exists())
 
 
 if __name__ == "__main__":

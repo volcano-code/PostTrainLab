@@ -2,7 +2,7 @@
 
 Only the worker imports the optional ML stack. Public verification starts a
 fresh Python interpreter, and never loads optimizer pickle files. Production
-accepts successful immutable-base SFT launches; the offline fixture is a
+accepts successful immutable-base SFT/GRPO launches; the offline fixture is a
 separate, explicitly labelled API.
 """
 
@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from .provenance import canonical_sha256, file_sha256
-from .training_run import _contained, _input_changes, _read_hashed
+from .training_run import _constant, _contained, _input_changes, _object, _read_hashed
 
 
 _PROCESS_INSTANCE = uuid.uuid4().hex
@@ -84,6 +84,14 @@ def _tensor_sha256(tensor: Any) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def reload_probe_prefix_sha256(input_ids: list[int]) -> str:
+    """Bind the exact bounded context and its next token while a rollout is live."""
+    if (not isinstance(input_ids, list) or len(input_ids) < 2
+            or any(type(token) is not int or token < 0 for token in input_ids)):
+        raise ValueError("a reload probe source requires at least two integer token IDs")
+    return canonical_sha256(input_ids[:min(len(input_ids), _MAX_CONTEXT + 1)])
+
+
 def _last_logits(model: Any, input_ids: list[int], device: str, dtype: str) -> Any:
     """Materialize only one output position, never context_length x vocabulary."""
     import torch
@@ -110,6 +118,7 @@ def capture_reload_probe(
     model: Any, rows: Iterable[dict], output_dir: Path, *,
     consumed_train_ids: Iterable[str], config: dict, chat_template_sha256: str,
     evidence_level: str, trainable_parameter_sha256: dict[str, str],
+    training_kind: str = "sft",
 ) -> dict:
     """Capture selected logits from the actual trained model BEFORE saving it.
 
@@ -120,11 +129,14 @@ def capture_reload_probe(
     import torch
     from safetensors.torch import save_file
 
-    sft = config["sft"]
+    if training_kind not in {"sft", "grpo"}:
+        raise ValueError("unsupported reload training kind")
+    profile = config[training_kind]
     consumed = set(consumed_train_ids)
     selected = []
     for row in rows:
-        if row["_posttrainlab_id"] in consumed:
+        if (row["_posttrainlab_id"] in consumed
+                and row["_posttrainlab_id"] not in {item["_posttrainlab_id"] for item in selected}):
             selected.append(row)
         if len(selected) == _MAX_PROBES:
             break
@@ -141,18 +153,19 @@ def capture_reload_probe(
     root = Path(output_dir) / "reload_probe"
     root.mkdir(parents=True, exist_ok=False)
     metadata: dict[str, Any] = {
-        "schema_version": 1, "kind": "sft_reload_probe", "evidence_level": evidence_level,
+        "schema_version": 1, "kind": f"{training_kind}_reload_probe", "evidence_level": evidence_level,
         "capture_source": _CAPTURE_SOURCE, "capture_process_id": os.getpid(),
         "capture_process_instance": _PROCESS_INSTANCE,
         "model": dict(config["model"]), "config_sha256": canonical_sha256(config),
         "chat_template_sha256": chat_template_sha256,
         "enable_thinking": False, "test_data_consumed": False,
-        "context_policy": "first_min(sequence_length_minus_one,256)_training_tokens",
+        "context_policy": ("first_min(sequence_length_minus_one,256)_training_tokens" if training_kind == "sft"
+                           else "first_min(sequence_length_minus_one,256)_consumed_rollout_tokens"),
         "runtime": {
-            "device": sft["device"], "dtype": sft["dtype"],
+            "device": profile["device"], "dtype": profile["dtype"],
             "attention_implementation": "sdpa", "hub_kernels": False,
             "use_cache": False, "logits_to_keep": 1,
-            "autocast_bfloat16": sft["device"] == "cuda" and sft["dtype"] == "bfloat16",
+            "autocast_bfloat16": profile["device"] == "cuda" and profile["dtype"] == "bfloat16",
             "float32_matmul_precision": torch.get_float32_matmul_precision(),
         },
         "trainable_parameter_sha256": trainable_parameter_sha256,
@@ -169,7 +182,7 @@ def capture_reload_probe(
     try:
         for index, row in enumerate(selected):
             context = row["input_ids"][:min(len(row["input_ids"]) - 1, _MAX_CONTEXT)]
-            logits = _last_logits(model, context, sft["device"], sft["dtype"])
+            logits = _last_logits(model, context, profile["device"], profile["dtype"])
             vocabulary = len(logits)
             target = row["input_ids"][len(context)]
             # Cover the strongest logits, the actual next training token and a
@@ -190,13 +203,18 @@ def capture_reload_probe(
                 "target_token_id": target, "vocab_size": vocabulary,
                 "logit_token_ids": token_ids,
             })
+            if training_kind == "grpo":
+                metadata["probes"][-1].update(
+                    rollout_id=row["rollout_id"],
+                    source_sequence_sha256=canonical_sha256(row["input_ids"]),
+                )
     finally:
         model.train(was_training)
     _new_json(root / "inputs.json", metadata)
     save_file(tensors, str(root / "logits.safetensors"), metadata={"source": _CAPTURE_SOURCE})
     files = artifact_inventory(root)
     return {
-        "schema_version": 1, "kind": "sft_reload_probe",
+        "schema_version": 1, "kind": f"{training_kind}_reload_probe",
         "capture_source": _CAPTURE_SOURCE, "files": files,
         "files_sha256": canonical_sha256(files),
         "config_sha256": metadata["config_sha256"],
@@ -214,15 +232,17 @@ def bind_reload_probe(probe: dict, model_artifact_identity: str) -> dict:
     return result
 
 
-def _validate_probe(metadata: dict, trained: dict, descriptor: dict) -> None:
+def _validate_probe(metadata: dict, trained: dict, descriptor: dict, training_kind: str = "sft") -> None:
     """Validate the bounded, train-only contract before importing tensor code."""
     if (type(metadata.get("schema_version")) is not int or metadata["schema_version"] != 1
-            or metadata.get("kind") != "sft_reload_probe"
+            or metadata.get("kind") != f"{training_kind}_reload_probe"
             or metadata.get("capture_source") != _CAPTURE_SOURCE
             or metadata.get("evidence_level") != trained.get("evidence_level")
             or metadata.get("enable_thinking") is not False
             or metadata.get("test_data_consumed") is not False
-            or metadata.get("context_policy") != "first_min(sequence_length_minus_one,256)_training_tokens"):
+            or metadata.get("context_policy") != (
+                "first_min(sequence_length_minus_one,256)_training_tokens" if training_kind == "sft"
+                else "first_min(sequence_length_minus_one,256)_consumed_rollout_tokens")):
         raise ValueError("unsupported or non-training reload probe")
     if (not isinstance(metadata.get("capture_process_instance"), str)
             or not re.fullmatch(r"[0-9a-f]{32}", metadata["capture_process_instance"])
@@ -235,9 +255,12 @@ def _validate_probe(metadata: dict, trained: dict, descriptor: dict) -> None:
             or metadata.get("config_sha256") != trained.get("config_sha256")
             or metadata.get("chat_template_sha256") != trained.get("chat_template_sha256")):
         raise ValueError("reload probe differs from the recorded model/config/template")
+    profile = config[training_kind]
+    max_sequence_length = (profile["max_length"] if training_kind == "sft"
+                           else profile["max_prompt_tokens"] + profile["max_completion_length"])
     runtime = metadata.get("runtime", {})
-    if (not isinstance(runtime, dict) or runtime.get("device") != config["sft"]["device"]
-            or runtime.get("dtype") != config["sft"]["dtype"]
+    if (not isinstance(runtime, dict) or runtime.get("device") != profile["device"]
+            or runtime.get("dtype") != profile["dtype"]
             or runtime.get("attention_implementation") != "sdpa"
             or runtime.get("hub_kernels") is not False or runtime.get("use_cache") is not False
             or type(runtime.get("logits_to_keep")) is not int or runtime["logits_to_keep"] != 1
@@ -260,6 +283,8 @@ def _validate_probe(metadata: dict, trained: dict, descriptor: dict) -> None:
                 or not details["shape"] or any(type(n) is not int or n <= 0 for n in details["shape"])
                 or details.get("dtype") not in {"torch.float32", "torch.bfloat16"}):
             raise ValueError("reload probe parameter shape/dtype is invalid")
+    if training_kind == "grpo" and fingerprints != trained.get("trainable_parameters", {}).get("after_sha256"):
+        raise ValueError("GRPO probe parameter bytes differ from the final optimizer result")
     probes = metadata.get("probes")
     if not isinstance(probes, list) or not 1 <= len(probes) <= _MAX_PROBES:
         raise ValueError("reload probe count exceeds the bounded contract")
@@ -272,6 +297,11 @@ def _validate_probe(metadata: dict, trained: dict, descriptor: dict) -> None:
                 or probe["sample_id"] not in consumed or probe["sample_id"] in seen):
             raise ValueError("reload probe must use distinct actually consumed train IDs")
         seen.add(probe["sample_id"])
+        if training_kind == "grpo" and any(
+            not isinstance(probe.get(field), str) or not _HASH.fullmatch(probe[field])
+            for field in ("rollout_id", "source_sequence_sha256")
+        ):
+            raise ValueError("GRPO reload probe must bind its actually consumed rollout and token sequence")
         vocabulary, ids, selected = probe.get("vocab_size"), probe.get("input_ids"), probe.get("logit_token_ids")
         if (type(vocabulary) is not int or not 1 <= vocabulary <= _MAX_VOCAB
                 or not isinstance(ids, list) or not 1 <= len(ids) <= _MAX_CONTEXT
@@ -280,7 +310,7 @@ def _validate_probe(metadata: dict, trained: dict, descriptor: dict) -> None:
                 or len(probe["attention_mask"]) != len(ids)
                 or any(type(value) is not int or value != 1 for value in probe["attention_mask"])
                 or type(probe.get("source_sequence_length")) is not int
-                or probe["source_sequence_length"] > config["sft"]["max_length"]
+                or probe["source_sequence_length"] > max_sequence_length
                 or len(ids) != min(probe["source_sequence_length"] - 1, _MAX_CONTEXT)
                 or type(probe.get("target_token_id")) is not int
                 or not 0 <= probe["target_token_id"] < vocabulary
@@ -296,7 +326,110 @@ def _validate_probe(metadata: dict, trained: dict, descriptor: dict) -> None:
         raise ValueError("reload probe counts differ from the bound descriptor")
 
 
-def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = None) -> dict:
+def _jsonl_records(path: Path) -> Iterable[dict]:
+    """Read bounded ledger rows without importing tensors or training corpora."""
+    with path.open("rb") as handle:
+        while raw := handle.readline(2_000_001):
+            if len(raw) > 2_000_000:
+                raise ValueError("GRPO evidence ledger row exceeds the verification bound")
+            record = json.loads(raw.decode("utf-8"), object_pairs_hook=_object, parse_constant=_constant)
+            if not isinstance(record, dict):
+                raise ValueError("GRPO evidence ledger rows must be objects")
+            canonical_sha256(record)
+            yield record
+
+
+def _validate_grpo_lineage(trained: dict, launch_identity: dict | None = None) -> None:
+    identity = trained.get("identity")
+    if (not isinstance(identity, dict) or trained.get("run_identity") != canonical_sha256(identity)
+            or identity.get("config_sha256") != trained.get("config_sha256")
+            or identity.get("model") != trained["config"]["model"]
+            or not isinstance(identity.get("code_revision"), str) or not _COMMIT.fullmatch(identity["code_revision"])
+            or any(not isinstance(identity.get(name), str) or not _HASH.fullmatch(identity[name])
+                   for name in ("rl_bundle_id", "rl_bundle_sha256"))
+            or "initial_sft_adapter" not in identity or "initial_sft_adapter" not in trained
+            or identity["initial_sft_adapter"] != trained["initial_sft_adapter"]):
+        raise ValueError("GRPO trainer lineage differs from its captured config/base/data/initial adapter")
+    if launch_identity is not None and any(
+        name not in launch_identity or launch_identity[name] != identity[name]
+        for name in ("model", "code_revision", "rl_bundle_id", "rl_bundle_sha256", "initial_sft_adapter")
+    ):
+        raise ValueError("GRPO launch and trainer lineage identities differ")
+    adapter = trained["initial_sft_adapter"]
+    if adapter is None:
+        return
+    if not isinstance(adapter, dict):
+        raise ValueError("GRPO initial SFT adapter lineage must be an object")
+    files, reload_identity = adapter.get("files"), adapter.get("reload_verification")
+    if (not isinstance(files, dict) or not files
+            or any(not isinstance(key, str) or not isinstance(value, str) or not _HASH.fullmatch(value)
+                   for key, value in files.items())
+            or adapter.get("sha256") != canonical_sha256(files)
+            or not isinstance(reload_identity, dict)
+            or reload_identity.get("model_artifact_identity") != adapter.get("sha256")
+            or reload_identity.get("training_report_sha256") != adapter.get("sft_run_sha256")
+            or any(not isinstance(reload_identity.get(name), str) or not _HASH.fullmatch(reload_identity[name])
+                   for name in ("reload_report_sha256", "training_report_sha256", "probe_binding_sha256",
+                                "trainable_parameter_identity"))):
+        raise ValueError("GRPO initial SFT adapter/reload identity is inconsistent")
+
+
+def _grpo_probe_sources(root: Path, trained: dict, metadata: dict) -> dict[Path, str]:
+    """Check that each reference sequence participated in a successful policy loss."""
+    names = {"rewards.jsonl", "rollouts.jsonl", "loss_forwards.jsonl"}
+    files = trained.get("evidence_sha256")
+    if not isinstance(files, dict) or set(files) != names:
+        raise ValueError("GRPO reload requires its complete reward/rollout/loss evidence inventory")
+    tracked = {}
+    for name, digest in files.items():
+        path = root / name
+        if (path.is_symlink() or not path.is_file() or not isinstance(digest, str)
+                or not _HASH.fullmatch(digest) or file_sha256(path) != digest):
+            raise ValueError("GRPO reward/rollout/loss evidence bytes changed")
+        tracked[path] = digest
+    _validate_grpo_lineage(trained)
+    exposures = trained.get("cost", {}).get("trained_task_exposures")
+    if (not isinstance(exposures, dict) or not exposures
+            or any(type(count) is not int or count < 1 for count in exposures.values())
+            or set(exposures) != set(trained.get("consumed_ids", {}).get("train", []))):
+        raise ValueError("GRPO consumed task IDs differ from actual policy-loss exposure counts")
+    probes = {probe["rollout_id"]: probe for probe in metadata["probes"]}
+    if len(probes) != len(metadata["probes"]):
+        raise ValueError("GRPO reload probes must use distinct rollout IDs")
+    found = set()
+    for record in _jsonl_records(root / "rollouts.jsonl"):
+        key = record.get("rollout_id")
+        if key not in probes:
+            continue
+        probe = probes[key]
+        payload = {name: value for name, value in record.items() if name != "rollout_id"}
+        if (key in found or canonical_sha256({"run_identity": trained["run_identity"], **payload}) != key
+                or record.get("task_id") != probe["sample_id"]
+                or record.get("source_sequence_sha256") != probe["source_sequence_sha256"]
+                or record.get("prefix_plus_next_token_sha256") != canonical_sha256(
+                    probe["input_ids"] + [probe["target_token_id"]])
+                or type(record.get("prompt_tokens")) is not int
+                or type(record.get("completion_tokens")) is not int
+                or record["prompt_tokens"] < 1 or record["completion_tokens"] < 1
+                or record["prompt_tokens"] + record["completion_tokens"] != probe["source_sequence_length"]
+                or type(record.get("active_loss_tokens")) is not int or record["active_loss_tokens"] < 1):
+            raise ValueError("GRPO probe differs from its original active rollout record")
+        found.add(key)
+    consumed = set()
+    for record in _jsonl_records(root / "loss_forwards.jsonl"):
+        ids = record.get("rollout_ids")
+        if not isinstance(ids, list) or any(not isinstance(value, str) for value in ids):
+            raise ValueError("GRPO loss-forward rollout identities are invalid")
+        consumed.update(probes.keys() & set(ids))
+    if found != set(probes) or consumed != set(probes):
+        raise ValueError("GRPO probe rollout did not participate in an actual policy-loss forward")
+    return tracked
+
+
+def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = None,
+               training_kind: str = "sft") -> dict:
+    if training_kind not in {"sft", "grpo"}:
+        raise ValueError("unsupported reload training kind")
     if device not in {"cpu", "cuda"} or dtype not in _TOLERANCES:
         raise ValueError("reload runtime must use cpu/cuda and float32/bfloat16")
     if device == "cpu" and dtype != "float32":
@@ -308,17 +441,20 @@ def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = 
     trained = run if fixture else run.get("trainer_result")
     if not isinstance(trained, dict):
         raise ValueError("reload requires a completed training result")
-    from .sft import validate_sft_config
+    if training_kind == "sft":
+        from .sft import validate_sft_config as validate_config
+    else:
+        from .grpo import validate_grpo_config as validate_config
 
     config = trained.get("config")
-    if validate_sft_config(config):
-        raise ValueError("reload requires the recorded valid immutable SFT config")
+    if validate_config(config):
+        raise ValueError(f"reload requires the recorded valid immutable {training_kind.upper()} config")
     if (trained.get("status") != "completed" or trained.get("training_executed") is not True
             or type(trained.get("global_step")) is not int or trained["global_step"] < 1
             or trained.get("test_data_consumed") is not False
             or trained.get("model", {}).get("hub_kernels") is not False
             or trained.get("model", {}).get("attention_implementation") != "sdpa"
-            or config["sft"]["device"] != device or config["sft"]["dtype"] != dtype):
+            or config[training_kind]["device"] != device or config[training_kind]["dtype"] != dtype):
         raise ValueError("reload needs successful training with the same dtype/device/backend")
     model_root = path.parent / "model"
     tracked = {path: run_hash}
@@ -340,7 +476,10 @@ def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = 
         if not {"adapter_model.safetensors", "adapter_config.json"}.issubset(trained["model_artifact_sha256"]):
             raise ValueError("fixture requires a safetensors LoRA adapter")
     else:
-        from .generation import _adapter_from_run
+        if training_kind == "sft":
+            from .generation import _adapter_from_run
+        else:
+            from .generation import _grpo_adapter_from_run as _adapter_from_run
 
         model_root, _, adapter_tracked = _adapter_from_run(path, config["model"])
         tracked.update(adapter_tracked)
@@ -349,13 +488,15 @@ def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = 
                 or identity.get("model") != config["model"]
                 or not isinstance(identity.get("code_revision"), str)
                 or not _COMMIT.fullmatch(identity["code_revision"])):
-            raise ValueError("successful SFT launch identity is missing or inconsistent")
-        result_path = path.parent / "sft_result.json"
+            raise ValueError(f"successful {training_kind.upper()} launch identity is missing or inconsistent")
+        if training_kind == "grpo":
+            _validate_grpo_lineage(trained, identity)
+        result_path = path.parent / f"{training_kind}_result.json"
         if result_path.is_symlink():
-            raise ValueError("saved SFT result symlinks are forbidden")
+            raise ValueError("saved training result symlinks are forbidden")
         result, result_hash = _read_hashed(result_path)
         if result != trained:
-            raise ValueError("saved SFT result differs from the successful launch")
+            raise ValueError("saved training result differs from the successful launch")
         tracked[result_path] = result_hash
         if any(not entry.is_file() and not entry.is_dir() for entry in model_root.rglob("*")):
             raise ValueError("model inventory contains a non-regular file")
@@ -367,7 +508,7 @@ def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = 
         raise ValueError("training did not capture pre-save numerical reload probes")
     binding = {key: value for key, value in descriptor.items() if key != "binding_sha256"}
     if (type(descriptor.get("schema_version")) is not int or descriptor["schema_version"] != 1
-            or descriptor.get("kind") != "sft_reload_probe"
+            or descriptor.get("kind") != f"{training_kind}_reload_probe"
             or descriptor.get("binding_sha256") != canonical_sha256(binding)
             or descriptor.get("model_artifact_identity") != trained["model_artifact_identity"]
             or descriptor.get("capture_source") != _CAPTURE_SOURCE
@@ -385,7 +526,9 @@ def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = 
         raise ValueError("reload probe files exceed bounded sizes")
     tracked.update(_check_inventory(probe_root, files))
     metadata, _ = _read_hashed(probe_root / "inputs.json")
-    _validate_probe(metadata, trained, descriptor)
+    _validate_probe(metadata, trained, descriptor, training_kind)
+    if training_kind == "grpo":
+        tracked.update(_grpo_probe_sources(path.parent, trained, metadata))
     return {"run": run, "trained": trained, "metadata": metadata, "tracked": tracked,
             "model_root": model_root, "probe_root": probe_root, "fixture_base": fixture_base,
             "run_sha256": run_hash}
@@ -517,20 +660,21 @@ def _protect_output(path: Path, output: Path, fixture_base: Path | None) -> None
             raise ValueError("reload report must stay outside immutable input artifacts")
 
 
-def _worker(path: Path, output: Path, device: str, dtype: str, fixture_base: Path | None) -> dict:
+def _worker(path: Path, output: Path, device: str, dtype: str, fixture_base: Path | None,
+            training_kind: str = "sft") -> dict:
     _protect_output(path, output, fixture_base)
     started = time.perf_counter()
     report: dict[str, Any] = {
-        "schema_version": 1, "kind": "sft_reload_verification", "ok": False,
+        "schema_version": 1, "kind": f"{training_kind}_reload_verification", "ok": False,
         "status": "validation_failed", "errors": [],
-        "evidence_level": "software_fixture" if fixture_base is not None else "real_data_sft",
+        "evidence_level": "software_fixture" if fixture_base is not None else f"real_data_{training_kind}",
         "model_quality_evaluated": False, "test_data_consumed": False,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     plan = None
     code_revision = None
     try:
-        plan = _preflight(path, device, dtype, fixture_base)
+        plan = _preflight(path, device, dtype, fixture_base, training_kind)
         report["training_report_sha256"] = plan["run_sha256"]
         if fixture_base is None:
             from .cli import code_checkout
@@ -554,7 +698,7 @@ def _worker(path: Path, output: Path, device: str, dtype: str, fixture_base: Pat
             changes = _input_changes(plan["tracked"])
             try:
                 # Recheck complete inventories too: additions are not in tracked.
-                _preflight(path, device, dtype, fixture_base)
+                _preflight(path, device, dtype, fixture_base, training_kind)
             except Exception as exc:
                 changes.append(f"postflight artifact validation failed: {type(exc).__name__}: {exc}")
             if code_revision is not None:
@@ -576,11 +720,13 @@ def _worker(path: Path, output: Path, device: str, dtype: str, fixture_base: Pat
     return report
 
 
-def _launch(path: Path, output: Path, device: str, dtype: str, fixture_base: Path | None) -> dict:
+def _launch(path: Path, output: Path, device: str, dtype: str, fixture_base: Path | None,
+            training_kind: str = "sft") -> dict:
     path, output = Path(path).absolute(), Path(output).absolute()
     _protect_output(path, output, fixture_base)
     command = [sys.executable, "-m", "posttrainlab.reload", "--worker", "--input", str(path),
-               "--output", str(output), "--device", device, "--dtype", dtype]
+               "--output", str(output), "--device", device, "--dtype", dtype,
+               "--training-kind", training_kind]
     if fixture_base is not None:
         command += ["--software-fixture-base", str(Path(fixture_base).absolute())]
     environment = dict(os.environ)
@@ -593,9 +739,9 @@ def _launch(path: Path, output: Path, device: str, dtype: str, fixture_base: Pat
         environment.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
     completed = subprocess.run(command, env=environment, capture_output=True, text=True, check=False)
     if not output.is_file():
-        report = {"schema_version": 1, "kind": "sft_reload_verification", "ok": False,
+        report = {"schema_version": 1, "kind": f"{training_kind}_reload_verification", "ok": False,
                   "status": "failed", "model_quality_evaluated": False, "test_data_consumed": False,
-                  "evidence_level": "software_fixture" if fixture_base is not None else "real_data_sft",
+                  "evidence_level": "software_fixture" if fixture_base is not None else f"real_data_{training_kind}",
                   "errors": [f"reload worker exited {completed.returncode} without a report"],
                   "worker_stderr_tail": completed.stderr[-4096:]}
         _new_json(output, report)
@@ -620,6 +766,20 @@ def verify_fixture_sft_reload(sft_result_path: str | Path, fixture_base_path: st
     return _launch(Path(sft_result_path), Path(output_path), "cpu", "float32", Path(fixture_base_path))
 
 
+def verify_grpo_reload(training_run_path: str | Path, output_path: str | Path, *,
+                       device: str = "cuda", dtype: str = "bfloat16") -> dict:
+    """Verify successful real GRPO in a new interpreter against its pre-save model."""
+    return _launch(Path(training_run_path), Path(output_path), device, dtype, None, "grpo")
+
+
+def verify_fixture_grpo_reload(grpo_result_path: str | Path, fixture_base_path: str | Path,
+                               output_path: str | Path, *, evidence_level: str) -> dict:
+    """Explicit offline CPU integration; never an admission path for production."""
+    if evidence_level != "software_fixture":
+        raise ValueError("the local-base wrapper requires explicit software_fixture evidence")
+    return _launch(Path(grpo_result_path), Path(output_path), "cpu", "float32", Path(fixture_base_path), "grpo")
+
+
 def validate_sft_reload_evidence(training_run_path: str | Path,
                                  report_path: str | Path) -> tuple[dict, dict[Path, str]]:
     """Bind a downstream stage to successful, still-current production evidence.
@@ -629,26 +789,45 @@ def validate_sft_reload_evidence(training_run_path: str | Path,
     must retain/recheck the returned tracked hashes after its own invocation,
     and rerun this helper to detect files added to complete artifact inventories.
     """
+    return _validate_reload_evidence(training_run_path, report_path, "sft")
+
+
+def validate_grpo_reload_evidence(training_run_path: str | Path,
+                                  report_path: str | Path) -> tuple[dict, dict[Path, str]]:
+    """Validate a real GRPO reload report and all current model/probe/rollout bytes."""
+    return _validate_reload_evidence(training_run_path, report_path, "grpo")
+
+
+def validate_fixture_grpo_reload_evidence(grpo_result_path: str | Path, fixture_base_path: str | Path,
+                                          report_path: str | Path, *, evidence_level: str) -> tuple[dict, dict[Path, str]]:
+    """CPU software integration only; preserve explicit fixture provenance downstream."""
+    if evidence_level != "software_fixture":
+        raise ValueError("the local-base wrapper requires explicit software_fixture evidence")
+    return _validate_reload_evidence(grpo_result_path, report_path, "grpo", Path(fixture_base_path).absolute())
+
+
+def _validate_reload_evidence(training_run_path: str | Path, report_path: str | Path,
+                              training_kind: str, fixture_base: Path | None = None) -> tuple[dict, dict[Path, str]]:
     path, report_path = Path(training_run_path).absolute(), Path(report_path).absolute()
     if report_path.is_symlink():
         raise ValueError("reload evidence report symlinks are forbidden")
     report, report_hash = _read_hashed(report_path)
     if (type(report.get("schema_version")) is not int or report["schema_version"] != 1
-            or report.get("kind") != "sft_reload_verification"
+            or report.get("kind") != f"{training_kind}_reload_verification"
             or report.get("ok") is not True or report.get("status") != "passed"
-            or report.get("evidence_level") != "real_data_sft"
+            or report.get("evidence_level") != ("software_fixture" if fixture_base is not None else f"real_data_{training_kind}")
             or report.get("errors") != [] or report.get("model_quality_evaluated") is not False
             or report.get("test_data_consumed") is not False
             or any(report.get(field) is not True for field in (
                 "independent_process", "numerical_match", "trainable_parameter_bytes_match",
                 "artifact_inputs_unchanged"))
-            or not isinstance(report.get("code_revision"), str)
-            or not _COMMIT.fullmatch(report["code_revision"])):
-        raise ValueError("downstream SFT initialization requires passed real independent reload evidence")
+            or (fixture_base is None and (not isinstance(report.get("code_revision"), str)
+                                         or not _COMMIT.fullmatch(report["code_revision"])))):
+        raise ValueError("downstream initialization requires passed independent reload evidence of the correct kind")
     runtime = report.get("runtime", {})
     if not isinstance(runtime, dict):
         raise ValueError("reload evidence lacks its numerical runtime")
-    plan = _preflight(path, runtime.get("device"), runtime.get("dtype"))
+    plan = _preflight(path, runtime.get("device"), runtime.get("dtype"), fixture_base, training_kind)
     trained, metadata = plan["trained"], plan["metadata"]
     if (report.get("training_report_sha256") != plan["run_sha256"]
             or report.get("model_artifact_identity") != trained["model_artifact_identity"]
@@ -695,7 +874,8 @@ def validate_sft_reload_evidence(training_run_path: str | Path,
         "model_artifact_identity": trained["model_artifact_identity"],
         "probe_binding_sha256": trained["reload_probe"]["binding_sha256"],
         "trainable_parameter_identity": metadata["trainable_parameter_identity"],
-        "verification_code_revision": report["code_revision"],
+        "verification_code_revision": report.get("code_revision"),
+        "runtime": dict(runtime),
     }, tracked
 
 
@@ -707,8 +887,9 @@ def _main() -> int:
     parser.add_argument("--device", choices=("cpu", "cuda"), required=True)
     parser.add_argument("--dtype", choices=("float32", "bfloat16"), required=True)
     parser.add_argument("--software-fixture-base", type=Path)
+    parser.add_argument("--training-kind", choices=("sft", "grpo"), default="sft")
     args = parser.parse_args()
-    report = _worker(args.input, args.output, args.device, args.dtype, args.software_fixture_base)
+    report = _worker(args.input, args.output, args.device, args.dtype, args.software_fixture_base, args.training_kind)
     return 0 if report["ok"] else 1
 
 

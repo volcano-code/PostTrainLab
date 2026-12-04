@@ -71,7 +71,7 @@ posttrainlab grpo \
 
 ### 从已核验 SFT adapter 继续
 
-可以同时提供 `--sft-run` 和 `--sft-reload`。前者必须是成功的真实数据 SFT launcher 报告；后者必须是与之匹配的独立进程数值重载报告。缺少任何一项、模型 revision 不一致、adapter 文件清单不完整、LoRA 配置不同、chat template 不同、重载报告对应其他运行或输入中途发生变化，均拒绝启动。
+可以同时提供 `--sft-run` 和 `--sft-reload`。前者必须是成功的真实数据 SFT launcher 报告；后者必须是与之匹配的独立进程数值重载报告。缺少任何一项、模型 revision 不一致、adapter 文件清单不完整、LoRA 配置不同、chat template 不同、重载报告对应其他运行、重载与继续训练的 device/dtype 不同或输入中途发生变化，均拒绝启动。
 
 ```bash
 posttrainlab grpo \
@@ -83,6 +83,23 @@ posttrainlab grpo \
 ```
 
 这个路径以 `is_trainable=true` 加载已有 LoRA，继续更新相同 adapter，不叠加一个随机新 adapter。原 SFT 训练报告、重载报告、模型目录全部文件及 probe 文件都进入本次不可变输入清单，结束时复核。
+
+## 独立进程重载与生成消费
+
+完成最后一次 Adam 更新后、导出最终 `model/` 之前，GRPO 从真正进入 policy loss forward 且具有有效 completion loss token 的 rollout 中，选择至多两个不同训练题作为数值 probe。输入来自当时实际 prompt token 与 generated completion token；不使用参考答案，也不再次采样替代原始轨迹。
+
+probe 保存至多 256 个输入 token、最后一个位置上的至多 64 个原始模型 logits，以及全部最终 trainable parameter 的字节摘要、shape、dtype。每条 probe 同时绑定原始 rollout ID、完整 token 序列摘要及有界前缀摘要。核验器检查 rollout 记录的 canonical ID、前缀与原始 token 摘要、实际 `loss_forwards.jsonl` 消费引用和三份训练 ledger 的文件摘要。因此只生成而未进入 loss 的样本、dev/test 样本、在重绑 probe 文件 hash 后替换的上下文都不能通过来源核验。
+
+```bash
+posttrainlab verify-grpo-reload \
+  --training-run runs/qwen35-sft-grpo/training_run.json \
+  --report runs/qwen35-sft-grpo/reload_verification.json \
+  --device cuda --dtype bfloat16
+```
+
+该命令真正启动全新 Python interpreter，只读取原始固定 revision 基座、最终 safetensors adapter、tokenizer 和数值证据。它要求全部 trainable tensor bytes/shape/dtype 精确相同，并按固定容差比较保存前原始 logits。bf16 基座上的 fp32 LoRA 参数保留原 dtype，不能通过 `.to(dtype=...)` 偷换为舍入后的 adapter。
+
+核验同时检查外层 launcher、内层 trainer、顶层 `initial_sft_adapter` 的模型、源码、RL bundle 与 SFT 来源是否一致；初始 SFT adapter 的库存摘要也必须与其独立重载和训练报告摘要一致。成功报告标记 `grpo_reload_verification` / `real_data_grpo`。后续 generation 配置必须同时提供 `grpo_run` 与 `grpo_reload`，并保持核验过的 device/dtype；详见 [重载契约](reload.md)、[生成入口](generation.md) 和 [统一实验](experiments.md)。
 
 ## 实际 CPU + Docker 集成
 
@@ -101,7 +118,7 @@ fixture 的 completion 上限为 1 token，明确设置 `mask_truncated_completi
 
 额外数值核验直接比较 TRL 的 restricted-support log probability 与显式 `log_softmax`。固定 TRL 源码即使给定 support 仍报告**全词表 entropy**；报告明确保留这一含义，entropy bonus 关闭，因此它不会改变 fixture 的奖励梯度。
 
-smoke 检查实际 Adam step、有限非零梯度、改变的参数字节、完整 adapter safetensors 及 optimizer checkpoint，然后在同一 Python 进程中新建基座并重载 adapter，比较 token 与 logits。这个 GRPO smoke 的 reload 明确标记 `fresh_process=false`；不能冒充正式 SFT 的独立进程重载证据，更不能冒充真实 Qwen3.5 的 GPU 重载结果。
+smoke 检查实际 Adam step、有限非零梯度、改变的参数字节、完整 adapter safetensors 及 optimizer checkpoint，然后在全新 Python interpreter 中加载已记录的原始基座与最终 adapter，对照保存前数值 probe，核对全部 trainable tensor 字节和 selected logits。成功后明确标记 `fresh_process_reload=true`。另一个复制工件把原始 probe logits 加 1.0 并同步更新文件摘要；独立比较必须仍然数值失败。两个独立报告分别保存为 `reload_verification.json` 和 `negative_reload_verification.json`。这是 CPU 软件持久化验证，不是真实 Qwen3.5 的 GPU 或泛化效果结果。
 
 CI 的 `grpo-cpu` job 使用哈希锁依赖与实际 Docker。只有该 job 实际完成后，其 `smoke_result.json` 才是完整软件集成证据。本地没有 Docker 时，仅可做 stdlib 合同验证或显式标记的注入基础设施诊断；这类诊断不能作为真实执行奖励证据。
 
@@ -112,11 +129,13 @@ CI 的 `grpo-cpu` job 使用哈希锁依赖与实际 Docker。只有该 job 实�
 | `training_run.json` | 配置原始字节、源码 commit、环境、bundle、可选 SFT 与重载证据的组合身份；训练前后输入复核 |
 | `grpo_result.json` | 模型/模块信息、完整生成参数、全部准入 ID、实际任务消费、组内优势、梯度、参数字节改变、实际 Adam 状态、成本与限制 |
 | `rewards.jsonl` | 按实际样本追加的奖励与执行结果、源码/镜像/协议身份、完成文本与 token 摘要、链式记录摘要 |
-| `rollouts.jsonl` | 真正生成的 token ID、长度、结束原因、reward、advantage、有效 loss token、对应 reward 记录摘要及 rollout ID |
+| `rollouts.jsonl` | 真正生成的 token ID、长度、结束原因、reward、advantage、有效 loss token、完整序列与有界前缀摘要、对应 reward 记录摘要及 rollout ID |
 | `loss_forwards.jsonl` | 实际完成的每次 loss forward 引用的 rollout ID 与对应优化器 step |
 | `model/` | LoRA safetensors、adapter config、tokenizer 等完整模型目录；报告包含全部文件 SHA256 |
+| `reload_probe/` | 保存前最终模型的有界 token 输入、原始 selected logits、实际消费的 rollout 绑定、最终 trainable 参数字节/shape/dtype |
+| 独立重载报告 | 新 interpreter 的数值比较结果、精确参数核对、原始 probe/model/训练报告身份、环境与输入复核 |
 | `checkpoint-N/` | 真正保存的 optimizer、scheduler、Trainer state 与 checkpoint 文件摘要 |
 
 成本按实际生成与成功完成的 policy loss forward 统计，包含生成次数、样本次数、prompt/completion token、逐题暴露次数、训练 wall time、奖励执行 wall time，以及 CUDA 实测峰值显存。它不是 FLOPs、硬件无关吞吐或并发压测结果。
 
-原生 `run_grpo` 的 `checkpoint_reload_verified=false`，由独立 smoke 提供另行标记的数值证据。正式 GPU GRPO 输出目前还需要独立重载及其对应的固定保留集生成/比较入口，才能支持模型效果结论。当前 119 条历史训练题也不足以支持算法泛化结论；公开 MBPP 拆分不会消除预训练污染风险。
+原生 `run_grpo` 的 `checkpoint_reload_verified=false` 保持不变：训练进程只捕获 probe，独立报告才证明重载成功。正式独立重载、artifact 生成消费和固定保留集比较入口现已接通；真实 Qwen3.5 权重、CUDA 运行及其保留集分数必须由实际 GPU 实验产生，CPU fixture 不能代替。当前 119 条历史训练题也不足以支持算法泛化结论；公开 MBPP 拆分不会消除预训练污染风险。

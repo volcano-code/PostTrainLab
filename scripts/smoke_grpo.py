@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 
 
@@ -109,18 +110,17 @@ def main() -> int:
         "fresh_process_reload": False, "policy_quality_improvement_claimed": False,
     }
     try:
-        import torch
-        from peft import PeftModel
-        from transformers import AutoModelForCausalLM, PreTrainedTokenizerFast
         from posttrainlab.grpo import run_grpo
         from posttrainlab.provenance import canonical_sha256, file_sha256
-        from posttrainlab.rl_data import load_rl_bundle
+        from posttrainlab.reload import (artifact_inventory, bind_reload_probe,
+                                         validate_fixture_grpo_reload_evidence, verify_fixture_grpo_reload)
 
         model, tokenizer, code_ids, bundle = build_fixture(output)
         profile = fixture_config()
         (output / "fixture_config.json").write_text(json.dumps(profile, indent=2) + "\n")
         result = run_grpo(profile, bundle, output / "training", model=model, tokenizer=tokenizer,
-                          evidence_level="software_fixture", fixture_code_token_ids=code_ids)
+                          evidence_level="software_fixture", fixture_code_token_ids=code_ids,
+                          fixture_base_path=output / "fixture_base")
         if result["injected_fixture_sandbox"] or result["reward_verification"].get("backend_injected"):
             raise RuntimeError("canonical GRPO smoke must use actual Docker execution")
         if result["group_statistics"]["nonzero_advantages"] <= 0:
@@ -128,34 +128,50 @@ def main() -> int:
         reward_values = [value for group in result["group_statistics"]["records"] for value in group["rewards"]]
         if set(reward_values) != {0.0, 1.0}:
             raise RuntimeError("actual generated Docker outcomes did not contain both passing and failing samples")
-        _, tasks, _ = load_rl_bundle(bundle, allow_fixture=True, include_private=False)
-        ids = tokenizer.apply_chat_template([{"role": "user", "content": tasks[0]["prompt"]}], tokenize=True,
-                                             add_generation_prompt=True, enable_thinking=False, return_dict=False)
-        probe = {"input_ids": torch.tensor([ids]), "attention_mask": torch.ones((1, len(ids)), dtype=torch.long)}
-        model.eval()
-        with torch.no_grad():
-            original_logits = model(**probe, use_cache=False).logits.float().cpu()
-        model_dir = output / "training" / "model"
-        inventory = {path.relative_to(model_dir).as_posix(): file_sha256(path) for path in sorted(model_dir.rglob("*")) if path.is_file()}
-        if inventory != result["model_artifact_sha256"]:
-            raise RuntimeError("saved adapter inventory changed before numerical reload")
-        restored_tokenizer = PreTrainedTokenizerFast.from_pretrained(str(model_dir), local_files_only=True)
-        restored_ids = restored_tokenizer.apply_chat_template([{"role": "user", "content": tasks[0]["prompt"]}],
-                                                               tokenize=True, add_generation_prompt=True,
-                                                               enable_thinking=False, return_dict=False)
-        if restored_ids != ids:
-            raise RuntimeError("saved tokenizer changed the exact train prompt tokens")
-        restored_base = AutoModelForCausalLM.from_pretrained(str(output / "fixture_base"), local_files_only=True,
-                                                            trust_remote_code=False, use_safetensors=True,
-                                                            use_kernels=False, attn_implementation="sdpa")
-        restored = PeftModel.from_pretrained(restored_base, str(model_dir), local_files_only=True,
-                                             use_safetensors=True, is_trainable=False)
-        restored.eval()
-        with torch.no_grad():
-            restored_logits = restored(**probe, use_cache=False).logits.float().cpu()
-        difference = float((original_logits - restored_logits).abs().max().item())
-        if not torch.allclose(original_logits, restored_logits, atol=1e-6, rtol=1e-6):
-            raise RuntimeError("saved GRPO adapter failed numerical reload comparison")
+        reload_path = output / "reload_verification.json"
+        reload_report = verify_fixture_grpo_reload(
+            output / "training" / "grpo_result.json", output / "fixture_base", reload_path,
+            evidence_level="software_fixture",
+        )
+        if not reload_report["ok"]:
+            raise RuntimeError("independent GRPO reload failed: " + "; ".join(reload_report["errors"]))
+        if (reload_report["capture_process_id"] != os.getpid()
+                or reload_report["verification_process_id"] == os.getpid()
+                or reload_report["independent_process"] is not True):
+            raise RuntimeError("GRPO reload comparison did not execute in an independent process")
+        validate_fixture_grpo_reload_evidence(
+            output / "training" / "grpo_result.json", output / "fixture_base", reload_path,
+            evidence_level="software_fixture",
+        )
+        # Rebind a deliberately corrupted original probe in a separate copy.
+        # Only an actual numerical comparison can reject this consistent hash set.
+        from safetensors.torch import load_file, save_file
+
+        negative_training = output / "negative_probe_training"
+        shutil.copytree(output / "training", negative_training)
+        negative_logits = negative_training / "reload_probe" / "logits.safetensors"
+        tensors = load_file(str(negative_logits))
+        tensors[sorted(tensors)[0]] = tensors[sorted(tensors)[0]] + 1.0
+        save_file(tensors, str(negative_logits))
+        negative_result = json.loads((negative_training / "grpo_result.json").read_text(encoding="utf-8"))
+        descriptor = {key: value for key, value in negative_result["reload_probe"].items()
+                      if key not in {"binding_sha256", "model_artifact_identity"}}
+        descriptor["files"] = artifact_inventory(negative_training / "reload_probe")
+        descriptor["files_sha256"] = canonical_sha256(descriptor["files"])
+        negative_result["reload_probe"] = bind_reload_probe(descriptor, negative_result["model_artifact_identity"])
+        (negative_training / "grpo_result.json").write_text(
+            json.dumps(negative_result, indent=2, allow_nan=False) + "\n", encoding="utf-8",
+        )
+        negative_path = output / "negative_reload_verification.json"
+        negative_report = verify_fixture_grpo_reload(
+            negative_training / "grpo_result.json", output / "fixture_base", negative_path,
+            evidence_level="software_fixture",
+        )
+        if (negative_report["ok"] or negative_report.get("status") != "failed"
+                or negative_report.get("numerical_match") is not False
+                or negative_report.get("trainable_parameter_bytes_match") is not True
+                or negative_report.get("max_absolute_error", 0) < 0.9):
+            raise RuntimeError("independent GRPO reload failed to reject the corrupted original probe")
         base_inventory = {path.relative_to(output / "fixture_base").as_posix(): file_sha256(path)
                           for path in sorted((output / "fixture_base").rglob("*")) if path.is_file()}
         report.update(status="completed", ok=True, run_result_sha256=file_sha256(output / "training" / "grpo_result.json"),
@@ -165,9 +181,19 @@ def main() -> int:
                       fixture_logprob_comparison=result["fixture_logprob_comparison"],
                       reward_verification=result["reward_verification"], cost=result["cost"],
                       model_artifact_identity=result["model_artifact_identity"],
-                      checkpoint_reload={"verified": True, "scope": "separately loaded base and adapter in this same Python process",
-                                         "fresh_process": False, "maximum_absolute_logit_difference": difference,
-                                         "absolute_tolerance": 1e-6, "relative_tolerance": 1e-6})
+                      fresh_process_reload=True,
+                      independent_reload_report={"path": str(reload_path), "sha256": file_sha256(reload_path)},
+                      reload_negative_report={"path": str(negative_path), "sha256": file_sha256(negative_path)},
+                      checkpoint_reload={"verified": True,
+                                         "scope": "fresh interpreter compared final pre-save model probes and exact adapter tensor bytes",
+                                         "fresh_process": True,
+                                         "maximum_absolute_logit_difference": reload_report["max_absolute_error"],
+                                         "trainable_parameter_tensor_count": reload_report["trainable_parameter_tensor_count"],
+                                         "probe_count": result["reload_probe"]["probe_count"],
+                                         "selected_logits": result["reload_probe"]["selected_logits"],
+                                         "absolute_tolerance": reload_report["tolerances"]["atol"],
+                                         "relative_tolerance": reload_report["tolerances"]["rtol"]},
+                      negative_probe_rejected_numerically=True)
     except Exception as exc:
         report.update(status="failed", error={"type": type(exc).__name__, "message": str(exc)})
     (output / "smoke_result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n")

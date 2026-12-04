@@ -1,4 +1,4 @@
-"""Run a provenance-bound base/SFT comparison in isolated Python processes.
+"""Run provenance-bound base/SFT[/SFT+GRPO] comparisons in fresh processes.
 
 Each model stage exits before the next loads weights. Candidate code is still
 executed exclusively by the Docker backend, never by this process runner.
@@ -23,6 +23,12 @@ from .provenance import canonical_sha256, file_sha256
 from .training_run import _admitted_splits, _input_changes, _read_hashed
 
 _PATHS = ("admission", "eval_protocol", "sft_config", "generation_config")
+_OPTIONAL_PATHS = ("grpo_config",)
+_COMPARISON_NAMES = {
+    "comparison": "base_vs_sft",
+    "comparison_sft_grpo": "sft_vs_grpo",
+    "comparison_base_grpo": "base_vs_grpo",
+}
 
 
 def validate_experiment_config(config: Any) -> list[str]:
@@ -36,11 +42,14 @@ def validate_experiment_config(config: Any) -> list[str]:
     for key in _PATHS:
         if not isinstance(config.get(key), str) or not config[key].strip():
             errors.append(f"{key} must be a nonempty file path")
+    for key in _OPTIONAL_PATHS:
+        if key in config and (not isinstance(config[key], str) or not config[key].strip()):
+            errors.append(f"{key} must be a nonempty file path when provided")
     if config.get("split") not in ("dev", "test"):
         errors.append("split must be explicitly dev or test")
     if type(config.get("stage_timeout_seconds")) is not int or not 60 <= config["stage_timeout_seconds"] <= 21600:
         errors.append("stage_timeout_seconds must be an integer in 60..21600")
-    if set(config) - {"schema_version", "name", "split", "stage_timeout_seconds", *_PATHS}:
+    if set(config) - {"schema_version", "name", "split", "stage_timeout_seconds", *_PATHS, *_OPTIONAL_PATHS}:
         errors.append("unknown experiment configuration field")
     return errors
 
@@ -150,7 +159,8 @@ def _prepare(config_path: Path, output: Path) -> tuple[dict, dict, dict[Path, st
     errors = validate_experiment_config(config)
     if errors:
         raise ValueError("; ".join(errors))
-    paths = {key: (config_path.parent / config[key]).resolve() for key in _PATHS}
+    paths = {key: (config_path.parent / config[key]).resolve()
+             for key in (*_PATHS, *_OPTIONAL_PATHS) if key in config}
     tracked = {config_path: digest}
     values = {}
     for key, path in paths.items():
@@ -162,7 +172,7 @@ def _prepare(config_path: Path, output: Path) -> tuple[dict, dict, dict[Path, st
         if errors:
             raise ValueError(f"invalid {key}: " + "; ".join(errors))
     generation, sft, protocol = (values[key] for key in ("generation_config", "sft_config", "eval_protocol"))
-    if generation.get("sft_run") is not None:
+    if any(key in generation for key in ("sft_run", "sft_reload", "grpo_run", "grpo_reload")):
         raise ValueError("baseline generation config cannot contain an adapter")
     for key in ("id", "revision", "trust_remote_code"):
         if generation["model"][key] != sft["model"][key]:
@@ -171,6 +181,33 @@ def _prepare(config_path: Path, output: Path) -> tuple[dict, dict, dict[Path, st
         raise ValueError("generation budget must match the evaluation protocol")
     if any(generation["runtime"][key] != sft["sft"][key] for key in ("device", "dtype")):
         raise ValueError("training, reload and evaluation must use the same device and dtype")
+    if "grpo_config" in values:
+        from .grpo import validate_grpo_config
+        from .rl_data import preflight_rl_tasks
+        grpo = values["grpo_config"]
+        errors = validate_grpo_config(grpo)
+        if errors:
+            raise ValueError("invalid grpo_config: " + "; ".join(errors))
+        if any(grpo["model"][key] != generation["model"][key]
+               for key in ("id", "revision", "trust_remote_code")):
+            raise ValueError("GRPO and base/SFT must use the same immutable model")
+        if any(grpo["grpo"][key] != generation["runtime"][key] for key in ("device", "dtype")):
+            raise ValueError("GRPO training, reload and evaluation must use the same device and dtype")
+        previous_lora, continued_lora = sft["sft"]["lora"], grpo["grpo"]["lora"]
+        if (any(previous_lora.get(key) != continued_lora.get(key) for key in ("enabled", "r", "alpha", "dropout"))
+                or sorted(previous_lora.get("target_modules", [])) != sorted(continued_lora["target_modules"])):
+            raise ValueError("GRPO continuation requires the same SFT LoRA settings")
+        reward_preflight = preflight_rl_tasks(paths["admission"], paths["eval_protocol"])
+        if reward_preflight.get("ok") is not True:
+            raise ValueError("GRPO reward input preflight failed: " + "; ".join(reward_preflight.get("errors", [])))
+        if values["admission"]["source"]["license"] not in grpo["allowed_data_licenses"]:
+            raise ValueError("GRPO configuration does not allow the admitted training data license")
+        prompts_per_generation = (grpo["grpo"]["batch_size"] * grpo["grpo"]["gradient_accumulation_steps"]
+                                  // grpo["grpo"]["num_generations"])
+        if reward_preflight["task_count"] % prompts_per_generation:
+            raise ValueError("GRPO generation batch would drop admitted training prompts")
+        tracked.update({Path(path): digest for path, digest in reward_preflight["tracked_sha256"].items()})
+        values["rl_preflight"] = reward_preflight
     selected = _admitted_splits(values["admission"], paths["admission"].parent)
     preflight = launch_sft(paths["sft_config"], paths["admission"], output / "sft", check_only=True)
     if preflight.get("ok") is not True:
@@ -190,6 +227,8 @@ def _bind_stage_files(root: Path, name: str, tracked: dict[Path, str]) -> None:
         "freeze_tasks": "bundle", "base_generation": "base_generation",
         "base_evaluation": "base_evaluation", "sft": "sft", "reload": "sft",
         "sft_generation": "sft_generation", "sft_evaluation": "sft_evaluation",
+        "freeze_rl_tasks": "rl_bundle", "grpo": "grpo", "grpo_reload": "grpo",
+        "grpo_generation": "grpo_generation", "grpo_evaluation": "grpo_evaluation",
     }
     if name not in directories:
         return
@@ -218,6 +257,7 @@ def run_experiment(config_path: Path, output_dir: Path, *, check_only: bool = Fa
         "experiment_executed": False, "model_quality_comparison": False,
         "gpu_execution_verified": False, "hardware_preflight_executed": False,
         "optimizer_resume_verified": False, "stages": [], "errors": [],
+        "comparisons": {},
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     output = Path(output_dir)
@@ -236,6 +276,22 @@ def run_experiment(config_path: Path, output_dir: Path, *, check_only: bool = Fa
                       inputs={str(path): digest for path, digest in tracked.items()},
                       admission_id=values["admission"]["manifest_id"], split=config["split"],
                       model=values["generation_config"]["model"])
+        with_grpo = "grpo_config" in values
+        report.update(
+            kind="base_sft_grpo_experiment" if with_grpo else "base_sft_experiment",
+            policies=["base", "sft", "sft_grpo"] if with_grpo else ["base", "sft"],
+            training_seeds={"sft": values["sft_config"]["sft"]["seed"],
+                            **({"grpo": values["grpo_config"]["grpo"]["seed"]} if with_grpo else {})},
+            statistical_scope={
+                "training_seed_replicates": 1,
+                "planned_pairwise_comparisons": 3 if with_grpo else 1,
+                "multiplicity_adjustment": "none",
+                "overall_winner_claimed": False,
+                "interpretation": "Descriptive paired task comparisons from one training seed per stage; no familywise significance or multi-seed stability claim.",
+            },
+        )
+        if with_grpo:
+            report["rl_input_preflight"] = values["rl_preflight"]
         if check_only:
             report.update(ok=True, status="inputs_validated")
             return report
@@ -244,16 +300,26 @@ def run_experiment(config_path: Path, output_dir: Path, *, check_only: bool = Fa
         for directory in ("stages", "logs", "configs"):
             (output / directory).mkdir(mode=0o700)
         # Immutable snapshots supply child stages; original inputs remain tracked.
-        for key in ("eval_protocol", "sft_config", "generation_config"):
+        for key in ("eval_protocol", "sft_config", "generation_config", "grpo_config"):
+            if key not in values:
+                continue
             snapshot = output / "configs" / f"{key}.json"
             _write_new(snapshot, values[key])
             tracked[snapshot] = file_sha256(snapshot)
             paths[key] = snapshot
         sft_generation = copy.deepcopy(values["generation_config"])
         sft_generation["sft_run"] = str(output / "sft" / "training_run.json")
+        sft_generation["sft_reload"] = str(output / "sft" / "reload_verification.json")
         adapted_config = output / "configs" / "sft_generation.json"
         _write_new(adapted_config, sft_generation)
         tracked[adapted_config] = file_sha256(adapted_config)
+        grpo_adapted_config = output / "configs" / "grpo_generation.json"
+        if with_grpo:
+            grpo_generation = copy.deepcopy(values["generation_config"])
+            grpo_generation["grpo_run"] = str(output / "grpo" / "training_run.json")
+            grpo_generation["grpo_reload"] = str(output / "grpo" / "reload_verification.json")
+            _write_new(grpo_adapted_config, grpo_generation)
+            tracked[grpo_adapted_config] = file_sha256(grpo_adapted_config)
         bundle = output / "bundle" / "bundle_manifest.json"
         runtime = values["generation_config"]["runtime"]
         stages = [
@@ -282,6 +348,30 @@ def run_experiment(config_path: Path, output_dir: Path, *, check_only: bool = Fa
             ("comparison", ["compare-code-eval", str(output / "base_evaluation" / "evaluation_manifest.json"),
                              str(output / "sft_evaluation" / "evaluation_manifest.json")]),
         ]
+        if with_grpo:
+            stages.extend([
+                ("freeze_rl_tasks", ["prepare-rl-tasks", "--admission", str(paths["admission"]),
+                                      "--protocol", str(paths["eval_protocol"]),
+                                      "--output-dir", str(output / "rl_bundle")]),
+                ("grpo", ["grpo", "--config", str(paths["grpo_config"]),
+                           "--bundle", str(output / "rl_bundle" / "rl_manifest.json"),
+                           "--sft-run", str(output / "sft" / "training_run.json"),
+                           "--sft-reload", str(output / "sft" / "reload_verification.json"),
+                           "--run-dir", str(output / "grpo")]),
+                ("grpo_reload", ["verify-grpo-reload", "--training-run", str(output / "grpo" / "training_run.json"),
+                                  "--report", str(output / "grpo" / "reload_verification.json"),
+                                  "--device", runtime["device"], "--dtype", runtime["dtype"]]),
+                ("grpo_generation", ["generate-code", "--config", str(grpo_adapted_config), "--bundle", str(bundle),
+                                      "--run-dir", str(output / "grpo_generation")]),
+                ("grpo_evaluation", ["evaluate-code", "--bundle", str(bundle),
+                                      "--predictions", str(output / "grpo_generation" / "predictions.jsonl"),
+                                      "--generation-manifest", str(output / "grpo_generation" / "generation_manifest.json"),
+                                      "--output-dir", str(output / "grpo_evaluation")]),
+                ("comparison_sft_grpo", ["compare-code-eval", str(output / "sft_evaluation" / "evaluation_manifest.json"),
+                                         str(output / "grpo_evaluation" / "evaluation_manifest.json")]),
+                ("comparison_base_grpo", ["compare-code-eval", str(output / "base_evaluation" / "evaluation_manifest.json"),
+                                          str(output / "grpo_evaluation" / "evaluation_manifest.json")]),
+            ])
         report.update(status="running", experiment_executed=True,
                       stage_order=[name for name, _ in stages])
         _save_report(output / "experiment_manifest.json", report)
@@ -297,13 +387,18 @@ def run_experiment(config_path: Path, output_dir: Path, *, check_only: bool = Fa
             _bind_stage_files(output, name, tracked)
             if name == "doctor":
                 report["hardware_preflight_executed"] = True
-            if name == "reload" and (result.get("evidence_level") != "real_data_sft"
-                                     or result.get("independent_process") is not True):
-                raise RuntimeError("reload did not verify real SFT in an independent process")
-            if name == "comparison":
+            if name in ("reload", "grpo_reload"):
+                expected_level = "real_data_sft" if name == "reload" else "real_data_grpo"
+                if (result.get("evidence_level") != expected_level
+                        or result.get("independent_process") is not True
+                        or result.get("numerical_match") is not True):
+                    raise RuntimeError(f"{name} did not numerically verify the real trained model in an independent process")
+            if name in _COMPARISON_NAMES:
                 if result.get("fixture") is not False or result.get("model_quality_comparison") is not True:
                     raise RuntimeError("the experiment requires real model evaluations")
-                report["comparison"] = result
+                report["comparisons"][_COMPARISON_NAMES[name]] = result
+                if name == "comparison":
+                    report["comparison"] = result
             _unchanged(tracked, head)
         report.update(ok=True, status="completed", model_quality_comparison=True,
                       gpu_execution_verified=runtime["device"] == "cuda")

@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from posttrainlab.ingestion import import_mbpp
 from posttrainlab.provenance import canonical_sha256, file_sha256
-from posttrainlab.rl_data import load_rl_bundle, prepare_fixture_rl_tasks, prepare_rl_tasks, rl_bundle_files
+from posttrainlab.rl_data import load_rl_bundle, preflight_rl_tasks, prepare_fixture_rl_tasks, prepare_rl_tasks, rl_bundle_files
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -89,6 +89,33 @@ class RLDataTests(unittest.TestCase):
             self.assertNotIn("assert solve_", task["prompt"])
         self.assertEqual(private[1]["candidate_names"], ["sum"])
         self.assertEqual(manifest["protocol"]["candidate_name_resolution"], "frozen-public-signatures-first-v1")
+
+    def test_readonly_preflight_shares_full_validation_and_writes_no_files(self):
+        for split in ("dev", "test"):
+            (self.admitted / f"{split}.jsonl").unlink()
+            (self.admitted / "verifiers" / f"{split}.jsonl").unlink()
+        before = {path.relative_to(self.root): path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+        result = preflight_rl_tasks(self.admission, self.protocol)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["task_ids"], ["mbpp:601", "mbpp:602", "mbpp:603"])
+        self.assertEqual(result["task_count"], 3)
+        self.assertFalse(result["dev_content_consumed"])
+        self.assertFalse(result["test_content_consumed"])
+        self.assertEqual(set(result["tracked_sha256"]), {str(self.admission), str(self.protocol),
+                         str(self.admitted / "train.jsonl"), str(self.admitted / "verifiers/train.jsonl")})
+        self.assertNotIn("assert solve", json.dumps(result))
+        self.assertEqual(before, {path.relative_to(self.root): path.read_bytes()
+                                 for path in self.root.rglob("*") if path.is_file()})
+        manifest = self.prepare()
+        self.assertEqual(result["source_split_sha256"], manifest["source_split_sha256"])
+        self.assertEqual(result["source_verifiers_sha256"], manifest["source_verifiers_sha256"])
+
+    def test_readonly_preflight_rejects_changed_verifier_without_emission(self):
+        path = self.admitted / "verifiers/train.jsonl"
+        path.write_bytes(path.read_bytes() + b"{}\n")
+        result = preflight_rl_tasks(self.admission, self.protocol)
+        self.assertFalse(result["ok"])
+        self.assertFalse(self.output.exists())
 
     def test_public_loader_never_opens_private_verifiers(self):
         self.prepare()

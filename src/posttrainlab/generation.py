@@ -75,10 +75,19 @@ def validate_generation_config(config: Any) -> list[str]:
             errors.append("runtime.dtype must be float32 or bfloat16")
         if runtime.get("device") == "cpu" and runtime.get("dtype") != "float32":
             errors.append("the CPU integration profile requires float32")
-    if config.get("sft_run") is not None and (
-        not isinstance(config["sft_run"], str) or not config["sft_run"].strip()
+    for name in ("sft_run", "sft_reload", "grpo_run", "grpo_reload"):
+        if config.get(name) is not None and (
+            not isinstance(config[name], str) or not config[name].strip()
+        ):
+            errors.append(f"{name} must be a nonempty path string when provided")
+    if (config.get("grpo_run") is None) != (config.get("grpo_reload") is None):
+        errors.append("grpo_run and grpo_reload must be provided together")
+    if config.get("sft_reload") is not None and config.get("sft_run") is None:
+        errors.append("sft_reload requires sft_run")
+    if any(config.get(name) is not None for name in ("sft_run", "sft_reload")) and any(
+        config.get(name) is not None for name in ("grpo_run", "grpo_reload")
     ):
-        errors.append("sft_run must be a nonempty path string when provided")
+        errors.append("SFT and GRPO artifact selectors are mutually exclusive")
     try:
         canonical_sha256(config)
     except (TypeError, ValueError, OverflowError, RecursionError):
@@ -145,18 +154,35 @@ def _atomic_json(path: Path, value: dict) -> None:
 
 
 def _adapter_from_run(path: Path, model_config: dict) -> tuple[Path, dict, dict[Path, str]]:
+    """Validate the original SFT artifact contract without requiring reload evidence."""
+    return _trained_adapter_from_run(path, model_config, "sft")
+
+
+def _grpo_adapter_from_run(path: Path, model_config: dict) -> tuple[Path, dict, dict[Path, str]]:
+    """Validate GRPO artifacts; the caller must separately require reload evidence.
+
+    Keeping this helper independent of reload.py lets that module use the same
+    complete artifact inventory while it validates the original numerical probe.
+    """
+    return _trained_adapter_from_run(path, model_config, "grpo")
+
+
+def _trained_adapter_from_run(path: Path, model_config: dict, method: str) -> tuple[Path, dict, dict[Path, str]]:
+    label = method.upper()
+    if path.is_symlink():
+        raise ValueError("training report symlinks are forbidden")
     run, digest = _read_hashed(path)
-    if (run.get("kind") != "sft_launch" or run.get("ok") is not True
+    if (run.get("kind") != f"{method}_launch" or run.get("ok") is not True
             or run.get("status") != "completed" or run.get("training_executed") is not True
             or run.get("check_only") is not False):
-        raise ValueError("sft_run must be a successful actual SFT launch report")
+        raise ValueError(f"{method}_run must be a successful actual {label} launch report")
     trained = run.get("trainer_result")
     if not isinstance(trained, dict) or (
         trained.get("status") != "completed" or trained.get("training_executed") is not True
-        or trained.get("evidence_level") != "real_data_sft"
+        or trained.get("evidence_level") != f"real_data_{method}"
         or type(trained.get("global_step")) is not int or trained["global_step"] < 1
     ):
-        raise ValueError("SFT run lacks completed real-data optimizer evidence")
+        raise ValueError(f"{label} run lacks completed real-data optimizer evidence")
     source_model = trained.get("model", {})
     if source_model.get("injected_fixture") is not False or any(
         source_model.get(name) != model_config[name] for name in ("id", "revision")
@@ -164,12 +190,15 @@ def _adapter_from_run(path: Path, model_config: dict) -> tuple[Path, dict, dict[
         raise ValueError("adapter must come from the same immutable non-fixture base model")
     fingerprints = trained.get("model_artifact_sha256")
     if not isinstance(fingerprints, dict) or not fingerprints:
-        raise ValueError("SFT run must include saved model artifact SHA256 fingerprints")
+        raise ValueError(f"{label} run must include saved model artifact SHA256 fingerprints")
+    identity = canonical_sha256(fingerprints)
+    if (method == "grpo" or "model_artifact_identity" in trained) and trained.get("model_artifact_identity") != identity:
+        raise ValueError("saved model artifact identity differs from its complete inventory")
     if not {"adapter_config.json", "adapter_model.safetensors"}.issubset(fingerprints):
         raise ValueError("an explicitly fingerprinted safetensors LoRA adapter is required")
     root = path.parent / "model"
     if root.is_symlink() or not root.is_dir():
-        raise ValueError("SFT model/ must be a regular directory beside training_run.json")
+        raise ValueError(f"{label} model/ must be a regular directory beside training_run.json")
     root = root.resolve()
     actual_paths = set()
     for entry in root.rglob("*"):
@@ -177,6 +206,8 @@ def _adapter_from_run(path: Path, model_config: dict) -> tuple[Path, dict, dict[
             raise ValueError("adapter artifact symlinks are forbidden")
         if entry.is_file():
             actual_paths.add(entry.relative_to(root).as_posix())
+        elif not entry.is_dir():
+            raise ValueError("adapter artifact non-regular files are forbidden")
     if actual_paths != set(fingerprints):
         raise ValueError("adapter directory differs from the complete saved artifact inventory")
     tracked = {path: digest}
@@ -185,7 +216,7 @@ def _adapter_from_run(path: Path, model_config: dict) -> tuple[Path, dict, dict[
         if not isinstance(expected, str) or not _SHA256.fullmatch(expected):
             raise ValueError("invalid adapter artifact SHA256")
         if not artifact.is_file() or file_sha256(artifact) != expected:
-            raise ValueError("adapter artifact bytes differ from the successful SFT run")
+            raise ValueError(f"adapter artifact bytes differ from the successful {label} run")
         tracked[artifact] = expected
     adapter_config, _ = _read_hashed(root / "adapter_config.json")
     if adapter_config.get("peft_type") != "LORA":
@@ -195,13 +226,84 @@ def _adapter_from_run(path: Path, model_config: dict) -> tuple[Path, dict, dict[
     declared_revision = adapter_config.get("revision")
     if declared_revision is not None and declared_revision != model_config["revision"]:
         raise ValueError("adapter configuration revision differs from the frozen base")
-    return root, {
-        "sha256": canonical_sha256(fingerprints), "files": fingerprints,
-        "sft_run_sha256": digest, "chat_template_sha256": trained.get("chat_template_sha256"),
-    }, tracked
+    metadata = {
+        "sha256": identity, "files": fingerprints,
+        f"{method}_run_sha256": digest, "chat_template_sha256": trained.get("chat_template_sha256"),
+        "training_method": method,
+    }
+    if method == "grpo":
+        metadata["initial_sft_adapter"] = copy.deepcopy(trained.get("initial_sft_adapter"))
+    return root, metadata, tracked
 
 
-def _load_runtime(config: dict, adapter: Path | None, model: Any, tokenizer: Any) -> tuple:
+def _generation_adapter(config: dict, config_path: Path) -> tuple[Path | None, dict | None, dict[Path, str]]:
+    """Resolve a production policy and bind any mandatory independent reload."""
+    method = "grpo" if config.get("grpo_run") is not None else "sft"
+    declared = config.get(f"{method}_run")
+    if declared is None:
+        return None, None, {}
+
+    def relative_path(value: str) -> Path:
+        path = Path(value)
+        return (path if path.is_absolute() else config_path.parent / path).absolute()
+
+    run_path = relative_path(declared)
+    resolver = _grpo_adapter_from_run if method == "grpo" else _adapter_from_run
+    root, metadata, tracked = resolver(run_path, config["model"])
+    reload_path = config.get(f"{method}_reload")
+    if method == "grpo" and reload_path is None:
+        raise ValueError("GRPO generation requires its independent reload evidence")
+    if reload_path is not None:
+        from .reload import validate_grpo_reload_evidence, validate_sft_reload_evidence
+
+        validator = validate_grpo_reload_evidence if method == "grpo" else validate_sft_reload_evidence
+        reload_identity, reload_inputs = validator(run_path, relative_path(reload_path))
+        verified_runtime = reload_identity.get("runtime", {})
+        if any(verified_runtime.get(name) != config["runtime"][name] for name in ("device", "dtype")):
+            raise ValueError("generation device/dtype differs from the independently verified reload runtime")
+        metadata["reload_verification"] = reload_identity
+        tracked.update(reload_inputs)
+    return root, metadata, tracked
+
+
+def _fixture_local_artifact(paths: tuple[Path, Path | None, Path | None], config: dict) -> tuple[Path, Path | None, dict, dict[Path, str]]:
+    """Validate explicit offline artifacts without manufacturing production evidence."""
+    from .reload import artifact_inventory, validate_fixture_grpo_reload_evidence
+
+    base, trained_path, reload_path = paths
+    if config["runtime"] != {"device": "cpu", "dtype": "float32"}:
+        raise ValueError("saved offline fixture inference requires the CPU float32 profile")
+    if any(config.get(key) is not None for key in ("sft_run", "sft_reload", "grpo_run", "grpo_reload")):
+        raise ValueError("local fixture artifacts cannot consume production artifact selectors")
+    if (trained_path is None) != (reload_path is None):
+        raise ValueError("fixture GRPO result and independent reload report must be provided together")
+    base_files = artifact_inventory(base)
+    tracked = {base / name: digest for name, digest in base_files.items()}
+    metadata: dict[str, Any] = {
+        "training_method": "base", "fixture_base_sha256": canonical_sha256(base_files),
+        "fixture_base_files": base_files,
+    }
+    adapter = None
+    if trained_path is not None:
+        identity, reload_inputs = validate_fixture_grpo_reload_evidence(
+            trained_path, base, reload_path, evidence_level="software_fixture",
+        )
+        trained, trained_hash = _read_hashed(trained_path)
+        if trained.get("config", {}).get("model") != config["model"]:
+            raise ValueError("fixture generation model identity differs from its recorded GRPO config")
+        metadata.update({
+            "training_method": "grpo", "sha256": trained["model_artifact_identity"],
+            "files": trained["model_artifact_sha256"], "grpo_result_sha256": trained_hash,
+            "chat_template_sha256": trained["chat_template_sha256"],
+            "reload_verification": identity, "initial_sft_adapter": None,
+        })
+        adapter = trained_path.parent / "model"
+        tracked.update(reload_inputs)
+    return base, adapter, metadata, tracked
+
+
+def _load_runtime(config: dict, adapter: Path | None, model: Any, tokenizer: Any, *,
+                  fixture_base: Path | None = None) -> tuple:
     # Transformers 5.25.1 otherwise enables mutable Hub kernels by default.
     # This process runs the recorded built-in attention implementation only.
     os.environ["USE_HUB_KERNELS"] = "NO"
@@ -224,13 +326,17 @@ def _load_runtime(config: dict, adapter: Path | None, model: Any, tokenizer: Any
     started = time.perf_counter()
     injected = model is not None
     if model is None:
+        base_arguments = ({"local_files_only": True} if fixture_base is not None
+                          else {"revision": config["model"]["revision"]})
+        base_source = str(fixture_base) if fixture_base is not None else config["model"]["id"]
         model = AutoModelForCausalLM.from_pretrained(
-            config["model"]["id"], revision=config["model"]["revision"],
+            base_source, **base_arguments,
             trust_remote_code=False, dtype=dtype, use_safetensors=True,
             use_kernels=False, attn_implementation="sdpa",
         )
+        tokenizer_source = str(adapter) if fixture_base is not None and adapter is not None else base_source
         tokenizer = AutoTokenizer.from_pretrained(
-            config["model"]["id"], revision=config["model"]["revision"],
+            tokenizer_source, **base_arguments,
             trust_remote_code=False,
         )
     else:
@@ -403,6 +509,35 @@ def generate_candidates(
     requires clean committed source, admitted public tasks and immutable model
     identity. Failed/invalidated runs never publish a complete predictions file.
     """
+    return _generate_candidates(config_path, bundle_manifest_path, output_dir, model=model,
+                                tokenizer=tokenizer, evidence_level=evidence_level)
+
+
+def generate_fixture_artifact_candidates(
+    config_path: Path, bundle_manifest_path: Path, output_dir: Path, *,
+    fixture_base_path: Path, grpo_result_path: Path | None = None,
+    reload_report_path: Path | None = None, evidence_level: str,
+) -> dict:
+    """Load real saved CPU fixture weights and optionally a verified GRPO adapter.
+
+    This separate integration entry point never emits production or model-quality
+    evidence. Its caller supplies neither models, rollouts, nor generated text.
+    The GRPO branch requires the captured probe's independent reload report.
+    """
+    if evidence_level != "software_fixture":
+        raise ValueError("local artifacts require explicit software_fixture evidence")
+    paths = (Path(fixture_base_path).absolute(),
+             None if grpo_result_path is None else Path(grpo_result_path).absolute(),
+             None if reload_report_path is None else Path(reload_report_path).absolute())
+    return _generate_candidates(config_path, bundle_manifest_path, output_dir,
+                                evidence_level=evidence_level, fixture_artifact_paths=paths)
+
+
+def _generate_candidates(
+    config_path: Path, bundle_manifest_path: Path, output_dir: Path, *,
+    model: Any = None, tokenizer: Any = None, evidence_level: str = "model_generation",
+    fixture_artifact_paths: tuple[Path, Path | None, Path | None] | None = None,
+) -> dict:
     started = time.perf_counter()
     report: dict[str, Any] = {
         "schema_version": 1, "kind": "code_generation", "ok": False,
@@ -424,10 +559,13 @@ def generate_candidates(
         if not isinstance(evidence_level, str) or evidence_level not in _EVIDENCE:
             raise ValueError("unsupported generation evidence_level")
         injected = model is not None or tokenizer is not None
+        local_fixture = fixture_artifact_paths is not None
         if injected and (evidence_level != "software_fixture" or model is None or tokenizer is None):
             raise ValueError("model/tokenizer injection together requires software_fixture evidence")
-        if evidence_level == "software_fixture" and not injected:
-            raise ValueError("software_fixture inference requires an explicit offline model/tokenizer")
+        if local_fixture and (injected or evidence_level != "software_fixture"):
+            raise ValueError("local fixture artifacts require software_fixture evidence without model injection")
+        if evidence_level == "software_fixture" and not (injected or local_fixture):
+            raise ValueError("software_fixture inference requires an explicit offline model/tokenizer or saved fixture")
         config_path = Path(config_path).resolve()
         bundle_path = Path(bundle_manifest_path).resolve()
         output = output.resolve()
@@ -456,17 +594,19 @@ def generate_candidates(
             raise ValueError("a validated generation input changed")
         from .cli import code_checkout
         head, dirty = code_checkout()
-        if not _REVISION.fullmatch(head) or (dirty and not injected):
+        if not _REVISION.fullmatch(head) or (dirty and not (injected or local_fixture)):
             raise ValueError("production generation requires a clean committed PostTrainLab checkout")
         adapter_path, adapter = None, None
-        if config.get("sft_run") is not None:
+        fixture_base, fixture_metadata = None, None
+        adapter_inputs: dict[Path, str] = {}
+        if local_fixture:
+            fixture_base, adapter_path, fixture_metadata, adapter_inputs = _fixture_local_artifact(fixture_artifact_paths, config)
+            adapter = fixture_metadata if adapter_path is not None else None
+        elif any(config.get(key) is not None for key in ("sft_run", "grpo_run")):
             if injected:
-                raise ValueError("an injected fixture cannot consume a production SFT adapter")
-            run_path = Path(config["sft_run"])
-            if not run_path.is_absolute():
-                run_path = config_path.parent / run_path
-            adapter_path, adapter, adapter_inputs = _adapter_from_run(run_path.resolve(), config["model"])
-            tracked.update(adapter_inputs)
+                raise ValueError("an injected fixture cannot consume a production adapter")
+            adapter_path, adapter, adapter_inputs = _generation_adapter(config, config_path)
+        tracked.update(adapter_inputs)
         report.update({
             "code_revision": head, "code_dirty": dirty,
             "config": copy.deepcopy(config), "config_sha256": config_hash,
@@ -482,7 +622,8 @@ def generate_candidates(
         report["status"] = "running"
         _atomic_json(output / "generation_manifest.json", report)
         stage = "loading immutable model and tokenizer"
-        model, tokenizer, loading_seconds = _load_runtime(config, adapter_path, model, tokenizer)
+        loading_arguments = {"fixture_base": fixture_base} if local_fixture else {}
+        model, tokenizer, loading_seconds = _load_runtime(config, adapter_path, model, tokenizer, **loading_arguments)
         template = tokenizer.get_chat_template()
         if not isinstance(template, str) or not template:
             raise ValueError("a nonempty tokenizer chat template is required")
@@ -495,9 +636,15 @@ def generate_candidates(
             "tokenizer_revision": config["model"]["revision"],
             "adapter_sha256": adapter["sha256"] if adapter else None,
             "chat_template_sha256": template_hash,
+            "training_stage": adapter["training_method"] if adapter else "base",
         }
-        if injected:
+        if adapter is not None and adapter["training_method"] == "grpo":
+            initial = adapter.get("initial_sft_adapter")
+            policy["initial_sft_adapter_sha256"] = initial.get("sha256") if isinstance(initial, dict) else None
+        if injected or local_fixture:
             policy["fixture_model_sha256"] = _fixture_fingerprint(model)
+        if local_fixture:
+            policy["fixture_base_artifact_sha256"] = fixture_metadata["fixture_base_sha256"]
         execution = {**config["runtime"], "backend": "transformers",
                      "hub_kernels": False, "attention_implementation": "sdpa",
                      "autocast_bfloat16": config["runtime"]["device"] == "cuda" and config["runtime"]["dtype"] == "bfloat16",
@@ -508,7 +655,7 @@ def generate_candidates(
             "policy": policy, "policy_sha256": canonical_sha256(policy),
             "chat_template_sha256": template_hash, "adapter": adapter,
             "model_class": type(model).__name__, "tokenizer_class": type(tokenizer).__name__,
-            "loading_api": "injected_offline_fixture" if injected else "AutoModelForCausalLM",
+            "loading_api": "saved_offline_fixture" if local_fixture else ("injected_offline_fixture" if injected else "AutoModelForCausalLM"),
             "model_loading_seconds": loading_seconds,
             "execution_config": execution, "execution_config_sha256": canonical_sha256(execution),
         })
@@ -524,9 +671,25 @@ def generate_candidates(
         count, costs = _inference_rows(config, tasks, model, tokenizer, record_identity, partial)
         if count != len(tasks):
             raise ValueError("generation did not complete every frozen task")
+        stage = "post-generation artifact and input verification"
+        # Hashes detect modified/deleted bytes, but not a newly added file. Re-run
+        # complete inventory and reload binding validation before publishing.
+        try:
+            if local_fixture:
+                current_base, current_path, current_metadata, current_files = _fixture_local_artifact(fixture_artifact_paths, config)
+                if (current_base != fixture_base or current_path != adapter_path
+                        or current_metadata != fixture_metadata or current_files != adapter_inputs):
+                    raise ValueError("saved fixture artifact/reload identity changed during generation")
+            elif adapter is not None:
+                current_path, current_adapter, current_files = _generation_adapter(config, config_path)
+                if current_path != adapter_path or current_adapter != adapter or current_files != adapter_inputs:
+                    raise ValueError("trained artifact/reload identity changed during generation")
+        except (OSError, ValueError, TypeError, KeyError):
+            report["status"] = "invalidated"
+            raise
         changes = _input_changes(tracked)
         current, now_dirty = code_checkout()
-        if current != head or (now_dirty and not injected):
+        if current != head or (now_dirty and not (injected or local_fixture)):
             changes.append("source checkout changed during generation")
         if changes:
             report["status"] = "invalidated"

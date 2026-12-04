@@ -111,77 +111,108 @@ def _emit(output: Path, public: list[dict], private: list[dict], metadata: dict)
         raise
 
 
+def _prepare_rl_inputs(admission_path: Path, protocol_path: Path) -> tuple[list[dict], list[dict], dict, dict[Path, str]]:
+    """One read-only validation path shared by check-only and bundle emission."""
+    admission_path, protocol_path = Path(admission_path).resolve(), Path(protocol_path).resolve()
+    admission, admission_hash = _read_hashed(admission_path)
+    protocol, protocol_hash = _read_hashed(protocol_path)
+    errors = validate_eval_protocol(protocol)
+    if errors:
+        raise ValueError("; ".join(errors))
+    selected = _admitted_splits(admission, admission_path.parent)
+    if admission.get("protocol") != PROTOCOL or admission.get("synthetic") is not False:
+        raise ValueError("RL admission must use the real MBPP official-splits deduplication protocol")
+    _source_and_attribution(admission["source"], admission.get("attribution"))
+    verifier_entries = _verifier_entries(admission, admission_path.parent, selected)
+    entry, verifier_entry = selected["train"], verifier_entries["train"]
+    rows, train_hash = _jsonl(entry["path"], entry["sha256"])
+    private_rows, verifier_hash = _jsonl(verifier_entry["path"], verifier_entry["sha256"])
+    if len(rows) != entry["records"] or len(private_rows) != entry["records"]:
+        raise ValueError("complete admitted train records/verifiers are required")
+    audit = audit_dataset([entry["path"]], {"CC-BY-4.0"})
+    if not audit["ok"] or audit["fixture_records"] or audit["synthetic_records"]:
+        raise ValueError("train records failed the real-source license/schema audit")
+    private = {}
+    for row in private_rows:
+        upstream = row.get("task_id")
+        if (type(upstream) is not int or not 601 <= upstream <= 974 or _split(upstream) != "train"
+                or row.get("id") != f"mbpp:{upstream}" or row["id"] in private or row.get("split") != "train"
+                or not isinstance(row.get("test_list"), list) or not row["test_list"]
+                or not isinstance(row.get("test_imports"), list)
+                or any(not _text(item) for item in row["test_list"] + row["test_imports"])):
+            raise ValueError("private reward tasks must be unique official TRAIN IDs with nonempty assertions")
+        private[row["id"]] = row
+    if set(private) != {row["id"] for row in rows}:
+        raise ValueError("complete train task and verifier identities differ")
+    for row in rows:
+        upstream = row.get("upstream_task_id")
+        source = row["source"]
+        if (type(upstream) is not int or not 601 <= upstream <= 974
+                or row["id"] != f"mbpp:{upstream}" or row["split"] != "train"
+                or row.get("fixture") is not False or row.get("synthetic") is not False
+                or row.get("task_family") != "python_code"
+                or source["uri"] != admission["source"]["url"]
+                or source["revision"] != admission["source"]["revision"]
+                or source["license"] != admission["source"]["license"]
+                or upstream != private[row["id"]]["task_id"]):
+            raise ValueError("train task ID/split/source differs from the admitted official TRAIN partition")
+    public, private_output = _public_and_private(rows, private)
+    tracked = {admission_path: admission_hash, protocol_path: protocol_hash,
+               entry["path"]: train_hash, verifier_entry["path"]: verifier_hash}
+    if _input_changes(tracked):
+        raise ValueError("RL train inputs changed during preparation")
+    metadata = {
+        "fixture": False, "evidence_level": "admitted_train_data", "protocol": protocol,
+        "source": admission["source"], "attribution": admission["attribution"],
+        "admission_id": admission["manifest_id"], "admission_sha256": admission_hash,
+        "admission_protocol": PROTOCOL, "source_split_sha256": train_hash,
+        "source_verifiers_sha256": verifier_hash,
+        "unconsumed_splits": {
+            split: {"records": selected[split]["records"], "sha256": selected[split]["sha256"],
+                    "verifiers_sha256": verifier_entries[split]["sha256"], "content_consumed": False}
+            for split in ("dev", "test")
+        },
+        "warnings": [
+            "Historical public coding TRAIN tasks may occur in pretraining; RL training reward is not a held-out quality score.",
+            "Signature-public prompt policy is shared with evaluation; RL sampling settings belong to the separately frozen training config.",
+            "Held-out identities are admission declarations only; their contents were not opened or revalidated here.",
+        ],
+    }
+    return public, private_output, metadata, tracked
+
+
+def preflight_rl_tasks(admission_path: Path, protocol_path: Path) -> dict:
+    """Check the full TRAIN corpus/verifiers without writing or loading models.
+
+    The returned identity contains hashes and task IDs, never candidate answers
+    or private assertions. Declared dev/test identities are not content reads.
+    """
+    try:
+        public, _, metadata, tracked = _prepare_rl_inputs(admission_path, protocol_path)
+        return {
+            "schema_version": 1, "kind": "rl_input_preflight", "ok": True,
+            "status": "inputs_validated", "train_only": True,
+            "dev_content_consumed": False, "test_content_consumed": False,
+            "model_quality_evaluated": False, "task_count": len(public),
+            "task_ids": [row["task_id"] for row in public],
+            "admission_id": metadata["admission_id"],
+            "source_split_sha256": metadata["source_split_sha256"],
+            "source_verifiers_sha256": metadata["source_verifiers_sha256"],
+            "unconsumed_splits": metadata["unconsumed_splits"],
+            "tracked_sha256": {str(path): digest for path, digest in tracked.items()},
+            "errors": [],
+        }
+    except (OSError, ValueError, TypeError, KeyError, SyntaxError, RecursionError) as exc:
+        return {"ok": False, "status": "validation_failed", "errors": [f"{type(exc).__name__}: {exc}"]}
+
+
 def prepare_rl_tasks(admission_path: Path, protocol_path: Path, output_dir: Path) -> dict:
     """Freeze the entire admitted training partition; never select held-out tasks."""
     output = Path(output_dir)
     try:
         if output.exists() or output.is_symlink():
             raise ValueError("RL bundle directory already exists")
-        admission_path, protocol_path = Path(admission_path).resolve(), Path(protocol_path).resolve()
-        admission, admission_hash = _read_hashed(admission_path)
-        protocol, protocol_hash = _read_hashed(protocol_path)
-        errors = validate_eval_protocol(protocol)
-        if errors:
-            raise ValueError("; ".join(errors))
-        selected = _admitted_splits(admission, admission_path.parent)
-        if admission.get("protocol") != PROTOCOL or admission.get("synthetic") is not False:
-            raise ValueError("RL admission must use the real MBPP official-splits deduplication protocol")
-        _source_and_attribution(admission["source"], admission.get("attribution"))
-        verifier_entries = _verifier_entries(admission, admission_path.parent, selected)
-        entry, verifier_entry = selected["train"], verifier_entries["train"]
-        rows, train_hash = _jsonl(entry["path"], entry["sha256"])
-        private_rows, verifier_hash = _jsonl(verifier_entry["path"], verifier_entry["sha256"])
-        if len(rows) != entry["records"] or len(private_rows) != entry["records"]:
-            raise ValueError("complete admitted train records/verifiers are required")
-        audit = audit_dataset([entry["path"]], {"CC-BY-4.0"})
-        if not audit["ok"] or audit["fixture_records"] or audit["synthetic_records"]:
-            raise ValueError("train records failed the real-source license/schema audit")
-        private = {}
-        for row in private_rows:
-            upstream = row.get("task_id")
-            if (type(upstream) is not int or not 601 <= upstream <= 974 or _split(upstream) != "train"
-                    or row.get("id") != f"mbpp:{upstream}" or row["id"] in private or row.get("split") != "train"
-                    or not isinstance(row.get("test_list"), list) or not row["test_list"]
-                    or not isinstance(row.get("test_imports"), list)
-                    or any(not _text(item) for item in row["test_list"] + row["test_imports"])):
-                raise ValueError("private reward tasks must be unique official TRAIN IDs with nonempty assertions")
-            private[row["id"]] = row
-        if set(private) != {row["id"] for row in rows}:
-            raise ValueError("complete train task and verifier identities differ")
-        for row in rows:
-            upstream = row.get("upstream_task_id")
-            source = row["source"]
-            if (type(upstream) is not int or not 601 <= upstream <= 974
-                    or row["id"] != f"mbpp:{upstream}" or row["split"] != "train"
-                    or row.get("fixture") is not False or row.get("synthetic") is not False
-                    or row.get("task_family") != "python_code"
-                    or source["uri"] != admission["source"]["url"]
-                    or source["revision"] != admission["source"]["revision"]
-                    or source["license"] != admission["source"]["license"]
-                    or upstream != private[row["id"]]["task_id"]):
-                raise ValueError("train task ID/split/source differs from the admitted official TRAIN partition")
-        public, private_output = _public_and_private(rows, private)
-        tracked = {admission_path: admission_hash, protocol_path: protocol_hash,
-                   entry["path"]: train_hash, verifier_entry["path"]: verifier_hash}
-        if _input_changes(tracked):
-            raise ValueError("RL train inputs changed during preparation")
-        metadata = {
-            "fixture": False, "evidence_level": "admitted_train_data", "protocol": protocol,
-            "source": admission["source"], "attribution": admission["attribution"],
-            "admission_id": admission["manifest_id"], "admission_sha256": admission_hash,
-            "admission_protocol": PROTOCOL, "source_split_sha256": train_hash,
-            "source_verifiers_sha256": verifier_hash,
-            "unconsumed_splits": {
-                split: {"records": selected[split]["records"], "sha256": selected[split]["sha256"],
-                        "verifiers_sha256": verifier_entries[split]["sha256"], "content_consumed": False}
-                for split in ("dev", "test")
-            },
-            "warnings": [
-                "Historical public coding TRAIN tasks may occur in pretraining; RL training reward is not a held-out quality score.",
-                "Signature-public prompt policy is shared with evaluation; RL sampling settings belong to the separately frozen training config.",
-                "Held-out identities are admission declarations only; their contents were not opened or revalidated here.",
-            ],
-        }
+        public, private_output, metadata, _ = _prepare_rl_inputs(admission_path, protocol_path)
         return _emit(output, public, private_output, metadata)
     except (OSError, ValueError, TypeError, KeyError, SyntaxError, RecursionError) as exc:
         return {"ok": False, "status": "validation_failed", "errors": [f"{type(exc).__name__}: {exc}"]}

@@ -250,6 +250,8 @@ def _checked_adapter(sft_run: Path | None, sft_reload: Path | None, config: dict
         raise ValueError("SFT adapter LoRA settings differ from the GRPO configuration")
     from .reload import validate_sft_reload_evidence
     reload_identity, reload_tracked = validate_sft_reload_evidence(Path(sft_run).resolve(), Path(sft_reload).resolve())
+    if any(reload_identity.get("runtime", {}).get(name) != config["grpo"][name] for name in ("device", "dtype")):
+        raise ValueError("SFT reload runtime must match the GRPO continuation device and dtype")
     metadata["reload_verification"] = reload_identity
     tracked.update(reload_tracked)
     return path, metadata, tracked
@@ -335,7 +337,8 @@ def run_grpo(config: dict, rl_bundle: str | Path, output_dir: str | Path, *,
              model: Any = None, tokenizer: Any = None, evidence_level: str = "real_data_grpo",
              sft_run: str | Path | None = None, sft_reload: str | Path | None = None,
              fixture_code_token_ids: list[int] | None = None,
-             fixture_sandbox: Any = None) -> dict:
+             fixture_sandbox: Any = None,
+             fixture_base_path: str | Path | None = None) -> dict:
     """Run actual GRPO; injection is confined to explicit software fixtures.
 
     ``fixture_sandbox`` exists solely for tests of integration plumbing. The
@@ -356,6 +359,16 @@ def run_grpo(config: dict, rl_bundle: str | Path, output_dir: str | Path, *,
         raise ValueError("restricted sampling or backend injection requires an explicit injected software fixture")
     if fixture and (sft_run is not None or sft_reload is not None):
         raise ValueError("a software fixture cannot claim production SFT initialization")
+    if fixture_base_path is not None and (not fixture or not injected):
+        raise ValueError("a local fixture base requires explicit injected software_fixture evidence")
+    fixture_base = None
+    if fixture_base_path is not None:
+        from .reload import artifact_inventory
+        fixture_path = Path(fixture_base_path).resolve()
+        files = artifact_inventory(fixture_path)
+        if not {"config.json", "model.safetensors"}.issubset(files):
+            raise ValueError("the fixture base must contain saved config and safetensors weights")
+        fixture_base = {"path": str(fixture_path), "files": files, "sha256": canonical_sha256(files)}
     config = copy.deepcopy(config)
     output, bundle_path = Path(output_dir).resolve(), Path(rl_bundle).resolve()
     if output.exists():
@@ -382,9 +395,10 @@ def run_grpo(config: dict, rl_bundle: str | Path, output_dir: str | Path, *,
         "training_attempted": False, "training_executed": False, "model_quality_evaluated": False,
         "gpu_compatibility_verified": False, "pretrained_qwen35_validated": False,
         "evidence_level": evidence_level, "identity": identity, "run_identity": canonical_sha256(identity),
-        "config": config, "model": {**config["model"], "injected_fixture": injected},
+        "config": config, "config_sha256": canonical_sha256(config),
+        "model": {**config["model"], "injected_fixture": injected},
         "initial_sft_adapter": adapter_metadata, "admitted_train_task_ids": [row["task_id"] for row in public],
-        "dev_data_consumed": False, "test_data_consumed": False,
+        "dev_data_consumed": False, "test_data_consumed": False, "consumed_ids": {"train": []},
         "fixture_restricted_vocabulary": fixture_code_token_ids,
         "injected_fixture_sandbox": fixture_sandbox is not None,
         "started_at": datetime.now(timezone.utc).isoformat(),
@@ -392,11 +406,15 @@ def run_grpo(config: dict, rl_bundle: str | Path, output_dir: str | Path, *,
     started, timings = time.perf_counter(), {}
     generated, forward = Counter(), Counter()
     sampled_tasks, trained_tasks = Counter(), Counter()
+    current_rollout_rows, consumed_probe_rows = {}, {}
     group_records, gradient_steps = [], []
     reward, trainer = None, None
     _atomic_json(output / "grpo_result.json", result)
+    if fixture_base is not None:
+        result["fixture_base"] = fixture_base
 
     def capture_cost() -> None:
+        result["consumed_ids"]["train"] = list(trained_tasks)
         result["cost"] = {
             "scope": "actual generated samples and successful policy-loss forwards; verifier wall time is included in training wall time",
             "generation": dict(generated), "loss_forwards": dict(forward),
@@ -433,6 +451,7 @@ def run_grpo(config: dict, rl_bundle: str | Path, output_dir: str | Path, *,
         from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig, TrainerCallback, set_seed
         from trl import GRPOConfig, GRPOTrainer
         from .generation import _eos_token_ids
+        from .reload import reload_probe_prefix_sha256
 
         grpo = config["grpo"]
         if os.environ.get("WORLD_SIZE", "1") != "1":
@@ -602,6 +621,7 @@ def run_grpo(config: dict, rl_bundle: str | Path, output_dir: str | Path, *,
                 if len(ledger) != len(ids):
                     raise RuntimeError("reward ledger lost a generated completion")
                 rollout_ids = []
+                current_rollout_rows.clear()
                 with (output / "rollouts.jsonl").open("a", encoding="utf-8") as handle:
                     for index, task_id in enumerate(ids):
                         decoded_hash = hashlib.sha256(self._posttrainlab_reward_texts[index].encode("utf-8")).hexdigest()
@@ -619,9 +639,16 @@ def run_grpo(config: dict, rl_bundle: str | Path, output_dir: str | Path, *,
                             "reward": reward.last_batch_rewards[index], "advantage": advantages[index],
                             "active_loss_tokens": int(scored["completion_mask"][index].sum().item()),
                             "reward_record_sha256": ledger[index]["record_sha256"],
+                            "source_sequence_sha256": canonical_sha256(prompt_ids[index] + completion_ids[index]),
+                            "prefix_plus_next_token_sha256": reload_probe_prefix_sha256(prompt_ids[index] + completion_ids[index]),
                         }
                         record["rollout_id"] = canonical_sha256({"run_identity": result["run_identity"], **record})
                         rollout_ids.append(record["rollout_id"])
+                        if record["active_loss_tokens"] > 0:
+                            current_rollout_rows[record["rollout_id"]] = {
+                                "_posttrainlab_id": task_id, "rollout_id": record["rollout_id"],
+                                "input_ids": list(prompt_ids[index]) + list(completion_ids[index]),
+                            }
                         handle.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
                 scored["_posttrainlab_task_ids"] = ids
                 scored["_posttrainlab_rollout_ids"] = rollout_ids
@@ -635,6 +662,10 @@ def run_grpo(config: dict, rl_bundle: str | Path, output_dir: str | Path, *,
                 forward.update(batches=1, samples=len(task_ids), prompt_tokens=int(copied["prompt_mask"].sum().item()),
                                active_completion_tokens=int(copied["completion_mask"].sum().item()))
                 trained_tasks.update(task_ids)
+                for task_id, rollout_id in zip(task_ids, rollout_ids):
+                    row = current_rollout_rows.get(rollout_id)
+                    if row is not None and task_id not in consumed_probe_rows and len(consumed_probe_rows) < 2:
+                        consumed_probe_rows[task_id] = row
                 with (output / "loss_forwards.jsonl").open("a", encoding="utf-8") as handle:
                     handle.write(json.dumps({"before_optimizer_step": self.state.global_step + 1, "rollout_ids": rollout_ids}) + "\n")
                 return loss
@@ -720,6 +751,15 @@ def run_grpo(config: dict, rl_bundle: str | Path, output_dir: str | Path, *,
             raise RuntimeError("; ".join(final_changes))
         if any(isinstance(value, (int, float)) and not math.isfinite(value) for value in outcome.metrics.values()):
             raise RuntimeError("training produced a nonfinite aggregate metric")
+        from .reload import artifact_inventory, bind_reload_probe, capture_reload_probe
+
+        probe_started = time.perf_counter()
+        probe = capture_reload_probe(
+            trainer.model, consumed_probe_rows.values(), output, consumed_train_ids=trained_tasks,
+            config=config, chat_template_sha256=result["chat_template_sha256"],
+            evidence_level=evidence_level, trainable_parameter_sha256=after, training_kind="grpo",
+        )
+        timings["reload_probe_capture"] = time.perf_counter() - probe_started
         model_output = output / "model"
         trainer.save_model(str(model_output))
         tokenizer.save_pretrained(str(model_output))
@@ -734,9 +774,12 @@ def run_grpo(config: dict, rl_bundle: str | Path, output_dir: str | Path, *,
         if not {"adapter_config.json", "adapter_model.safetensors"}.issubset(inventory):
             raise RuntimeError("saved LoRA model is incomplete")
         result.update(model_artifact_sha256=inventory, model_artifact_identity=canonical_sha256(inventory))
+        result["reload_probe"] = bind_reload_probe(probe, result["model_artifact_identity"])
         result["checkpoint_sha256"] = {path.relative_to(checkpoint).as_posix(): file_sha256(path) for path in sorted(checkpoint.rglob("*")) if path.is_file()}
         result["evidence_sha256"] = {name: file_sha256(output / name) for name in ("rewards.jsonl", "rollouts.jsonl", "loss_forwards.jsonl")}
         result["trainable_parameters"]["after_sha256"] = after
+        if fixture_base is not None and artifact_inventory(Path(fixture_base["path"])) != fixture_base["files"]:
+            raise RuntimeError("the original fixture base changed during GRPO training")
         if adapter_path is not None:
             _, current_adapter, current_adapter_files = _checked_adapter(Path(sft_run), Path(sft_reload), config)
             if current_adapter != adapter_metadata or current_adapter_files != adapter_tracked:

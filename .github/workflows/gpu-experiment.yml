@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       run_grpo:
-        description: 'After successful base/SFT comparison, run the synchronous GRPO pilot from verified SFT'
+        description: 'Run the full base/SFT/GRPO dev comparison with independent reloads (false: base/SFT only)'
         required: true
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -45,12 +45,11 @@ jobs:
           posttrainlab prepare-data --source configs/datasets/mbpp_sanitized.json --raw datasets/raw/mbpp-sanitized.json --destination datasets/mbpp_sanitized_v1
           cmp datasets/mbpp_sanitized_v1/admission_manifest.json evidence/mbpp-admission-2026-12-03.json
       - name: Run complete base/SFT/independent-reload/dev comparison
+        if: ${{ !inputs.run_grpo }}
         run: posttrainlab --output outputs/gpu-experiment.json experiment --config configs/qwen35_2b_sft_experiment.json --run-dir runs/qwen35-base-sft-dev
-      - name: Continue verified SFT with synchronous GRPO
+      - name: Run complete base/SFT/GRPO/independent-reload/dev comparisons
         if: inputs.run_grpo
-        run: |
-          posttrainlab prepare-rl-tasks --admission datasets/mbpp_sanitized_v1/admission_manifest.json --protocol configs/mbpp_code_eval_v1.json --output-dir datasets/mbpp_rl_train
-          posttrainlab --output outputs/gpu-grpo.json grpo --config configs/qwen35_2b_grpo_train.json --bundle datasets/mbpp_rl_train/rl_manifest.json --run-dir runs/qwen35-sft-grpo-dev --sft-run runs/qwen35-base-sft-dev/sft/training_run.json --sft-reload runs/qwen35-base-sft-dev/sft/reload_verification.json
+        run: posttrainlab --output outputs/gpu-experiment.json experiment --config configs/qwen35_2b_grpo_experiment.json --run-dir runs/qwen35-base-sft-grpo-dev
       - name: Preserve reports, predictions, logs and trained adapters
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -63,6 +62,10 @@ jobs:
             runs/**/stages/*.json
             runs/**/logs/*.log
             runs/**/configs/*.json
+            runs/**/bundle_manifest.json
+            runs/**/rl_manifest.json
+            runs/**/public_tasks.jsonl
+            runs/**/verifiers.jsonl
             runs/**/generation_manifest.json
             runs/**/predictions.jsonl
             runs/**/evaluation_manifest.json
@@ -78,5 +81,4 @@ jobs:
             runs/**/loss_forwards.jsonl
             runs/**/model/*
             datasets/mbpp_sanitized_v1/admission_manifest.json
-            datasets/mbpp_rl_train/rl_manifest.json
           if-no-files-found: warn
