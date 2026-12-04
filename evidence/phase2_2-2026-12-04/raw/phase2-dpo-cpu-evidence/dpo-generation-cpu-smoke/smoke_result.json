@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "kind": "dpo_generation_cpu_docker_smoke",
+  "ok": true,
+  "status": "completed",
+  "evidence_level": "software_fixture",
+  "model_quality_evaluated": false,
+  "pretrained_qwen35_validated": false,
+  "gpu_compatibility_verified": false,
+  "policy_quality_improvement_claimed": false,
+  "real_docker_required": true,
+  "predictions_injected": false,
+  "sandbox_injected": false,
+  "training_executed": false,
+  "fixture_scope": "saved tiny random base, actual SFT and actual DPO; three predeclared synthetic dev tasks",
+  "source_smoke_sha256": "2da7ca7a71e524e9ae5b5b4af28bef0fe8d7c365a66bba13aa6e0f3f24f2b8d9",
+  "source_sft_result_sha256": "71da441a53d5b07681a0ce798373bced0b69346ee086b4c23d1be330c0ce29b0",
+  "source_dpo_result_sha256": "9f6ffbdc84b3161cffeeca266150d0adf9db4db30b18b93089c8538e254be1e5",
+  "negative_reload_rejected_before_inference": true,
+  "independent_sft_reload_report_sha256": "15a2aed8934951684fe1c3f7ff39fdc8088edf5fb37cce8fb85be5fa0e49c080",
+  "independent_dpo_reload_report_sha256": "0ade544ff04bca0037b7524a56d9914651cd48bfc15b78fd93ed46562a654115",
+  "task_count": 3,
+  "policy_count": 3,
+  "actual_model_generation_calls": 9,
+  "same_protocol_pairing_verified": true,
+  "actual_docker_backend_preflight_verified": true,
+  "execution_config_sha256": "ec83b9b8b043f9e7954869546c52fe327bb884cb7b571ffcb7abcbb99d106e06",
+  "resolved_generation_config_sha256": "fb77d1c58b9010f99ba07b53acdac161ce8025d897175abd8b277cd3e33e08da",
+  "sandbox_image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+  "generated_tokens": {
+    "base": 3,
+    "sft": 3,
+    "dpo": 3
+  },
+  "fixture_metrics": {
+    "base": {
+      "task_count": 3,
+      "correct": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        5.551115123125783e-17,
+        0.5614970317550454
+      ],
+      "split": "dev",
+      "macro_task_family_pass_at_1": 0.0,
+      "family_metrics": {
+        "fixture_python": {
+          "task_count": 3,
+          "correct": 0,
+          "pass_at_1": 0.0
+        }
+      },
+      "status_counts": {
+        "syntax_error": 3
+      },
+      "mean_completion_tokens": 1.0,
+      "total_execution_wall_seconds": 0.0,
+      "uncertainty_scope": "task-level descriptive Wilson interval; task independence and training-seed variation are not established"
+    },
+    "sft": {
+      "task_count": 3,
+      "correct": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        5.551115123125783e-17,
+        0.5614970317550454
+      ],
+      "split": "dev",
+      "macro_task_family_pass_at_1": 0.0,
+      "family_metrics": {
+        "fixture_python": {
+          "task_count": 3,
+          "correct": 0,
+          "pass_at_1": 0.0
+        }
+      },
+      "status_counts": {
+        "assertion_failed": 1,
+        "runtime_error": 2
+      },
+      "mean_completion_tokens": 1.0,
+      "total_execution_wall_seconds": 0.8453285950000122,
+      "uncertainty_scope": "task-level descriptive Wilson interval; task independence and training-seed variation are not established"
+    },
+    "dpo": {
+      "task_count": 3,
+      "correct": 1,
+      "pass_at_1": 0.3333333333333333,
+      "pass_at_1_ci95": [
+        0.06149194472039621,
+        0.7923403991979522
+      ],
+      "split": "dev",
+      "macro_task_family_pass_at_1": 0.3333333333333333,
+      "family_metrics": {
+        "fixture_python": {
+          "task_count": 3,
+          "correct": 1,
+          "pass_at_1": 0.3333333333333333
+        }
+      },
+      "status_counts": {
+        "passed": 1,
+        "runtime_error": 2
+      },
+      "mean_completion_tokens": 1.0,
+      "total_execution_wall_seconds": 0.8754914779999865,
+      "uncertainty_scope": "task-level descriptive Wilson interval; task independence and training-seed variation are not established"
+    }
+  },
+  "comparisons": {
+    "base_vs_sft": {
+      "path": "base_vs_sft.json",
+      "sha256": "d114d90ce90f4fbe2f1d9d4b0364739a1b51aef7188c0911302df7e1d74d9fc0",
+      "task_count": 3
+    },
+    "sft_vs_dpo": {
+      "path": "sft_vs_dpo.json",
+      "sha256": "3c55b622681bc41138dbd39e2f97e58a2c9bf02351a511b803c355a01209a0c7",
+      "task_count": 3
+    }
+  }
+}

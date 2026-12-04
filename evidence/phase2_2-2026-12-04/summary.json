@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "kind": "phase2_2_cpu_docker_acceptance_archive",
+  "as_of": "2026-12-04",
+  "version": "0.6.0",
+  "source_commit": "3b226b822ef657f11abab26b38978685603ca90d",
+  "source_tree": "790f7f1835fa2fadf7b2586564ac37f508c4408b",
+  "workflow_run_id": 47318847554,
+  "workflow_url": "https://github.com/volcano-code/PostTrainLab/actions/runs/47318847554",
+  "cloud_jobs_succeeded": 6,
+  "unit_tests_by_python": {
+    "3.11": {
+      "passed": 377,
+      "report_sha256": "aefc8d66e7c0fa35dfeec36847374f755b02574b656c96dd2ce168e91e4876ba"
+    },
+    "3.12": {
+      "passed": 377,
+      "report_sha256": "6a7c961c37383e164b3d7e7ec0ad82d47fa37ec682185bd8505542b184c6991e"
+    }
+  },
+  "evidence_scope": {
+    "software_fixture": true,
+    "reference_code_checks": true,
+    "gpu_execution_verified": false,
+    "pretrained_qwen35_training_executed": false,
+    "four_policy_model_experiment_executed": false,
+    "model_quality_improvement_claimed": false,
+    "training_compute_matched": false,
+    "optimizer_resume_verified": false
+  },
+  "isolation_and_references": {
+    "isolation_checks_passed": 26,
+    "train_reference_tasks": 119,
+    "train_reference_assertions_passed": 391,
+    "test_reference_tasks": 257,
+    "test_reference_correct": 257
+  },
+  "dpo_continuation": {
+    "sft_optimizer_updates": 2,
+    "initial_sft_artifact_identity": "7d2d551e0b429cfe7826b0473ce3ce10c619de5706092b8872585e77757cab9c",
+    "preference_candidates": 8,
+    "preference_pairs": 1,
+    "preference_status_counts": {
+      "assertion_failed": 4,
+      "passed": 4
+    },
+    "all_candidates_preserved": true,
+    "actual_docker_reward_backend": true,
+    "backend_injected": false,
+    "candidate_sampling_support": "explicit_software_fixture_whole_program_tokens",
+    "dpo_logprob_support": "full_vocabulary",
+    "dpo_optimizer_updates": 2,
+    "losses": [
+      0.6931471824645996,
+      0.6839969754219055
+    ],
+    "gradient_steps": [
+      {
+        "gradient_l2_norm": 0.1105736494064331,
+        "optimizer_step": 1
+      },
+      {
+        "gradient_l2_norm": 0.1381126046180725,
+        "optimizer_step": 2
+      }
+    ],
+    "changed_policy_parameter_tensors": 16,
+    "trainable_parameter_count": 1792,
+    "frozen_base_and_reference_parameter_tensors": 43,
+    "reference_mode": "trl_cloned_sft_adapter",
+    "reference_parameter_bytes_unchanged": true,
+    "reference_logits_unchanged": true,
+    "actual_loss_forward_cost": {
+      "batches": 2,
+      "completion_tokens": 4,
+      "input_tokens": 16,
+      "padding_tokens": 0,
+      "pairs": 2,
+      "policy_completion_tokens": 4,
+      "policy_input_tokens": 16,
+      "prompt_tokens": 12,
+      "reference_completion_tokens": 4,
+      "reference_input_tokens": 16,
+      "sequences": 4
+    },
+    "sft_fresh_reload_max_absolute_error": 0.0,
+    "dpo_fresh_reload_max_absolute_error": 0.0,
+    "dpo_capture_process_id": 2627,
+    "dpo_verification_process_id": 3560,
+    "negative_probe_max_absolute_error": 1.0,
+    "negative_probe_rejected": true,
+    "negative_parameter_bytes_still_match": true
+  },
+  "downstream_dpo_consumer": {
+    "actual_generation_calls": 9,
+    "policies": 3,
+    "synthetic_dev_tasks": 3,
+    "actual_candidate_docker_executions": 6,
+    "syntax_failures_without_candidate_execution": 3,
+    "comparison_count": 2,
+    "metrics_scope": "software fixture; these are not pretrained model quality scores",
+    "fixture_correct_by_policy": {
+      "base": 0,
+      "sft": 0,
+      "dpo": 1
+    }
+  },
+  "four_policy_preflight": {
+    "ok": true,
+    "policies": [
+      "base",
+      "sft",
+      "sft_dpo",
+      "sft_grpo"
+    ],
+    "planned_stages": 25,
+    "planned_pairwise_comparisons": 6,
+    "experiment_executed": false,
+    "hardware_preflight_executed": false,
+    "split": "dev",
+    "train_tasks": 119
+  },
+  "archive": {
+    "raw_json_jsonl_files": 129,
+    "raw_bytes": 1259529,
+    "artifact_zip_digests_verified": 6,
+    "original_raw_bytes_modified": false,
+    "binary_weights_and_probe_tensors_included": false,
+    "zip_member_index": {
+      "path": "zip_member_index.json",
+      "sha256": "1d9fbc0689023ca9514c96d187caa91d5520f50c383a7984d40e7234ae599d20"
+    },
+    "artifacts": [
+      {
+        "id": 15832353194,
+        "name": "phase1-cpu-evidence",
+        "zip_sha256": "3ec3c03ab650357df4a7d125ad3ceecc94cb1e42db3a8a85a94a827938c9e7b9",
+        "zip_bytes": 25786
+      },
+      {
+        "id": 15832153349,
+        "name": "phase2-grpo-cpu-evidence",
+        "zip_sha256": "ddac1314f82f57ada022c0cf20c48906867373650dbef263a593eb1068c66fc9",
+        "zip_bytes": 46956
+      },
+      {
+        "id": 15832116407,
+        "name": "phase0-python-3.11",
+        "zip_sha256": "ffb4c73116080a43f77fe5af78cbd72249a29e1e200e8d24fd4b7bc11e7fbbe6",
+        "zip_bytes": 11224
+      },
+      {
+        "id": 15831169746,
+        "name": "phase0-python-3.12",
+        "zip_sha256": "e5d7bd1788468a487f5ccdec631443904e394746f5870d721c55f658ab8ac3b5",
+        "zip_bytes": 11228
+      },
+      {
+        "id": 15832836960,
+        "name": "phase2-dpo-cpu-evidence",
+        "zip_sha256": "11d8f423335d3b6f44a15d9b4cb8efceccf7c32ec87467db2004a43d9df0d813",
+        "zip_bytes": 105421
+      },
+      {
+        "id": 15832453212,
+        "name": "phase2-isolated-evaluation",
+        "zip_sha256": "bf37a5c198357efcf67cff9a85bb664577a84cb4e484735aff8f816cdfca1559",
+        "zip_bytes": 60954
+      }
+    ]
+  },
+  "derived_audits": {
+    "dpo_evidence_audit.json": "a80ae0e1488019990afad6309255109cc9bc7180f5e077fae584bc5a5a29e86d",
+    "archive_integrity_audit.json": "1d4a57e76a13507b8e3bd0878b293ee45a30a7e7a95eaf45f1686da2f495f14e"
+  },
+  "audit_scripts": {
+    "scripts/audit_phase22_artifacts.py": "dbe466a8f099ed79290c01b64722f1b758157f8577242cbbf8838f637d890a2c",
+    "scripts/audit_phase22_archives.py": "d17b262df637e7b0bb29543b240990057b0e930f12d231d56c6c5640aa02a87c"
+  },
+  "limits": [
+    "Tiny random Qwen2 and synthetic fixture tasks; no pretrained quality or GPU result.",
+    "DPO is a parallel branch from the same verified SFT as GRPO, not DPO-to-GRPO chaining.",
+    "Four-policy production orchestration is input-preflight and contract validated, not a completed GPU experiment.",
+    "JSON reports and available bytes were re-audited; numerical reload workers ran in the recorded GitHub job, not in this raw archive.",
+    "Single training seed and unadjusted paired comparisons do not establish algorithm superiority."
+  ]
+}

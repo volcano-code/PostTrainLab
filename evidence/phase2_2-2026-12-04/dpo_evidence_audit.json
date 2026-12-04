@@ -1,0 +1,256 @@
+{
+  "artifact_inputs": {
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/fixture_base/config.json": "0957fbb7b0644f590905c6237c141563b7cfc081a1c91f1af5d45ced522de835",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/fixture_base/generation_config.json": "d833d6475b6b8a1a8dde36add6b97583d7961bfcec3a56c53b57e7bdab08869c",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/fixture_base/tokenizer.json": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/fixture_base/tokenizer_config.json": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/fixture_config.json": "0516240ced3bcf71fad87f242076746f40b9baaa61bc1507436151d22f6ce5a5",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/checkpoint-2/adapter_config.json": "9955f8afe81e5dd9ce336323d08bf4cfcf7b73ef31fe71df21d6aa32dc26cd3d",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/checkpoint-2/ref/adapter_config.json": "9955f8afe81e5dd9ce336323d08bf4cfcf7b73ef31fe71df21d6aa32dc26cd3d",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/checkpoint-2/tokenizer.json": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/checkpoint-2/tokenizer_config.json": "ea4edce1ec9fae01b0584335839c9aadd288c524b97d34f34897c437ec431b2d",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/checkpoint-2/trainer_state.json": "12f9317fe18f81adbb0fe549d8973c52cf6a8cb38da9fa0588311c5287deeb38",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/consumed_pairs.jsonl": "b8128bb10acefafd9f8a0b604cb65b4ec83f465d53e9e5e856cb0c6ae0b17537",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/dpo_result.json": "71980b84da51c2ec0f48746efe5f34d781a36ecb4478501954d5ef9b3269c77f",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/loss_forwards.jsonl": "1499320a8d28dc577aed07391b7cc1bdca57a4776552743ffdde4cfe262c204c",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/model/adapter_config.json": "9955f8afe81e5dd9ce336323d08bf4cfcf7b73ef31fe71df21d6aa32dc26cd3d",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/model/tokenizer.json": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/model/tokenizer_config.json": "ea4edce1ec9fae01b0584335839c9aadd288c524b97d34f34897c437ec431b2d",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/reload_probe/inputs.json": "4d037422486a2ec385c69ebf004e8f0f047011f52dd49643f95275e258dcea66",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/trainer_state.json": "ddeb8f7fe117d4075df0f5f1d94e889f36e02a752ca4a1b3644be9281e33bdb1",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_reload_verification.json": "981eb734f6819486968d9916f89138b8aa661ebc148312dcc0c141c88d827fd1",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preference_config.json": "c69cd7c87902a0c6c1b0f7588821dcee0ea7658f8a034826f90500dd224e26bb",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preferences/candidates.jsonl": "e2f49b6eda0af0844a6ade7c2423f3dad501469fa915baf86b8f22baa850bdd1",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preferences/pairs.jsonl": "3530172af0bdb83c6153fac772024f49387b787f45003a554aced4e4f6359037",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preferences/preference_manifest.json": "da2ebc32275423eeb264d31c64203c1968993e645bc6f681d5e0836d5301a10a",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preferences/public_tasks.jsonl": "ef2c9d3421d5dea1f1a80a5b4a040147271fe091dee9aadea9ab3eebe3967a30",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preferences/rewards.jsonl": "47143951eb17b8fffd3356f7450738f8291fa927efc19e75a836eb47868869bc",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preferences/source_rl_manifest.json": "f5c049b1e13c538a8e3ce3e3f0bf385767f5098e862898d740fc78dcbcc4457f",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/reload_verification.json": "0ade544ff04bca0037b7524a56d9914651cd48bfc15b78fd93ed46562a654115",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/rl_bundle/public_tasks.jsonl": "ef2c9d3421d5dea1f1a80a5b4a040147271fe091dee9aadea9ab3eebe3967a30",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/rl_bundle/rl_manifest.json": "f5c049b1e13c538a8e3ce3e3f0bf385767f5098e862898d740fc78dcbcc4457f",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/rl_bundle/verifiers.jsonl": "4e09b61c1113537c6adf148fd9874b7e59dd8d0fc850dd8df35e26d468838015",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/checkpoint-2/adapter_config.json": "9955f8afe81e5dd9ce336323d08bf4cfcf7b73ef31fe71df21d6aa32dc26cd3d",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/checkpoint-2/tokenizer.json": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/checkpoint-2/tokenizer_config.json": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/checkpoint-2/trainer_state.json": "6267b2ceb9b38b1e4ae279dac52a2b28ae17bd472eee8c30860cd246fd861bb8",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/model/adapter_config.json": "9955f8afe81e5dd9ce336323d08bf4cfcf7b73ef31fe71df21d6aa32dc26cd3d",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/model/tokenizer.json": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/model/tokenizer_config.json": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/reload_probe/inputs.json": "e43dd7aa4d343f0856722d3675c880f1339a3f6e4301a0a78505adda4845dd46",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/reload_verification.json": "15a2aed8934951684fe1c3f7ff39fdc8088edf5fb37cce8fb85be5fa0e49c080",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/sft_result.json": "71da441a53d5b07681a0ce798373bced0b69346ee086b4c23d1be330c0ce29b0",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/trainer_state.json": "8187247d16b9ee99a43ced725c7db27f702fe010944ff1f02a5b57910b0a1c80",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft_config.json": "bc8eed0a01bca0c92edec3282a13f41105939b1d42645c85a43c9b839f14278d",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft_inputs/dev.jsonl": "fb2aedbc4e977b4f4d2401d75a2dd8c0ea8c914d01f6c8193d37d2fb9dc650a1",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft_inputs/train.jsonl": "5fcd4db085cfb947215ee5107caa9a763635781bbdc1b7a4e4c49bdaa970939f",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/smoke_result.json": "2da7ca7a71e524e9ae5b5b4af28bef0fe8d7c365a66bba13aa6e0f3f24f2b8d9",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/checkpoint-2/adapter_config.json": "9955f8afe81e5dd9ce336323d08bf4cfcf7b73ef31fe71df21d6aa32dc26cd3d",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/checkpoint-2/ref/adapter_config.json": "9955f8afe81e5dd9ce336323d08bf4cfcf7b73ef31fe71df21d6aa32dc26cd3d",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/checkpoint-2/tokenizer.json": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/checkpoint-2/tokenizer_config.json": "ea4edce1ec9fae01b0584335839c9aadd288c524b97d34f34897c437ec431b2d",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/checkpoint-2/trainer_state.json": "12f9317fe18f81adbb0fe549d8973c52cf6a8cb38da9fa0588311c5287deeb38",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/consumed_pairs.jsonl": "b8128bb10acefafd9f8a0b604cb65b4ec83f465d53e9e5e856cb0c6ae0b17537",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/dpo_result.json": "9f6ffbdc84b3161cffeeca266150d0adf9db4db30b18b93089c8538e254be1e5",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/loss_forwards.jsonl": "1499320a8d28dc577aed07391b7cc1bdca57a4776552743ffdde4cfe262c204c",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/model/adapter_config.json": "9955f8afe81e5dd9ce336323d08bf4cfcf7b73ef31fe71df21d6aa32dc26cd3d",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/model/tokenizer.json": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/model/tokenizer_config.json": "ea4edce1ec9fae01b0584335839c9aadd288c524b97d34f34897c437ec431b2d",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/reload_probe/inputs.json": "4d037422486a2ec385c69ebf004e8f0f047011f52dd49643f95275e258dcea66",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/trainer_state.json": "ddeb8f7fe117d4075df0f5f1d94e889f36e02a752ca4a1b3644be9281e33bdb1",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/base_evaluation/evaluation_manifest.json": "e4b95591731e91e37426ec35cfa7895f90f3bd81fb67bf421416b02208770361",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/base_evaluation/results.jsonl": "ed369251f3e084cebeb912e912e63a94c4b1e4c73801d17efe44f3d72ea89c6b",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/base_generation/generation_manifest.json": "6e51cd1622ec5e81443a53817d4b9f0a194b83ff1e12bfc92d511717cd96f12c",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/base_generation/predictions.jsonl": "08cd3a81fef58a9b4c28c92d8484ce44494f2d7861f6a8bcf3f8e10b0ce6e884",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/base_vs_sft.json": "d114d90ce90f4fbe2f1d9d4b0364739a1b51aef7188c0911302df7e1d74d9fc0",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/dpo_evaluation/evaluation_manifest.json": "a01db8d4e5917c1f872fdf48d5fc86e49b0081e7aa97248b89da0e9d5b85dabb",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/dpo_evaluation/results.jsonl": "d5dfd7dae0c0b5c3829a76b0096c6657672b1ab993269e14e6f44f0631f934f5",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/dpo_generation/generation_manifest.json": "1ea3598f2b870b554eb03b11f9bd1d0d9588c96c9837b9739e024667c8cdecd4",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/dpo_generation/predictions.jsonl": "68166d147da49dd31a4956b41345aa2b5ef0e03cc6acec47221279ee93ae81dc",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/eval_bundle/bundle_manifest.json": "bb344f474d3b78bbc9a3878a4158613d42dec508807b01d429c2902167951e46",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/eval_bundle/public_tasks.jsonl": "043fec7a95c60c15b8166304721c88f473814e4d50ecdd4eb7ff7c14953ecf76",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/eval_bundle/verifiers.jsonl": "cfd29cbfba250e865baa95c1327987405e102a8c083c99e43c334bca6b1ac29c",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/generation_config.json": "e8807c587359f8057a1b6b4fa74357b968ab318096fcd526bf98a4c0962db74b",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/rejected_reload_report.json": "d654d49793c326590fbc91c40386463c03b0c3f91a3bc7c7c6889adf3c249f25",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/sft_evaluation/evaluation_manifest.json": "4998ecebeef4caf8e12fad4950fd4f83bd96ca989b81d12d96a40a46ea2f0f91",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/sft_evaluation/results.jsonl": "631d34e660a819cda0521f014faa2251310a790a6840354ecd74be6ac5ac4a2f",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/sft_generation/generation_manifest.json": "27a61aca7ebbed91ef85aa1a20762b85090e72e1ed31cd52e2351a371fc9e0de",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/sft_generation/predictions.jsonl": "d1f85aa1bd3040e7a13177bc88903c7f54355fccca11c9d104995309f10a4f06",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/sft_vs_dpo.json": "3c55b622681bc41138dbd39e2f97e58a2c9bf02351a511b803c355a01209a0c7",
+    "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/smoke_result.json": "c17b10d2983cafcb22e659cb13f29db5f2ed2eb7304c1543e3fe6b6f046edf8e"
+  },
+  "audit_executes_models_or_candidates": false,
+  "audit_id": "501318a71e077472413018a753a42add35a3d1b2a1c252e034f0614f0efdd80f",
+  "audit_script_sha256": "dbe466a8f099ed79290c01b64722f1b758157f8577242cbbf8838f637d890a2c",
+  "checks": [
+    {
+      "evidence": {
+        "actual_generation_calls": 9,
+        "canonical_docker_smokes": 2,
+        "downstream_policy_count": 3,
+        "scope": "software_fixture",
+        "seed": 17
+      },
+      "name": "canonical_github_docker_scope_and_no_quality_claim",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "bundle_id": "c456a66debec62333a69429b4fa8318010f4679f5479cbaaeb18ad45f63e6672",
+        "candidate_count": 8,
+        "coverage": {
+          "all_failed": 0,
+          "all_passed": 0,
+          "paired": 1
+        },
+        "docker_version": "29.4.2",
+        "generated_tokens": 8,
+        "generation_seconds": 0.030803544999997712,
+        "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+        "pair_count": 1,
+        "reward_counts": {
+          "0.0": 4,
+          "1.0": 4
+        },
+        "tracked_bundle_files": 6
+      },
+      "name": "actual_docker_rewards_full_coverage_and_deterministic_pairs",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "frozen_base_and_reference_tensors": 43,
+        "initial_sft_adapter_sha256": "7d2d551e0b429cfe7826b0473ce3ce10c619de5706092b8872585e77757cab9c",
+        "policy_adapter_tensors": 16,
+        "preference_init_reference_same_sft": true,
+        "reference_mode": "trl_cloned_sft_adapter"
+      },
+      "name": "same_actual_sft_sampling_init_and_frozen_reference",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "actual_loss_calls": 2,
+        "changed_policy_tensors": 16,
+        "independent_loss_max_absolute_error": 2.9187506855876677e-08,
+        "loss_token_costs": {
+          "batches": 2,
+          "completion_tokens": 4,
+          "input_tokens": 16,
+          "padding_tokens": 0,
+          "pairs": 2,
+          "policy_completion_tokens": 4,
+          "policy_input_tokens": 16,
+          "prompt_tokens": 12,
+          "reference_completion_tokens": 4,
+          "reference_input_tokens": 16,
+          "sequences": 4
+        },
+        "losses": [
+          0.6931471824645996,
+          0.6839969754219055
+        ],
+        "optimizer_steps": 2,
+        "pair_exposures": 2
+      },
+      "name": "actual_loss_arithmetic_consumed_pairs_masks_costs_and_updates",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "dpo": {
+          "max_absolute_error": 0.0,
+          "probe_count": 1,
+          "verified_parameter_tensors": 16
+        },
+        "negative_corrupted_probe_max_absolute_error": 1.0,
+        "negative_reload_rejected_before_inference": true,
+        "sft": {
+          "max_absolute_error": 0.0,
+          "probe_count": 1,
+          "verified_parameter_tensors": 16
+        }
+      },
+      "name": "fresh_process_reload_and_corrupted_probe_negative_control",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "actual_generation_calls": 9,
+        "comparisons_recomputed": {
+          "base_vs_sft": {
+            "both_fail": 3,
+            "both_pass": 0,
+            "mcnemar_exact_two_sided_p": 1.0,
+            "pass_at_1_difference": 0.0,
+            "right_losses": 0,
+            "right_wins": 0,
+            "task_count": 3
+          },
+          "sft_vs_dpo": {
+            "both_fail": 2,
+            "both_pass": 0,
+            "mcnemar_exact_two_sided_p": 1.0,
+            "pass_at_1_difference": 0.3333333333333333,
+            "right_losses": 0,
+            "right_wins": 1,
+            "task_count": 3
+          }
+        },
+        "fixture_metrics": {
+          "base": {
+            "correct": 0,
+            "generated_tokens": 3,
+            "statuses": {
+              "syntax_error": 3
+            },
+            "tasks": 3
+          },
+          "dpo": {
+            "correct": 1,
+            "generated_tokens": 3,
+            "statuses": {
+              "passed": 1,
+              "runtime_error": 2
+            },
+            "tasks": 3
+          },
+          "sft": {
+            "correct": 0,
+            "generated_tokens": 3,
+            "statuses": {
+              "assertion_failed": 1,
+              "runtime_error": 2
+            },
+            "tasks": 3
+          }
+        },
+        "same_docker_image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+      },
+      "name": "saved_weight_generation_actual_docker_eval_and_recomputed_pairs",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "artifact_file_inventory_sha256": "ce408ab72e6b0cebad8efb9f8d5f5bd4103851d3e4868523e936cc72d6c69d16",
+        "files_read_only_verified": 78
+      },
+      "name": "original_artifact_bytes_unchanged",
+      "ok": true
+    }
+  ],
+  "expected_source_commit": "3b226b822ef657f11abab26b38978685603ca90d",
+  "generation_artifact_root": "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke",
+  "github_run_id": "47318847554",
+  "kind": "independent_phase22_downloaded_artifact_audit",
+  "limitations": [
+    "Tiny random model, one synthetic train task, restricted whole-program sampling: no model-quality claim.",
+    "No GPU/pretrained Qwen3.5 execution is established by these CPU artifacts.",
+    "The CI JSON artifact excludes safetensors and optimizer binaries; audit revalidates reports and available bytes, not fresh numerical execution.",
+    "Local hashes are reproducibility bindings rather than signatures; GitHub run/source provenance is checked separately by the parent."
+  ],
+  "ok": true,
+  "schema_version": 1,
+  "scope": "raw downloaded JSON/JSONL evidence and arithmetic; real GitHub Docker software fixture only",
+  "training_artifact_root": "/workspace/scratch/dea83c6642e0/PostTrainLab/evidence/phase2_2-2026-12-04/raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke"
+}

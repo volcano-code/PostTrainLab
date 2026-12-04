@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "kind": "grpo_cpu_docker_smoke",
+  "status": "completed",
+  "ok": true,
+  "evidence_level": "software_fixture",
+  "model_quality_evaluated": false,
+  "pretrained_qwen35_validated": false,
+  "gpu_compatibility_verified": false,
+  "predeclared_seed": 17,
+  "seed_search_performed": false,
+  "fixture_scope": "random tiny Qwen2 with two whole-program code tokens; matched restricted sampling/logprob support",
+  "real_docker_required": true,
+  "rollout_injected": false,
+  "reward_injected": false,
+  "fresh_process_reload": true,
+  "policy_quality_improvement_claimed": false,
+  "run_result_sha256": "250cf61f5ebdcfd8ad8c5645dad904624196b4b44f15ea786532fcdbb047e2a7",
+  "fixture_base_sha256": {
+    "chat_template.jinja": "d1358dfc86970e872f41deacf295e709cb39b2c6d016e9fab3e2a9be0cefb179",
+    "config.json": "ae892869149fc05d7f76415dbfb12b87715e6f121e0f403927b90981b67246f8",
+    "generation_config.json": "1ddc2e8197fb1ba5915a7025b28ea07a505d5d1d41281d35ec873c002038205b",
+    "model.safetensors": "252bfad2b0708952ba34bd97fc88bfee735b866b2c03fda0a86c62900aa85373",
+    "tokenizer.json": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+    "tokenizer_config.json": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1"
+  },
+  "fixture_base_identity": "3bdcf377e48f84895c2ba954ca81f2e8244eb3e8c702420333ea4cbb6c016e73",
+  "real_docker_outcomes": true,
+  "global_step": 2,
+  "group_statistics": {
+    "groups": 2,
+    "all_zero_reward_groups": 0,
+    "zero_variance_groups": 0,
+    "nonzero_advantages": 16,
+    "records": [
+      {
+        "generation_batch": 1,
+        "task_id": "fixture:add-one",
+        "sample_count": 8,
+        "rewards": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "mean_reward": 0.75,
+        "sample_reward_variance": 0.21428571428571427,
+        "zero_variance": false,
+        "all_zero_reward": false,
+        "advantages": [
+          0.5399450659751892,
+          0.5399450659751892,
+          0.5399450659751892,
+          0.5399450659751892,
+          0.5399450659751892,
+          0.5399450659751892,
+          -1.6198351383209229,
+          -1.6198351383209229
+        ],
+        "nonzero_advantages": 8
+      },
+      {
+        "generation_batch": 2,
+        "task_id": "fixture:add-one",
+        "sample_count": 8,
+        "rewards": [
+          1.0,
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "mean_reward": 0.625,
+        "sample_reward_variance": 0.26785714285714285,
+        "zero_variance": false,
+        "all_zero_reward": false,
+        "advantages": [
+          0.7244288325309753,
+          0.7244288325309753,
+          0.7244288325309753,
+          -1.2073814868927002,
+          0.7244288325309753,
+          -1.2073814868927002,
+          -1.2073814868927002,
+          0.7244288325309753
+        ],
+        "nonzero_advantages": 8
+      }
+    ]
+  },
+  "gradient_steps": [
+    {
+      "optimizer_step": 1,
+      "gradient_l2_norm": 0.8699206113815308
+    },
+    {
+      "optimizer_step": 2,
+      "gradient_l2_norm": 0.9999990463256836
+    }
+  ],
+  "validation": {
+    "finite_nonzero_gradient_observed": true,
+    "trainable_parameters_finite": true,
+    "changed_parameter_tensor_count": 16,
+    "changed_parameter_names": [
+      "base_model.model.model.layers.0.self_attn.q_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.q_proj.lora_B.default.weight",
+      "base_model.model.model.layers.0.self_attn.k_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.k_proj.lora_B.default.weight",
+      "base_model.model.model.layers.0.self_attn.v_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.v_proj.lora_B.default.weight",
+      "base_model.model.model.layers.0.self_attn.o_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.o_proj.lora_B.default.weight",
+      "base_model.model.model.layers.1.self_attn.q_proj.lora_A.default.weight",
+      "base_model.model.model.layers.1.self_attn.q_proj.lora_B.default.weight",
+      "base_model.model.model.layers.1.self_attn.k_proj.lora_A.default.weight",
+      "base_model.model.model.layers.1.self_attn.k_proj.lora_B.default.weight",
+      "base_model.model.model.layers.1.self_attn.v_proj.lora_A.default.weight",
+      "base_model.model.model.layers.1.self_attn.v_proj.lora_B.default.weight",
+      "base_model.model.model.layers.1.self_attn.o_proj.lora_A.default.weight",
+      "base_model.model.model.layers.1.self_attn.o_proj.lora_B.default.weight"
+    ],
+    "actual_optimizer_state_steps": [
+      2
+    ],
+    "optimizer_checkpoint_present": true,
+    "checkpoint_reload_verified": false,
+    "model_quality_evaluated": false
+  },
+  "fixture_logprob_comparison": {
+    "verified": true,
+    "maximum_absolute_difference": 5.960464477539063e-08,
+    "method": "TRL fused support_ids logprobs compared with explicit log_softmax over the same sampled vocabulary",
+    "entropy_metric_scope": "TRL reports full-vocabulary entropy even with support_ids; entropy bonus is disabled"
+  },
+  "reward_verification": {
+    "schema_version": 1,
+    "kind": "rl_reward_ledger",
+    "ok": true,
+    "bundle_id": "d69717de1c2ca14340b696ac400bfd13a19e682ce0eaef56f340e07ee9312613",
+    "policy_sha256": "45326b7c7740d0393b4d440c444d8a96de3f74d171e03770c345acf156cbadd0",
+    "protocol_sha256": "2d6000e6791a87e222d35aee7f1091cc4401c92e128a02947e5fb9816047d7c5",
+    "public_tasks_sha256": "ef2c9d3421d5dea1f1a80a5b4a040147271fe091dee9aadea9ab3eebe3967a30",
+    "train_verifiers_sha256": "4e09b61c1113537c6adf148fd9874b7e59dd8d0fc850dd8df35e26d468838015",
+    "source_split_sha256": "90ddf01c847ae08b06370ff4cd9d8a451c167f2b8810d29c28cd6352cee4cabb",
+    "split": "train",
+    "train_only": true,
+    "dev_content_consumed": false,
+    "test_content_consumed": false,
+    "fixture": true,
+    "evidence_level": "software_fixture",
+    "model_quality_evaluated": false,
+    "batches": 2,
+    "rollouts": 16,
+    "rewarded_rollouts": 16,
+    "status_counts": {
+      "assertion_failed": 5,
+      "passed": 11
+    },
+    "verified_tests_passed": 22,
+    "verified_tests_total": 32,
+    "execution_wall_seconds": 6.520312292,
+    "errors": [],
+    "sandbox_preflight": {
+      "ok": true,
+      "backend": "docker",
+      "errors": [],
+      "candidate_executed": false,
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "image_architecture": "amd64",
+      "docker_version": "29.4.2",
+      "cgroup_version": "2",
+      "security_options": [
+        "name=apparmor",
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ],
+      "worker_sha256": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15",
+      "limits": {
+        "wall_time_seconds": 5,
+        "memory_mb": 256,
+        "cpus": 1,
+        "pids_limit": 32,
+        "output_bytes": 65536,
+        "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+      },
+      "controller_python": "3.12.16",
+      "controller_implementation": "CPython",
+      "controller_machine": "x86_64",
+      "controller_pointer_bits": 64,
+      "python_hash_seed": 0,
+      "isolation_scope": "hardened Docker container; shared host kernel, not a VM boundary",
+      "implementation_files": {
+        "sandbox.py": "412ea0efc4bbf8b3c680c12d76a57a5d7b0cea4350d230c5dc1d71af064fcae6",
+        "verifier.py": "e6044173d2b159842bc8004672e30c15b36af0d2f76ac15dd46fcdc4c8e63546",
+        "python_worker.py": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15"
+      },
+      "implementation_sha256": "3d92adc12a27c3a20f311486639a1439c4d94b4653d1c8990ef657130443258d"
+    },
+    "backend_injected": false,
+    "ledger": {
+      "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/grpo-cpu-smoke/training/rewards.jsonl",
+      "sha256": "9d56aa7e08208e78e4c8744978bd0fbb6d60aa392211fc59b53960952832d7d3",
+      "records": 18,
+      "chain_head": "5e1e2fd5bf31c1093edac093b4ba31cfdd04edbaf47d4ca8dcb38f0c7ccb84b6"
+    },
+    "manifest_id": "865263488571b9b4cb8a76fca9e22a802141eab7a3722375070d2f9ac98269a1"
+  },
+  "cost": {
+    "scope": "actual generated samples and successful policy-loss forwards; verifier wall time is included in training wall time",
+    "generation": {
+      "batches": 2,
+      "samples": 16,
+      "prompt_tokens": 48,
+      "completion_tokens": 16
+    },
+    "loss_forwards": {
+      "batches": 4,
+      "samples": 16,
+      "prompt_tokens": 48,
+      "active_completion_tokens": 16
+    },
+    "sampled_task_exposures": {
+      "fixture:add-one": 16
+    },
+    "trained_task_exposures": {
+      "fixture:add-one": 16
+    },
+    "wall_seconds": {
+      "model_and_tokenizer_loading": 0.0052044309999956795,
+      "generation": 0.011224140999999577,
+      "optimizer_training_including_generation_and_reward": 6.782711373000012,
+      "reload_probe_capture": 0.00474703099999374,
+      "total": 7.933491803999999
+    },
+    "gpu_memory": {
+      "measured": false,
+      "peak_allocated_bytes": null,
+      "peak_reserved_bytes": null
+    }
+  },
+  "model_artifact_identity": "f5b453466d1fde5c062795b28e7c4987c0b7a047c8c9e5cd22ecd47297dc7327",
+  "independent_reload_report": {
+    "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/grpo-cpu-smoke/reload_verification.json",
+    "sha256": "255c850d8640463241f8ea5829a2ce629a5658fb4e5c9f1ba4866f27749b9fbd"
+  },
+  "reload_negative_report": {
+    "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/grpo-cpu-smoke/negative_reload_verification.json",
+    "sha256": "1764fd166d38d9c4a7f78c67f3e6faf64c4f714ebcd03ce177f23d2078a231f3"
+  },
+  "checkpoint_reload": {
+    "verified": true,
+    "scope": "fresh interpreter compared final pre-save model probes and exact adapter tensor bytes",
+    "fresh_process": true,
+    "maximum_absolute_logit_difference": 0.0,
+    "trainable_parameter_tensor_count": 16,
+    "probe_count": 1,
+    "selected_logits": 7,
+    "absolute_tolerance": 1e-06,
+    "relative_tolerance": 1e-05
+  },
+  "negative_probe_rejected_numerically": true
+}

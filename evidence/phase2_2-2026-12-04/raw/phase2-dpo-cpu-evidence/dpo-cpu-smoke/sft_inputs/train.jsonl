@@ -1,0 +1,1 @@
+{"id": "fixture-sft-train-1", "task_family": "software_fixture_code", "split": "train", "prompt": "Write add_one(x), returning the next integer.", "answer": "def add_one(x):\n    return x + 1", "synthetic": true, "fixture": true, "source": {"uri": "fixture://posttrainlab/dpo-sft-smoke", "revision": "v1", "license": "Apache-2.0"}}

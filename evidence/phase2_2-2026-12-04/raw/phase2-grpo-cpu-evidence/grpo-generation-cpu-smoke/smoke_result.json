@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "kind": "grpo_generation_cpu_docker_smoke",
+  "ok": true,
+  "status": "completed",
+  "evidence_level": "software_fixture",
+  "model_quality_evaluated": false,
+  "pretrained_qwen35_validated": false,
+  "gpu_compatibility_verified": false,
+  "policy_quality_improvement_claimed": false,
+  "real_docker_required": true,
+  "predictions_injected": false,
+  "sandbox_injected": false,
+  "training_executed": false,
+  "fixture_scope": "saved random tiny Qwen2 base versus independently verified GRPO adapter; three synthetic dev tasks",
+  "source_smoke_sha256": "4c33ff9a6c30f35c42dafbaf2a53ac119b811985a3978158a2d0fd0e78d8f323",
+  "source_grpo_result_sha256": "250cf61f5ebdcfd8ad8c5645dad904624196b4b44f15ea786532fcdbb047e2a7",
+  "negative_reload_rejected_before_inference": true,
+  "independent_reload_report_sha256": "255c850d8640463241f8ea5829a2ce629a5658fb4e5c9f1ba4866f27749b9fbd",
+  "task_count": 3,
+  "policy_count": 2,
+  "actual_model_generation_calls": 6,
+  "same_protocol_pairing_verified": true,
+  "actual_docker_backend_preflight_verified": true,
+  "execution_config_sha256": "ec83b9b8b043f9e7954869546c52fe327bb884cb7b571ffcb7abcbb99d106e06",
+  "resolved_generation_config_sha256": "fb77d1c58b9010f99ba07b53acdac161ce8025d897175abd8b277cd3e33e08da",
+  "sandbox_image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+  "base_generated_tokens": 3,
+  "grpo_generated_tokens": 3,
+  "base_fixture_metrics": {
+    "task_count": 3,
+    "correct": 0,
+    "pass_at_1": 0.0,
+    "pass_at_1_ci95": [
+      5.551115123125783e-17,
+      0.5614970317550454
+    ],
+    "split": "dev",
+    "macro_task_family_pass_at_1": 0.0,
+    "family_metrics": {
+      "fixture_python": {
+        "task_count": 3,
+        "correct": 0,
+        "pass_at_1": 0.0
+      }
+    },
+    "status_counts": {
+      "syntax_error": 3
+    },
+    "mean_completion_tokens": 1.0,
+    "total_execution_wall_seconds": 0.0,
+    "uncertainty_scope": "task-level descriptive Wilson interval; task independence and training-seed variation are not established"
+  },
+  "grpo_fixture_metrics": {
+    "task_count": 3,
+    "correct": 1,
+    "pass_at_1": 0.3333333333333333,
+    "pass_at_1_ci95": [
+      0.06149194472039621,
+      0.7923403991979522
+    ],
+    "split": "dev",
+    "macro_task_family_pass_at_1": 0.3333333333333333,
+    "family_metrics": {
+      "fixture_python": {
+        "task_count": 3,
+        "correct": 1,
+        "pass_at_1": 0.3333333333333333
+      }
+    },
+    "status_counts": {
+      "passed": 1,
+      "runtime_error": 2
+    },
+    "mean_completion_tokens": 1.0,
+    "total_execution_wall_seconds": 0.8270196889999966,
+    "uncertainty_scope": "task-level descriptive Wilson interval; task independence and training-seed variation are not established"
+  },
+  "comparison_sha256": "1f25a6e6fa016f5174c79a6e36c5729e22f9e98db483a6ebb2482e6a123f36bd"
+}

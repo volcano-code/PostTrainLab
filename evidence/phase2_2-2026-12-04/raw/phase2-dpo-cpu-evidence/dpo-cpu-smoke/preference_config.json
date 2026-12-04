@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "model": {
+    "id": "posttrainlab/tiny-qwen2-dpo-fixture",
+    "revision": "0000000000000000000000000000000000000000",
+    "trust_remote_code": false
+  },
+  "allowed_data_licenses": [
+    "Apache-2.0"
+  ],
+  "runtime": {
+    "device": "cpu",
+    "dtype": "float32"
+  },
+  "sampling": {
+    "samples_per_task": 8,
+    "max_prompt_tokens": 32,
+    "max_new_tokens": 1,
+    "seed": 17,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "enable_thinking": false
+  }
+}

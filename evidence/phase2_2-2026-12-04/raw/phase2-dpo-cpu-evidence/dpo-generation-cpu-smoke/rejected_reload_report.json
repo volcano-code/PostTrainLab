@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "code_generation",
+  "ok": false,
+  "status": "validation_failed",
+  "fixture": true,
+  "evidence_level": "software_fixture",
+  "model_execution_verified": false,
+  "model_quality_evaluated": false,
+  "training_executed": false,
+  "private_verifiers_opened": false,
+  "test_answers_opened": false,
+  "errors": [
+    "input validation: ValueError: downstream initialization requires passed independent reload evidence of the correct kind"
+  ],
+  "created_at": "2026-12-04T10:46:46.559621+00:00",
+  "completed_at": "2026-12-04T10:46:46.574190+00:00",
+  "total_wall_seconds": 0.014583604999998556
+}

@@ -1,0 +1,60 @@
+{
+  "artifact_bytes_mutated": false,
+  "artifacts": [
+    {
+      "artifact_id": 15832836960,
+      "member_bytes": 333940,
+      "members": 78,
+      "name": "phase2-dpo-cpu-evidence",
+      "zip_sha256": "11d8f423335d3b6f44a15d9b4cb8efceccf7c32ec87467db2004a43d9df0d813"
+    },
+    {
+      "artifact_id": 15832453212,
+      "member_bytes": 570675,
+      "members": 10,
+      "name": "phase2-isolated-evaluation",
+      "zip_sha256": "bf37a5c198357efcf67cff9a85bb664577a84cb4e484735aff8f816cdfca1559"
+    },
+    {
+      "artifact_id": 15832353194,
+      "member_bytes": 68422,
+      "members": 15,
+      "name": "phase1-cpu-evidence",
+      "zip_sha256": "3ec3c03ab650357df4a7d125ad3ceecc94cb1e42db3a8a85a94a827938c9e7b9"
+    },
+    {
+      "artifact_id": 15832153349,
+      "member_bytes": 158266,
+      "members": 24,
+      "name": "phase2-grpo-cpu-evidence",
+      "zip_sha256": "ddac1314f82f57ada022c0cf20c48906867373650dbef263a593eb1068c66fc9"
+    },
+    {
+      "artifact_id": 15832116407,
+      "member_bytes": 64111,
+      "members": 1,
+      "name": "phase0-python-3.11",
+      "zip_sha256": "ffb4c73116080a43f77fe5af78cbd72249a29e1e200e8d24fd4b7bc11e7fbbe6"
+    },
+    {
+      "artifact_id": 15831169746,
+      "member_bytes": 64115,
+      "members": 1,
+      "name": "phase0-python-3.12",
+      "zip_sha256": "e5d7bd1788468a487f5ccdec631443904e394746f5870d721c55f658ab8ac3b5"
+    }
+  ],
+  "audit_script_sha256": "d17b262df637e7b0bb29543b240990057b0e930f12d231d56c6c5640aa02a87c",
+  "extraction_index_sha256": "1d9fbc0689023ca9514c96d187caa91d5520f50c383a7984d40e7234ae599d20",
+  "github_metadata_sha256": "ac762f908da033ccc7c21bd13639e9fccb1a55d33fc514f2c0951e64cb17147d",
+  "kind": "independent_github_artifact_byte_audit",
+  "network_metadata_retrieved_by": "parent agent; audit reads the preserved original metadata snapshot",
+  "ok": true,
+  "raw_member_byte_comparisons": 129,
+  "schema_version": 1,
+  "source_commit": "3b226b822ef657f11abab26b38978685603ca90d",
+  "successful_jobs": 6,
+  "total_raw_bytes": 1259529,
+  "workflow_run_id": 47318847554,
+  "zip_digests_verified_against_github": 6
+}
