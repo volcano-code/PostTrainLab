@@ -295,21 +295,34 @@ class VerifierPlan:
     bindings: dict[str, tuple[str, str | None]]
     candidate_names: frozenset[str] | None
 
-    def check(self, call: Callable[[str, list, dict], Any], *, progress=None) -> dict:
-        """Evaluate prevalidated assertions; candidate failures propagate to caller."""
+    def check(self, call: Callable[[str, list, dict], Any], *, truth_call=None, progress=None) -> dict:
+        """Evaluate assertions; request candidate truthiness only in boolean contexts.
+
+        ``truth_call`` performs the truth conversion inside the container. This
+        supports truthy opaque returns such as re.Match without reconstructing
+        candidate objects or invoking their __bool__ on the controller. Value
+        comparisons, arithmetic, call arguments and subscripts still use the
+        original strict primitive-value RPC. The optional callback keeps pure
+        primitive test callers compatible.
+        """
         calls = [0]
 
         def bounded(value):
             encode_value(value)
             return value
 
-        def invoke_candidate(name, args, kwargs):
+        def invoke_candidate(name, args, kwargs, *, truth_context=False):
             calls[0] += 1
             if calls[0] > 128:
                 raise WireValueError("candidate call count exceeds evaluator budget")
+            if truth_context and truth_call is not None:
+                value = truth_call(name, args, kwargs)
+                if type(value) is not bool:
+                    raise WireValueError("candidate truth projection must return an exact boolean")
+                return bounded(value)
             return bounded(call(name, args, kwargs))
 
-        def evaluate(node):
+        def evaluate(node, *, truth_context=False):
             if isinstance(node, ast.Constant):
                 return node.value
             if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
@@ -318,7 +331,7 @@ class VerifierPlan:
             if isinstance(node, ast.Dict):
                 return {evaluate(key): evaluate(val) for key, val in zip(node.keys, node.values)}
             if isinstance(node, ast.UnaryOp):
-                return bounded(_UNARY[type(node.op)](evaluate(node.operand)))
+                return bounded(_UNARY[type(node.op)](evaluate(node.operand, truth_context=isinstance(node.op, ast.Not))))
             if isinstance(node, ast.BinOp):
                 left, right = evaluate(node.left), evaluate(node.right)
                 if isinstance(node.op, ast.Pow):
@@ -336,13 +349,13 @@ class VerifierPlan:
                         raise WireValueError("sequence repetition exceeds evaluator budget")
                 return bounded(_BINARY[type(node.op)](left, right))
             if isinstance(node, ast.BoolOp):
-                result = evaluate(node.values[0])
+                result = evaluate(node.values[0], truth_context=truth_context)
                 for value in node.values[1:]:
                     if isinstance(node.op, ast.And) and not result:
                         break
                     if isinstance(node.op, ast.Or) and result:
                         break
-                    result = evaluate(value)
+                    result = evaluate(value, truth_context=truth_context)
                 return result
             if isinstance(node, ast.Compare):
                 left = evaluate(node.left)
@@ -358,13 +371,13 @@ class VerifierPlan:
                 if isinstance(node.func, ast.Attribute):
                     function = _PURE_CALLS[(self.bindings[node.func.value.id][0], node.func.attr)]
                 elif self.candidate_names is not None and node.func.id in self.candidate_names:
-                    return invoke_candidate(node.func.id, args, kwargs)
+                    return invoke_candidate(node.func.id, args, kwargs, truth_context=truth_context)
                 elif node.func.id in self.bindings:
                     function = _PURE_CALLS[self.bindings[node.func.id]]
                 elif node.func.id in _BUILTINS:
                     function = _BUILTINS[node.func.id]
                 else:
-                    return invoke_candidate(node.func.id, args, kwargs)
+                    return invoke_candidate(node.func.id, args, kwargs, truth_context=truth_context)
                 return bounded(function(*args, **kwargs))
             if isinstance(node, ast.Name):
                 return _MATH_CONSTANTS[self.bindings[node.id][1]]
@@ -379,7 +392,7 @@ class VerifierPlan:
 
         passed = 0
         for expression in self.expressions:
-            if not evaluate(expression):
+            if not evaluate(expression, truth_context=True):
                 return {"success": False, "tests_passed": passed,
                         "tests_total": len(self.expressions), "candidate_calls": calls[0]}
             passed += 1

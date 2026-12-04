@@ -277,6 +277,7 @@ def run_sft(
     model: Any = None,
     tokenizer: Any = None,
     evidence_level: str = "real_data_sft",
+    fixture_base_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Run real TRL SFT and save an auditable result in a new directory.
 
@@ -294,6 +295,17 @@ def run_sft(
     injected = model is not None or tokenizer is not None
     if injected and (evidence_level != "software_fixture" or model is None or tokenizer is None):
         raise ValueError("model and tokenizer injection together requires software_fixture evidence")
+    if fixture_base_path is not None and (not injected or evidence_level != "software_fixture"):
+        raise ValueError("a local fixture base requires explicit injected software_fixture evidence")
+    fixture_base = None
+    if fixture_base_path is not None:
+        from .reload import artifact_inventory
+        fixture_path = Path(fixture_base_path)
+        files = artifact_inventory(fixture_path)
+        if not {"config.json", "model.safetensors"}.issubset(files):
+            raise ValueError("the fixture base must contain saved config and safetensors weights")
+        fixture_base = {"path": str(fixture_path.resolve()), "files": files,
+                        "sha256": canonical_sha256(files)}
     output = Path(output_dir)
     if output.exists():
         raise FileExistsError("SFT output directory must not already exist")
@@ -318,6 +330,8 @@ def run_sft(
         "test_data_consumed": False,
         "model": {**config["model"], "injected_fixture": injected},
     }
+    if fixture_base is not None:
+        result["fixture_base"] = fixture_base
     run_started = time.perf_counter()
     forward_counts = {
         split: {"batches": 0, "examples": 0, "input_tokens": 0, "supervised_tokens": 0}
@@ -532,7 +546,8 @@ def run_sft(
             raise RuntimeError("training produced no nonzero gradient")
         if any(not torch.isfinite(parameter).all().item() for parameter in parameters.values()):
             raise RuntimeError("training produced nonfinite parameters")
-        changed = [name for name, p in parameters.items() if before[name] != fingerprint(p)]
+        final_parameters = {name: fingerprint(p) for name, p in parameters.items()}
+        changed = [name for name in parameters if before[name] != final_parameters[name]]
         if not changed:
             raise RuntimeError("training changed no trainable parameter")
         evaluation_started = time.perf_counter()
@@ -545,6 +560,20 @@ def run_sft(
             for value in split_metrics.values():
                 if isinstance(value, (int, float)) and not math.isfinite(value):
                     raise RuntimeError("training/evaluation produced a nonfinite metric")
+        # A fresh process can now compare against the actual final training
+        # model. Capture BEFORE saving; reloading twice would only prove that
+        # the same persisted error can be loaded twice.
+        from .reload import bind_reload_probe, capture_reload_probe
+        probe_started = time.perf_counter()
+        probe = capture_reload_probe(
+            trainer.model, prepared["train"], output,
+            consumed_train_ids=exposures["train"], config=config,
+            chat_template_sha256=result["chat_template_sha256"],
+            evidence_level=evidence_level, trainable_parameter_sha256=final_parameters,
+        )
+        if sft["device"] == "cuda":
+            torch.cuda.synchronize()
+        timings["reload_probe_capture"] = time.perf_counter() - probe_started
         model_output = output / "model"
         trainer.save_model(str(model_output))
         tokenizer.save_pretrained(str(model_output))
@@ -560,6 +589,11 @@ def run_sft(
             path.relative_to(model_output).as_posix(): file_sha256(path) for path in artifact_files
         }
         result["model_artifact_identity"] = canonical_sha256(result["model_artifact_sha256"])
+        result["reload_probe"] = bind_reload_probe(probe, result["model_artifact_identity"])
+        if fixture_base is not None:
+            from .reload import artifact_inventory
+            if artifact_inventory(Path(fixture_base["path"])) != fixture_base["files"]:
+                raise RuntimeError("original software fixture base changed during training")
         capture_cost()
         if sft["device"] == "cuda":
             device = torch.cuda.current_device()
@@ -569,7 +603,7 @@ def run_sft(
                 "device_total_bytes": props.total_memory,
                 "peak_allocated_bytes": torch.cuda.max_memory_allocated(device),
                 "peak_reserved_bytes": torch.cuda.max_memory_reserved(device),
-                "scope": "since CUDA preflight through training, dev evaluation and save",
+                "scope": "since CUDA preflight through training, dev evaluation, probe capture and save",
             }
         result.update({
             "status": "completed", "metrics": metrics,
@@ -582,6 +616,7 @@ def run_sft(
                 "changed_parameter_tensor_count": len(changed),
                 "changed_parameter_names": changed,
                 "optimizer_checkpoint_present": True,
+                "pre_save_reload_probe_captured": True,
                 "checkpoint_reload_verified": False,
             },
             "artifacts": {"model": str(model_output), "checkpoint": str(checkpoint)},

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "kind": "upstream_recheck",
+  "checked_date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "repository": "huggingface/trl",
+  "stargazers_count": 19899,
+  "pushed_at": "2026-12-04T03:52:08Z",
+  "release": {
+    "tag": "v1.19.0",
+    "published_at": "2026-11-25T17:28:02Z",
+    "url": "https://github.com/huggingface/trl/releases/tag/v1.19.0",
+    "annotated_tag_sha": "f1bd2f45613b17a57bbb74146604b0eb408488c3",
+    "commit_sha": "39c749ed9ce139c594b4e8540fecd0b3cbcf19c9"
+  },
+  "sources": [
+    "https://api.github.com/repos/huggingface/trl",
+    "https://api.github.com/repos/huggingface/trl/releases/latest",
+    "https://api.github.com/repos/huggingface/trl/git/ref/tags/v1.19.0",
+    "https://api.github.com/repos/huggingface/trl/git/tags/f1bd2f45613b17a57bbb74146604b0eb408488c3"
+  ],
+  "integration_scope": [
+    "SFTTrainer",
+    "GRPOTrainer",
+    "PEFT LoRA"
+  ],
+  "not_claimed": [
+    "multi_teacher_distillation",
+    "AsyncGRPO",
+    "full_DAPO_paper_reproduction",
+    "pretrained_Qwen_GPU_validation"
+  ],
+  "notes": [
+    "Stars and upstream latest label are a point-in-time snapshot; the executable dependency remains pinned.",
+    "This is a focused TRL refresh; other upstream rows retain their earlier audit dates."
+  ]
+}

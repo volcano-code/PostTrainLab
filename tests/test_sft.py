@@ -168,7 +168,8 @@ class SFTAdmissionTests(unittest.TestCase):
     def test_injection_and_unknown_evidence_cannot_claim_real_model(self):
         for kwargs in ({"model": object(), "tokenizer": object()},
                        {"model": object(), "evidence_level": "software_fixture"},
-                       {"evidence_level": "model_quality"}):
+                       {"evidence_level": "model_quality"},
+                       {"fixture_base_path": self.root}):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 self.train_attempt(**kwargs)
         self.assertFalse(self.output.exists())

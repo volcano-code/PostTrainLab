@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "name": "qwen35-2b-mbpp-synchronous-grpo-pilot",
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "trust_remote_code": false
+  },
+  "allowed_data_licenses": ["CC-BY-4.0"],
+  "grpo": {
+    "max_prompt_tokens": 2048,
+    "max_completion_length": 512,
+    "max_steps": 16,
+    "batch_size": 2,
+    "gradient_accumulation_steps": 4,
+    "num_generations": 8,
+    "learning_rate": 0.00001,
+    "seed": 20261204,
+    "device": "cuda",
+    "dtype": "bfloat16",
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "beta": 0.0,
+    "num_iterations": 1,
+    "loss_type": "dapo",
+    "scale_rewards": "group",
+    "epsilon": 0.2,
+    "epsilon_high": 0.2,
+    "mask_truncated_completions": true,
+    "activation_checkpointing": true,
+    "lora": {
+      "enabled": true,
+      "r": 16,
+      "alpha": 32,
+      "dropout": 0.0,
+      "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"]
+    }
+  }
+}

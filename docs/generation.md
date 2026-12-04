@@ -2,6 +2,8 @@
 
 `posttrainlab generate-code` 为冻结的 public tasks 各生成一个候选。它使用真实 Transformers 因果语言模型，可选加载经过校验的 SFT LoRA adapter。生成完成只证明实际推理与记录完成；代码是否正确由后续独立容器评测判断。
 
+生产加载保留各参数已加载的 dtype：基座按配置加载，PEFT 保留的 float32 LoRA 不会被整模型 `to(bfloat16)` 再次舍入。CUDA bf16 推理采用与训练数值探针相同的 autocast 策略；执行身份同时记录该策略与参数 dtype 处理方式。它保证代码路径意图一致，实际 GPU 数值仍由运行后的独立证据确认。
+
 ## 输入与配置
 
 先使用 `prepare-code-eval` 生成评测 bundle。生成入口只读取 `bundle_manifest.json` 与其中固定的 `public_tasks.jsonl`，不会打开 verifier 文件或参考答案。每条 public task 的字段限定为任务 ID、任务族、split、公开 prompt 和内容 SHA256。脚本校验 bundle 自身哈希、公开文件字节哈希、完整任务顺序及条数。不能通过删除失败任务提高分母中的成功比例。

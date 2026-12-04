@@ -222,6 +222,7 @@ def _load_runtime(config: dict, adapter: Path | None, model: Any, tokenizer: Any
     set_seed(config["generation"]["seed"])
     dtype = torch.float32 if precision == "float32" else torch.bfloat16
     started = time.perf_counter()
+    injected = model is not None
     if model is None:
         model = AutoModelForCausalLM.from_pretrained(
             config["model"]["id"], revision=config["model"]["revision"],
@@ -239,7 +240,13 @@ def _load_runtime(config: dict, adapter: Path | None, model: Any, tokenizer: Any
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, str(adapter), local_files_only=True,
                                           is_trainable=False, use_safetensors=True)
-    model.to(device=device, dtype=dtype)
+    if injected:
+        model.to(device=device, dtype=dtype)
+    else:
+        # The base was loaded at the requested precision; PEFT may intentionally
+        # retain FP32 LoRA parameters. Casting the whole model here would round
+        # the adapter after its independent byte/numerical reload verification.
+        model.to(device=device)
     model.eval()
     if model.use_kernels or model.config._attn_implementation != "sdpa":
         raise ValueError("runtime differs from the frozen built-in SDPA/no-Hub-kernels profile")
@@ -329,7 +336,10 @@ def _inference_rows(config: dict, tasks: list[dict], model: Any, tokenizer: Any,
                 torch.cuda.synchronize()
             started = time.perf_counter()
             inputs = torch.tensor([prompt_ids], dtype=torch.long, device=config["runtime"]["device"])
-            with torch.inference_mode():
+            with torch.inference_mode(), torch.autocast(
+                device_type=config["runtime"]["device"], dtype=torch.bfloat16,
+                enabled=config["runtime"]["device"] == "cuda" and config["runtime"]["dtype"] == "bfloat16",
+            ):
                 emitted = model.generate(
                     input_ids=inputs, attention_mask=torch.ones_like(inputs),
                     generation_config=decode,
@@ -490,6 +500,8 @@ def generate_candidates(
             policy["fixture_model_sha256"] = _fixture_fingerprint(model)
         execution = {**config["runtime"], "backend": "transformers",
                      "hub_kernels": False, "attention_implementation": "sdpa",
+                     "autocast_bfloat16": config["runtime"]["device"] == "cuda" and config["runtime"]["dtype"] == "bfloat16",
+                     "parameter_dtype_policy": "explicit_fixture_precision" if injected else "preserve_loaded_parameters",
                      "transformers_version": importlib.metadata.version("transformers"),
                      "torch_version": importlib.metadata.version("torch")}
         report.update({

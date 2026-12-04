@@ -8,9 +8,95 @@ pretrained model quality. No verifier file is created or read.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
+
+
+def _check_adapter_parameter_precision(output, model, tokenizer, profile):
+    """Exercise the real loader/move with local weights; no GPU/quality claim.
+
+    A bf16 base can legitimately carry fp32 PEFT weights. Test with nontrivial
+    saved fp32 values so both a direct cast and a bf16->fp32 roundtrip regress.
+    Only Hub base/tokenizer lookup is replaced with local already-loaded values;
+    PEFT's safetensors load and the production runtime's device move are real.
+    """
+    from unittest.mock import patch
+
+    import torch
+    from peft import LoraConfig, get_peft_model
+    from transformers import AutoModelForCausalLM, PreTrainedTokenizerFast, set_seed
+    from posttrainlab.generation import _load_runtime
+    from posttrainlab.provenance import canonical_sha256
+
+    base_dir = output / "precision_fixture_base"
+    model.save_pretrained(str(base_dir))
+    tokenizer.save_pretrained(str(base_dir))
+
+    def load_local_base():
+        return AutoModelForCausalLM.from_pretrained(
+            str(base_dir), local_files_only=True, trust_remote_code=False,
+            dtype=torch.bfloat16, use_safetensors=True, use_kernels=False,
+            attn_implementation="sdpa",
+        )
+
+    def fingerprint(parameter):
+        raw = parameter.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes()
+        return hashlib.sha256(raw).hexdigest()
+
+    set_seed(17)
+    original = get_peft_model(load_local_base(), LoraConfig(
+        r=4, lora_alpha=8, lora_dropout=0.0,
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+        bias="none", task_type="CAUSAL_LM",
+    ))
+    parameters = {name: parameter for name, parameter in original.named_parameters() if parameter.requires_grad}
+    if not parameters or any(parameter.dtype != torch.float32 for parameter in parameters.values()):
+        raise RuntimeError("precision fixture must exercise real fp32 PEFT parameters on a bf16 base")
+    # This is explicit fixture initialization, not an optimizer/model-quality
+    # claim. Nonzero A and B tensors prevent a vacuous all-zero persistence test.
+    with torch.no_grad():
+        for parameter in parameters.values():
+            parameter.normal_(mean=0.0, std=0.02)
+    expected = {name: fingerprint(parameter) for name, parameter in parameters.items()}
+    if not any(fingerprint(parameter.to(torch.bfloat16).float()) != expected[name]
+               for name, parameter in parameters.items()):
+        raise RuntimeError("precision fixture failed to distinguish lossy bf16 rounding")
+    adapter_dir = output / "precision_fixture_adapter"
+    original.save_pretrained(str(adapter_dir), safe_serialization=True)
+    local_base = load_local_base()
+    local_tokenizer = PreTrainedTokenizerFast.from_pretrained(str(base_dir), local_files_only=True)
+    diagnostic_profile = {**profile, "runtime": {"device": "cpu", "dtype": "bfloat16"}}
+    with patch("transformers.AutoModelForCausalLM.from_pretrained", return_value=local_base), \
+            patch("transformers.AutoTokenizer.from_pretrained", return_value=local_tokenizer):
+        restored, _, _ = _load_runtime(diagnostic_profile, adapter_dir, None, None)
+    restored_parameters = dict(restored.named_parameters())
+    if any(name not in restored_parameters or restored_parameters[name].dtype != torch.float32
+           or restored_parameters[name].shape != parameters[name].shape
+           or fingerprint(restored_parameters[name]) != digest for name, digest in expected.items()):
+        raise RuntimeError("production generation runtime rounded or changed saved fp32 LoRA parameters")
+    base_dtypes = sorted({str(parameter.dtype) for name, parameter in restored_parameters.items()
+                          if name not in expected})
+    if base_dtypes != ["torch.bfloat16"]:
+        raise RuntimeError("precision fixture unexpectedly changed the requested bf16 base precision")
+    ids = torch.tensor([[tokenizer.unk_token_id, tokenizer.eos_token_id]], dtype=torch.long)
+    with torch.inference_mode(), torch.autocast(device_type="cpu", dtype=torch.bfloat16):
+        logits = restored(input_ids=ids, attention_mask=torch.ones_like(ids),
+                          use_cache=False, logits_to_keep=1).logits
+    if not torch.isfinite(logits).all().item():
+        raise RuntimeError("precision fixture produced nonfinite CPU autocast logits")
+    return {
+        "evidence_level": "software_fixture", "gpu_compatibility_verified": False,
+        "model_quality_evaluated": False, "training_executed": False,
+        "scope": "CPU-only direct production-loader diagnostic; public CPU generation still requires float32",
+        "hub_lookup_replaced_with_saved_local_base": True,
+        "real_peft_safetensors_load": True, "production_device_move_exercised": True,
+        "base_parameter_dtypes": base_dtypes, "adapter_parameter_dtype": "torch.float32",
+        "adapter_tensor_count": len(expected), "adapter_parameter_identity": canonical_sha256(expected),
+        "saved_adapter_bytes_preserved": True, "lossy_bf16_cast_distinguished": True,
+        "finite_cpu_bfloat16_autocast_forward": True,
+    }
 
 
 def main() -> int:
@@ -135,6 +221,7 @@ def main() -> int:
                 raise RuntimeError("token accounting differs from the actual emitted IDs")
         if (inputs / "verifiers.jsonl").exists():
             raise RuntimeError("this public-only test must have no verifier file")
+        precision = _check_adapter_parameter_precision(output, model, tokenizer, profile)
         report.update({
             "ok": True, "status": "passed", "model_execution_verified": True,
             "task_count": len(tasks), "inference_runs": len(results),
@@ -143,6 +230,7 @@ def main() -> int:
             "completion_tokens": [row["completion_tokens"] for row in rows[0]],
             "terminations": [row["termination"] for row in rows[0]],
             "policy_sha256": results[0]["policy_sha256"],
+            "adapter_parameter_precision": precision,
             "report_paths": [str(output / suffix / "generation_manifest.json") for suffix in ("first", "repeat")],
         })
     except Exception as exc:

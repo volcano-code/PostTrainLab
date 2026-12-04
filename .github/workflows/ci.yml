@@ -68,6 +68,7 @@ jobs:
           posttrainlab prepare-data --source configs/datasets/mbpp_sanitized.json --raw datasets/raw/mbpp-sanitized.json --destination datasets/mbpp_sanitized_v1
           cmp datasets/mbpp_sanitized_v1/admission_manifest.json evidence/mbpp-admission-2026-12-03.json
           posttrainlab --output outputs/sft-preflight.json sft --config configs/qwen35_2b_sft_pilot.json --admission datasets/mbpp_sanitized_v1/admission_manifest.json --run-dir runs/qwen35-2b-sft-pilot --check-only
+          posttrainlab --output outputs/experiment-preflight.json experiment --config configs/qwen35_2b_sft_experiment.json --run-dir runs/qwen35-base-sft-dev --check-only
       - name: Verify real CPU updates and adapter reload
         run: python scripts/smoke_sft.py --output-dir outputs/sft-cpu-smoke
       - name: Verify real CPU generation and frozen budgets
@@ -86,7 +87,10 @@ jobs:
             outputs/training-doctor.json
             outputs/source-fetch.json
             outputs/sft-preflight.json
+            outputs/experiment-preflight.json
             outputs/sft-cpu-smoke/smoke_result.json
+            outputs/sft-cpu-smoke/reload_verification.json
+            outputs/sft-cpu-smoke/negative_reload_verification.json
             outputs/sft-cpu-smoke/training/sft_result.json
             outputs/generation-cpu-smoke/smoke_result.json
             outputs/generation-cpu-smoke/first/generation_manifest.json
@@ -120,6 +124,10 @@ jobs:
           cmp datasets/mbpp_sanitized_v1/admission_manifest.json evidence/mbpp-admission-2026-12-03.json
       - name: Execute every held-out reference solution in isolated containers
         run: python scripts/check_code_eval.py --admission datasets/mbpp_sanitized_v1/admission_manifest.json --protocol configs/mbpp_code_eval_v1.json --output-dir outputs/reference-test
+      - name: Verify train-only rewards and every training reference solution
+        run: |
+          python scripts/check_rl_rewards.py --admission datasets/mbpp_sanitized_v1/admission_manifest.json --protocol configs/mbpp_code_eval_v1.json --output-dir outputs/train-rewards
+          posttrainlab --output outputs/grpo-preflight.json grpo --config configs/qwen35_2b_grpo_train.json --bundle outputs/train-rewards/bundle/rl_manifest.json --run-dir runs/qwen35-grpo-pilot --check-only
       - name: Upload actual isolation and verifier evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -133,5 +141,48 @@ jobs:
             outputs/reference-test/reference_generation_manifest.json
             outputs/reference-test/evaluation/evaluation_manifest.json
             outputs/reference-test/evaluation/results.jsonl
+            outputs/train-rewards/reward_check.json
+            outputs/train-rewards/bundle/rl_manifest.json
+            outputs/train-rewards/full_train_references/reward_ledger.jsonl
+            outputs/grpo-preflight.json
+          if-no-files-found: warn
+
+  grpo-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      USE_HUB_KERNELS: 'NO'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements/train-cpu.lock
+      - name: Install hash-locked CPU training environment
+        run: |
+          python -m pip install --require-hashes -r requirements/train-cpu.lock
+          python -m pip install --no-build-isolation --no-deps -e .
+      - name: Pull the immutable reward execution image
+        run: docker pull python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
+      - name: Verify actual sampling, Docker rewards, GRPO updates and saved adapter
+        run: python scripts/smoke_grpo.py --output-dir outputs/grpo-cpu-smoke
+      - name: Upload actual GRPO software evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phase2-grpo-cpu-evidence
+          retention-days: 30
+          path: |
+            outputs/grpo-cpu-smoke/smoke_result.json
+            outputs/grpo-cpu-smoke/training/grpo_result.json
+            outputs/grpo-cpu-smoke/training/*.jsonl
+            outputs/grpo-cpu-smoke/rl_bundle/rl_manifest.json
           if-no-files-found: warn
 

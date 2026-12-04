@@ -6,8 +6,9 @@ Example: PYTHONPATH=src .venv-train/bin/python scripts/smoke_sft.py \
 
 The script creates a tiny random Qwen2 and WordLevel tokenizer locally.  It
 trains through the same run_sft adapter used by the actual Qwen3.5 profile,
-then reloads the saved LoRA adapter on its saved original base and compares
-logits numerically.  This does not validate pretrained Qwen3.5 or CUDA kernels.
+captures pre-save final-model logits, then reloads the saved LoRA adapter on its
+saved original base in a separate interpreter and compares those probes.
+This does not validate pretrained Qwen3.5 or CUDA kernels.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 
 
@@ -38,7 +40,6 @@ def main() -> int:
     }
     try:
         import torch
-        from peft import PeftModel
         from tokenizers import Tokenizer
         from tokenizers.models import WordLevel
         from tokenizers.pre_tokenizers import WhitespaceSplit
@@ -110,38 +111,28 @@ def main() -> int:
         result = run_sft(
             profile, inputs / "train.jsonl", inputs / "dev.jsonl", output / "training",
             model=model, tokenizer=tokenizer, evidence_level="software_fixture",
+            fixture_base_path=fixture_base,
         )
-        probe_ids = tokenizer.apply_chat_template(
-            [{"role": "user", "content": dev[0]["prompt"]}],
-            tokenize=True, add_generation_prompt=True, enable_thinking=False, return_dict=False,
-        )
-        probe = {"input_ids": torch.tensor([probe_ids]),
-                 "attention_mask": torch.ones((1, len(probe_ids)), dtype=torch.long)}
-        model.eval()
-        with torch.no_grad():
-            original_logits = model(**probe, use_cache=False).logits.float().cpu()
         model_path = Path(result["artifacts"]["model"])
-        # This fixture uses WordLevel, not Qwen2's pretrained tokenizer. The
-        # explicit class preserves that backend instead of inferring from model_type.
-        reloaded_tokenizer = PreTrainedTokenizerFast.from_pretrained(str(model_path), local_files_only=True)
-        if probe_ids != reloaded_tokenizer.apply_chat_template(
-            [{"role": "user", "content": dev[0]["prompt"]}],
-            tokenize=True, add_generation_prompt=True, enable_thinking=False, return_dict=False,
-        ):
-            raise RuntimeError("saved tokenizer changed probe token IDs")
-        reloaded = PeftModel.from_pretrained(
-            AutoModelForCausalLM.from_pretrained(
-                str(fixture_base), local_files_only=True, trust_remote_code=False,
-                use_safetensors=True, use_kernels=False, attn_implementation="sdpa",
-            ),
-            str(model_path), local_files_only=True,
+        from posttrainlab.reload import artifact_inventory, bind_reload_probe, verify_fixture_sft_reload
+
+        reload_report = verify_fixture_sft_reload(
+            output / "training" / "sft_result.json", fixture_base,
+            output / "reload_verification.json", evidence_level="software_fixture",
         )
-        reloaded.eval()
-        with torch.no_grad():
-            reloaded_logits = reloaded(**probe, use_cache=False).logits.float().cpu()
-        if not torch.isfinite(original_logits).all() or not torch.isfinite(reloaded_logits).all():
-            raise RuntimeError("nonfinite logits in checkpoint reload test")
-        torch.testing.assert_close(original_logits, reloaded_logits, rtol=1e-5, atol=1e-6)
+        if not reload_report["ok"]:
+            raise RuntimeError("independent adapter reload failed: " + "; ".join(reload_report["errors"]))
+        if (reload_report["capture_process_id"] != os.getpid()
+                or reload_report["verification_process_id"] == os.getpid()):
+            raise RuntimeError("reload comparison did not execute in an independent process")
+        reloaded_tokenizer = PreTrainedTokenizerFast.from_pretrained(str(model_path), local_files_only=True)
+        for row in train:
+            messages = [{"role": "user", "content": row["prompt"]}]
+            template_options = {"tokenize": True, "add_generation_prompt": True,
+                                "enable_thinking": False, "return_dict": False}
+            if (tokenizer.apply_chat_template(messages, **template_options)
+                    != reloaded_tokenizer.apply_chat_template(messages, **template_options)):
+                raise RuntimeError("saved tokenizer changed actual train prompt token IDs")
         checkpoint = Path(result["artifacts"]["checkpoint"])
         optimizer = torch.load(checkpoint / "optimizer.pt", map_location="cpu", weights_only=True)
         if not optimizer.get("state") or not any("exp_avg" in state for state in optimizer["state"].values()):
@@ -160,16 +151,52 @@ def main() -> int:
             raise RuntimeError("saved model artifact fingerprint mismatch")
         if canonical_sha256(artifact_hashes) != result["model_artifact_identity"]:
             raise RuntimeError("saved model artifact identity mismatch")
-        if model.use_kernels or reloaded.use_kernels or result["model"]["hub_kernels"]:
+        if model.use_kernels or reload_report["runtime"]["hub_kernels"] or result["model"]["hub_kernels"]:
             raise RuntimeError("CPU fixture unexpectedly enabled Hub kernels")
+        # Deliberately rebind a corrupted reference in an isolated copy. This
+        # ensures the actual numerical comparison detects failure even when
+        # metadata/file hashes alone are internally consistent.
+        from safetensors.torch import load_file, save_file
+
+        negative_training = output / "negative_probe_training"
+        shutil.copytree(output / "training", negative_training)
+        negative_logits = negative_training / "reload_probe" / "logits.safetensors"
+        tensors = load_file(str(negative_logits))
+        tensors[sorted(tensors)[0]] = tensors[sorted(tensors)[0]] + 1.0
+        save_file(tensors, str(negative_logits))
+        negative_result = json.loads((negative_training / "sft_result.json").read_text(encoding="utf-8"))
+        descriptor = {key: value for key, value in negative_result["reload_probe"].items()
+                      if key not in {"binding_sha256", "model_artifact_identity"}}
+        descriptor["files"] = artifact_inventory(negative_training / "reload_probe")
+        descriptor["files_sha256"] = canonical_sha256(descriptor["files"])
+        negative_result["reload_probe"] = bind_reload_probe(descriptor, negative_result["model_artifact_identity"])
+        (negative_training / "sft_result.json").write_text(
+            json.dumps(negative_result, indent=2, allow_nan=False) + "\n", encoding="utf-8",
+        )
+        negative_report = verify_fixture_sft_reload(
+            negative_training / "sft_result.json", fixture_base,
+            output / "negative_reload_verification.json", evidence_level="software_fixture",
+        )
+        if (negative_report["ok"] or negative_report.get("status") != "failed"
+                or negative_report.get("numerical_match") is not False
+                or negative_report.get("trainable_parameter_bytes_match") is not True
+                or negative_report.get("max_absolute_error", 0) < 0.9):
+            raise RuntimeError("actual reload failed to reject a corrupted pre-save numerical reference")
         report.update({
             "status": "passed", "training_executed": True, "global_step": result["global_step"],
             "environment_versions": result["environment_versions"],
             "finite_nonzero_gradient_observed": result["validation"]["finite_nonzero_gradient_observed"],
             "changed_parameter_tensor_count": result["validation"]["changed_parameter_tensor_count"],
             "optimizer_moments_reloaded": True, "adapter_reload_logits_match": True,
-            "reload_max_absolute_logit_difference": (original_logits - reloaded_logits).abs().max().item(),
-            "reload_tolerance": {"rtol": 1e-5, "atol": 1e-6},
+            "reload_max_absolute_logit_difference": reload_report["max_absolute_error"],
+            "reload_tolerance": reload_report["tolerances"],
+            "independent_process_reload_verified": True,
+            "pre_save_train_probe_verified": True,
+            "trainable_parameter_bytes_match": reload_report["trainable_parameter_bytes_match"],
+            "tokenizer_roundtrip_verified": True,
+            "reload_report": str(output / "reload_verification.json"),
+            "corrupted_probe_numerically_rejected": True,
+            "negative_reload_report": str(output / "negative_reload_verification.json"),
             "training_result": str(output / "training" / "sft_result.json"),
             "fixture_base": str(fixture_base),
             "actual_exposure_counts_verified": True,

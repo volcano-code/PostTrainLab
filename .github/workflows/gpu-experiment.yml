@@ -1,0 +1,82 @@
+name: PostTrainLab manual GPU experiment
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_grpo:
+        description: 'After successful base/SFT comparison, run the synchronous GRPO pilot from verified SFT'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: posttrainlab-manual-gpu
+  cancel-in-progress: false
+
+jobs:
+  experiment:
+    # This label is an explicit deployment prerequisite, not a claimed GPU resource.
+    # No PR/push trigger may execute untrusted code on a persistent GPU runner.
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64, posttrainlab-gpu]
+    timeout-minutes: 360
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      USE_HUB_KERNELS: 'NO'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          clean: true
+      - name: Require a preprovisioned CUDA environment
+        run: |
+          python -c 'import sys, torch; assert sys.version_info[:2] == (3, 12), "Python 3.12 required"; assert torch.__version__.split("+")[0] == "2.9.1", "select the validated Torch version for your CUDA driver"; assert torch.cuda.is_available(), "a working CUDA device is required"; print({"torch": torch.__version__, "cuda": torch.version.cuda, "device": torch.cuda.get_device_name(0)})'
+          python -m pip install --no-build-isolation --no-deps -e .
+          posttrainlab --output outputs/gpu-doctor.json doctor --training --require-gpu
+      - name: Prepare immutable data and Docker image
+        run: |
+          docker pull python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
+          posttrainlab fetch-data --source configs/datasets/mbpp_sanitized.json --destination datasets/raw/mbpp-sanitized.json
+          posttrainlab prepare-data --source configs/datasets/mbpp_sanitized.json --raw datasets/raw/mbpp-sanitized.json --destination datasets/mbpp_sanitized_v1
+          cmp datasets/mbpp_sanitized_v1/admission_manifest.json evidence/mbpp-admission-2026-12-03.json
+      - name: Run complete base/SFT/independent-reload/dev comparison
+        run: posttrainlab --output outputs/gpu-experiment.json experiment --config configs/qwen35_2b_sft_experiment.json --run-dir runs/qwen35-base-sft-dev
+      - name: Continue verified SFT with synchronous GRPO
+        if: inputs.run_grpo
+        run: |
+          posttrainlab prepare-rl-tasks --admission datasets/mbpp_sanitized_v1/admission_manifest.json --protocol configs/mbpp_code_eval_v1.json --output-dir datasets/mbpp_rl_train
+          posttrainlab --output outputs/gpu-grpo.json grpo --config configs/qwen35_2b_grpo_train.json --bundle datasets/mbpp_rl_train/rl_manifest.json --run-dir runs/qwen35-sft-grpo-dev --sft-run runs/qwen35-base-sft-dev/sft/training_run.json --sft-reload runs/qwen35-base-sft-dev/sft/reload_verification.json
+      - name: Preserve reports, predictions, logs and trained adapters
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gpu-experiment-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 30
+          path: |
+            outputs/gpu-*.json
+            runs/**/experiment_manifest.json
+            runs/**/stages/*.json
+            runs/**/logs/*.log
+            runs/**/configs/*.json
+            runs/**/generation_manifest.json
+            runs/**/predictions.jsonl
+            runs/**/evaluation_manifest.json
+            runs/**/results.jsonl
+            runs/**/training_run.json
+            runs/**/sft_result.json
+            runs/**/reload_verification.json
+            runs/**/reload_probe/*
+            runs/**/grpo_result.json
+            runs/**/grpo_run.json
+            runs/**/rollouts.jsonl
+            runs/**/rewards.jsonl
+            runs/**/loss_forwards.jsonl
+            runs/**/model/*
+            datasets/mbpp_sanitized_v1/admission_manifest.json
+            datasets/mbpp_rl_train/rl_manifest.json
+          if-no-files-found: warn

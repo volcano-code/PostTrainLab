@@ -126,12 +126,20 @@ def main():
                     loaded = True
                     response.update(ok=True, value={"t": "none"})
                 elif request["op"] == "call" and loaded:
+                    projection = request.get("return_projection", "value")
+                    if projection not in ("value", "truth"):
+                        raise ValueError("unsupported return projection")
                     function = namespace[request["name"]]
                     if not callable(function):
                         raise TypeError("target is not callable")
                     args = decode_value(request["args"])
                     kwargs = decode_value(request["kwargs"])
                     value = function(*args, **kwargs)
+                    if projection == "truth":
+                        # Python's truth test (not a replaceable builtins.bool
+                        # lookup). Any candidate __bool__/__len__ runs only in
+                        # this container, under the same deadline/output caps.
+                        value = True if value else False
                     response.update(ok=True, value=encode_value(value))
                 else:
                     raise ValueError("invalid worker state")

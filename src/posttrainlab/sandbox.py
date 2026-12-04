@@ -325,7 +325,7 @@ class DockerSandbox:
         started = time.monotonic()
         result = {"ok": False, "success": False, "status": "infrastructure_error",
                   "tests_passed": 0, "tests_total": len(tests) if isinstance(tests, list) else 0,
-                  "candidate_calls": 0, "candidate_executed": False, "errors": [],
+                  "candidate_calls": 0, "candidate_truth_calls": 0, "candidate_executed": False, "errors": [],
                   "worker_ready": False,
                   "attachment_disconnected": False,
                   "model_quality_evaluated": False, "cleanup_confirmed": False}
@@ -375,7 +375,13 @@ class DockerSandbox:
                 return rpc.request({"op": "call", "name": function,
                                     "args": encode_value(args), "kwargs": encode_value(kwargs)})
 
-            outcome = plan.check(call, progress=lambda count: result.update(tests_passed=count))
+            def truth_call(function, args, kwargs):
+                result["candidate_calls"] += 1
+                result["candidate_truth_calls"] += 1
+                return rpc.request({"op": "call", "name": function, "return_projection": "truth",
+                                    "args": encode_value(args), "kwargs": encode_value(kwargs)})
+
+            outcome = plan.check(call, truth_call=truth_call, progress=lambda count: result.update(tests_passed=count))
             result.update(outcome)
             result.update(ok=True, status="passed" if outcome["success"] else "assertion_failed")
         except CandidateFailure as exc:

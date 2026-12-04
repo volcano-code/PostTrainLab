@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -34,6 +36,12 @@ def code_checkout() -> tuple[str, bool]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    if os.environ.get("POSTTRAINLAB_MANAGED_STAGE") == "1":
+        def terminate_stage(signum, frame):
+            # Let DockerSandbox finally blocks run before the parent resorts
+            # to a bounded forced kill. A cancelled stage cannot be successful.
+            raise KeyboardInterrupt("managed experiment stage received SIGTERM")
+        signal.signal(signal.SIGTERM, terminate_stage)
     parser = argparse.ArgumentParser(description="PostTrainLab experiment integrity tools")
     parser.add_argument("--output", type=Path, help="create a new report file (never overwrite)")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -94,6 +102,28 @@ def main(argv: list[str] | None = None) -> int:
     compare = commands.add_parser("compare-code-eval", help="paired comparison under matching tasks and budgets")
     compare.add_argument("left", type=Path)
     compare.add_argument("right", type=Path)
+    rl_prepare = commands.add_parser("prepare-rl-tasks", help="freeze train-only tasks and isolated verifiers")
+    rl_prepare.add_argument("--admission", type=Path, required=True)
+    rl_prepare.add_argument("--protocol", type=Path, required=True)
+    rl_prepare.add_argument("--output-dir", type=Path, required=True)
+    grpo_check = commands.add_parser("check-grpo-config")
+    grpo_check.add_argument("path", type=Path)
+    grpo = commands.add_parser("grpo", help="run synchronous GRPO with fail-closed Docker rewards")
+    grpo.add_argument("--config", type=Path, required=True)
+    grpo.add_argument("--bundle", type=Path, required=True)
+    grpo.add_argument("--run-dir", type=Path, required=True)
+    grpo.add_argument("--sft-run", type=Path)
+    grpo.add_argument("--sft-reload", type=Path)
+    grpo.add_argument("--check-only", action="store_true")
+    reload_check = commands.add_parser("verify-sft-reload", help="compare a fresh-process reload to pre-save SFT probes")
+    reload_check.add_argument("--training-run", type=Path, required=True)
+    reload_check.add_argument("--report", type=Path, required=True)
+    reload_check.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    reload_check.add_argument("--dtype", choices=("float32", "bfloat16"), default="bfloat16")
+    experiment = commands.add_parser("experiment", help="run a complete base/SFT/reload/paired-evaluation experiment")
+    experiment.add_argument("--config", type=Path, required=True)
+    experiment.add_argument("--run-dir", type=Path, required=True)
+    experiment.add_argument("--check-only", action="store_true")
     args = parser.parse_args(argv)
     try:
         if args.command == "doctor":
@@ -142,6 +172,25 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "compare-code-eval":
             from .comparison import compare_evaluations
             result = compare_evaluations(args.left, args.right)
+        elif args.command == "prepare-rl-tasks":
+            from .rl_data import prepare_rl_tasks
+            result = prepare_rl_tasks(args.admission, args.protocol, args.output_dir)
+        elif args.command == "check-grpo-config":
+            from .grpo import validate_grpo_config
+            errors = validate_grpo_config(_read(args.path))
+            result = {"ok": not errors, "errors": errors, "training_executed": False}
+        elif args.command == "grpo":
+            from .grpo import launch_grpo
+            result = launch_grpo(args.config, args.bundle, args.run_dir,
+                                 check_only=args.check_only, sft_run=args.sft_run,
+                                 sft_reload=args.sft_reload)
+        elif args.command == "verify-sft-reload":
+            from .reload import verify_sft_reload
+            result = verify_sft_reload(args.training_run, args.report,
+                                       device=args.device, dtype=args.dtype)
+        elif args.command == "experiment":
+            from .experiment import run_experiment
+            result = run_experiment(args.config, args.run_dir, check_only=args.check_only)
         elif args.command == "plan":
             head, dirty = code_checkout()
             result = build_run_manifest(_read(args.config), args.data, _read(args.protocol),

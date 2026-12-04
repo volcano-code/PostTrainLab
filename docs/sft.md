@@ -32,11 +32,11 @@ CPU smoke 创建随机微型 Qwen2 与 WordLevel tokenizer，使用 fixture 两�
 2. trainable 参数有限，实际字节指纹发生变化。
 3. 保存 model/adapter、tokenizer、trainer state、optimizer 和 scheduler。
 4. 从保存的 optimizer 文件读取已经更新的 Adam moments。
-5. 使用训练前保存的同一个随机基座重载 adapter；保存后的 tokenizer token ID 相同，logits 在 `rtol=1e-5, atol=1e-6` 下相同。
+5. 在新解释器中使用训练前保存的同一个随机基座重载 adapter，核对所有可训练参数的字节、shape、dtype，并与训练结束、保存前采集的有限 logits 探针比较。另把探针故意改坏并重绑哈希，验证真正的数值比较仍会拒绝错误证据。
 6. 在实际完成的 loss forward 后统计样本暴露次数和 token；本 fixture 两次更新共消费 4 个训练样本批次项、38 个输入 token、8 个有效监督 token；dev 为 9 个输入 token、2 个监督 token。
 7. 对保存的模型目录生成完整文件 SHA256 清单，验证数值结果与产物身份可以关联。
 
-根报告为 `smoke_result.json`，训练详情为 `training/sft_result.json`。报告标记 `software_fixture`、`model_quality_evaluated=false`、`pretrained_qwen35_validated=false`。读取 optimizer moments 与重载 adapter，并不等于已验证中断后的 optimizer 续训；当前不宣称该能力。
+根报告为 `smoke_result.json`，训练详情为 `training/sft_result.json`，独立重载结果为 `reload_verification.json`。报告标记 `software_fixture`、`model_quality_evaluated=false`、`pretrained_qwen35_validated=false`。读取 optimizer moments 与重载 adapter，并不等于已验证中断后的 optimizer 续训；当前不宣称该能力。探针范围、容差和正式入口见 [独立重载文档](reload.md)。
 
 ## 真实 tokenizer 验证
 
@@ -72,7 +72,7 @@ posttrainlab sft \
 
 check-only 不创建 run-dir，正式训练使用新目录并拒绝覆盖。当前适配器只支持单训练进程，使用 PyTorch AdamW；CUDA 路径启用 activation checkpointing。训练输出 `sft_result.json`，正式 launcher 另外保存 `training_run.json`，绑定配置、准入、train/dev 字节、模型、环境和源码 Git SHA。训练后重新核验文件与 checkout；中途修改会使最终报告失效。失败报告和部分 checkpoint 留作定位，不能当作成功运行。
 
-原生 `run_sft` 保存 optimizer checkpoint，但 `checkpoint_reload_verified` 保持 false；数值重载证据来自 CPU smoke 的单独检查。真实 Qwen GPU 验收还需完成独立重载和基模对照；当前没有该 GPU 运行的结果。
+原生 `run_sft` 保存 optimizer checkpoint 和绑定模型文件清单的保存前探针，`checkpoint_reload_verified` 保持 false。正式训练结束后使用 `verify-sft-reload --training-run ... --report ...` 启动新解释器验证，由单独报告提供独立数值证据；`experiment` 已按该顺序自动编排。当前仍没有真实 Qwen 的 GPU 运行结果。
 
 ## 实际成本与模型产物
 
@@ -84,6 +84,6 @@ check-only 不创建 run-dir，正式训练使用新目录并拒绝覆盖。当�
 
 ## 尚未完成的能力实验
 
-119 条历史训练任务用于打通数据与训练链，不足以建立算法结论。隔离代码评测、固定函数签名协议和基模/SFT 的生成与比较接口已经实现；仍需用真实权重执行完整对照，并加入新鲜保留集，再推进 DPO、同步 GRPO 与多轮失败恢复。MBPP 测试本身公开，拆分 verifier 只形成训练流程隔离，不能使其成为私密测试。
+119 条历史训练任务用于打通数据与训练链，不足以建立算法结论。隔离代码评测、固定函数签名协议、完整基模/SFT 比较及同步 GRPO 训练接口已经实现；仍需用真实权重执行完整对照，并加入新鲜保留集，再推进 DPO 与多轮失败恢复。MBPP 测试本身公开，拆分 verifier 只形成训练流程隔离，不能使其成为私密测试。
 
 本阶段没有 MBPP pass@1、模型提升、吞吐提升或 5090 D 适配结论。这些结论必须来自后续实际报告和对应 commit 的可复核运行。

@@ -89,6 +89,60 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(calls, [("f", [2], {}), ("values", [], {})])
         self.assertFalse(plan.check(lambda *args: 0)["success"])
 
+    def test_truth_projection_is_limited_to_boolean_contexts_and_short_circuits(self):
+        raw = Mock(side_effect=AssertionError("value RPC should not be used"))
+        truth = Mock(side_effect=lambda name, args, kwargs: bool(args[0]))
+        plan = compile_verifier([
+            "assert match(1)", "assert not match(0)",
+            "assert match(1) or never_called()", "assert match(1) and not match(0)",
+            "assert not (match(0) or match(0))",
+        ], [], candidate_names=["match", "never_called"])
+        result = plan.check(raw, truth_call=truth)
+        self.assertTrue(result["success"])
+        self.assertEqual(result["candidate_calls"], 7)
+        self.assertEqual(truth.call_count, 7)
+        self.assertTrue(all(call.args[0] == "match" for call in truth.call_args_list))
+        raw.assert_not_called()
+
+    def test_value_equality_identity_arguments_and_boolop_values_never_get_projected(self):
+        raw = Mock(return_value=[1])
+        truth = Mock(side_effect=AssertionError("comparison value must not become True"))
+        plan = compile_verifier([
+            "assert value() == [1]", "assert value() is not True",
+            "assert value() != True", "assert (value() or never_called()) == [1]",
+            "assert len(value()) == 1",
+        ], [], candidate_names=["value", "never_called"])
+        self.assertTrue(plan.check(raw, truth_call=truth)["success"])
+        self.assertEqual(raw.call_count, 5)
+        truth.assert_not_called()
+        raw.reset_mock()
+        projected = Mock(return_value=True)
+        plan = compile_verifier(["assert consume(value())"], [], candidate_names=["consume", "value"])
+        self.assertTrue(plan.check(raw, truth_call=projected)["success"])
+        raw.assert_called_once_with("value", [], {})
+        projected.assert_called_once_with("consume", [[1]], {})
+
+    def test_truth_projection_rejects_nonbooleans_without_invoking_host_magic(self):
+        class NeverTruthTestOnHost:
+            def __bool__(self):
+                raise AssertionError("candidate magic method reached controller")
+
+        plan = compile_verifier(["assert value()"], [], candidate_names=["value"])
+        for value in (1, [], "truthy", NeverTruthTestOnHost()):
+            with self.subTest(kind=type(value).__name__), self.assertRaises(WireValueError):
+                plan.check(Mock(), truth_call=lambda *args: value)
+        # Without the callback, the compatibility path still rejects nonprimitive
+        # objects before Python's root assertion truth test can invoke __bool__.
+        with self.assertRaises(WireValueError):
+            plan.check(lambda *args: NeverTruthTestOnHost())
+
+    def test_truth_projection_shares_candidate_call_budget(self):
+        plan = compile_verifier(["assert value() and value()"] * 128, [], candidate_names=["value"])
+        truth = Mock(return_value=True)
+        with self.assertRaisesRegex(WireValueError, "call count"):
+            plan.check(Mock(), truth_call=truth)
+        self.assertEqual(truth.call_count, 128)
+
     def test_math_complex_negative_and_named_underscore_candidates(self):
         plan = compile_verifier([
             "assert math.isclose(f(-2), 2.0, rel_tol=1e-8)",
@@ -221,7 +275,7 @@ class DockerPolicyTests(unittest.TestCase):
 
 class DockerStartupClassificationTests(unittest.TestCase):
     def run_mock(self, *, bootstrap=True, request_results=None, state=None, inspect_failed=False,
-                 require_disconnected=False, disconnect_failed=False):
+                 require_disconnected=False, disconnect_failed=False, tests=None):
         sandbox = DockerSandbox({"image": IMAGE})
         sandbox._ready = {
             "ok": True, "image": IMAGE, "image_id": "sha256:" + "b" * 64,
@@ -254,8 +308,29 @@ class DockerStartupClassificationTests(unittest.TestCase):
         with patch.object(sandbox, "_control", side_effect=control), \
              patch("posttrainlab.sandbox.subprocess.Popen", return_value=process), \
              patch("posttrainlab.sandbox._RPC", return_value=rpc):
-            result = sandbox.run("candidate source remains unexecuted in this mock", ["assert f() == 1"], [])
+            result = sandbox.run("candidate source remains unexecuted in this mock", tests or ["assert f() == 1"], [])
         return result, rpc
+
+    def test_truth_projection_rpc_contains_no_expected_tests_and_preserves_raw_comparison(self):
+        result, rpc = self.run_mock(request_results=[None, True, False, 2],
+                                    tests=["assert match('yes')", "assert not match('no')", "assert value() == 2"])
+        self.assertTrue(result["ok"], result)
+        self.assertTrue(result["success"])
+        self.assertEqual(result["candidate_calls"], 3)
+        self.assertEqual(result["candidate_truth_calls"], 2)
+        requests = [call.args[0] for call in rpc.request.call_args_list]
+        self.assertEqual([request.get("return_projection") for request in requests[1:]], ["truth", "truth", None])
+        self.assertEqual([request["name"] for request in requests[1:]], ["match", "match", "value"])
+        self.assertNotIn("assert ", json.dumps(requests))
+        self.assertTrue(all(set(request) <= {"op", "name", "return_projection", "args", "kwargs"}
+                            for request in requests[1:]))
+
+    def test_invalid_truth_result_is_candidate_protocol_failure(self):
+        result, _ = self.run_mock(request_results=[None, 1], tests=["assert value()"])
+        self.assertTrue(result["ok"])
+        self.assertFalse(result["success"])
+        self.assertEqual(result["status"], "runtime_error")
+        self.assertTrue(result["cleanup_confirmed"])
 
     def test_oci_failure_before_ready_is_infrastructure_not_model_failure(self):
         state = {"Status": "created", "Running": False, "OOMKilled": False,
