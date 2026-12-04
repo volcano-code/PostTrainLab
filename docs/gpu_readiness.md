@@ -4,6 +4,8 @@
 
 同日通过已登录 GitHub 的仓库 Actions → Runners → Self-hosted runners 页面核验：该仓库没有自托管 Runner；手动 GPU workflow 当时为 0 次运行。因此 `self-hosted, linux, x64, posttrainlab-gpu` 标签尚无执行机器。工作流不会租用 GPU、注册机器或修改主机驱动。当前研发环境也是 CPU，且没有 Docker；实际隔离代码执行由 GitHub-hosted CPU CI 完成。
 
+本阶段云端 7 个 job 全通过，193 个原始 JSON/JSONL、7 个 ZIP 摘要及独立复核见 [证据归档](../evidence/phase2_3-2026-12-04/README.md)。
+
 ## 真实 Qwen3.5 混合架构检查
 
 `scripts/smoke_qwen35.py` 使用 Transformers 5.25.1 内置 `Qwen3_5ForCausalLM`，随机初始化 8 层、hidden size 32 模型，保留 `linear, linear, linear, full` 两组结构、tied embeddings、SDPA 和生产配置相同的 q/k/v/o LoRA 目标。

@@ -1,0 +1,317 @@
+{
+  "admitted_ids": {
+    "dev": [
+      "fixture-sft-dev-1"
+    ],
+    "train": [
+      "fixture-sft-train-1"
+    ]
+  },
+  "artifacts": {
+    "checkpoint": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/qwen35-cpu/sft/checkpoint-2",
+    "model": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/qwen35-cpu/sft/model"
+  },
+  "chat_template_sha256": "afb61ada56b1451528bcde44d0b1804db5d8f5915e62fd53708549593ca9ae95",
+  "config": {
+    "allowed_data_licenses": [
+      "Apache-2.0"
+    ],
+    "model": {
+      "id": "posttrainlab/tiny-qwen3_5-dpo-fixture",
+      "revision": "0000000000000000000000000000000000000000",
+      "trust_remote_code": false
+    },
+    "schema_version": 1,
+    "sft": {
+      "batch_size": 1,
+      "device": "cpu",
+      "dtype": "float32",
+      "gradient_accumulation_steps": 1,
+      "learning_rate": 0.001,
+      "lora": {
+        "alpha": 8,
+        "dropout": 0.0,
+        "enabled": true,
+        "r": 4,
+        "target_modules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj"
+        ]
+      },
+      "max_length": 32,
+      "max_steps": 2,
+      "seed": 17
+    }
+  },
+  "config_sha256": "d6172b9933b4cb2ee01948020357bb73e89dfbc30d868495a9c35fca68846f98",
+  "consumed_ids": {
+    "dev": [
+      "fixture-sft-dev-1"
+    ],
+    "train": [
+      "fixture-sft-train-1"
+    ]
+  },
+  "cost": {
+    "example_exposures": {
+      "dev": {
+        "fixture-sft-dev-1": 1
+      },
+      "train": {
+        "fixture-sft-train-1": 2
+      }
+    },
+    "forwards": {
+      "dev": {
+        "batches": 1,
+        "examples": 1,
+        "input_tokens": 5,
+        "supervised_tokens": 2
+      },
+      "train": {
+        "batches": 2,
+        "examples": 2,
+        "input_tokens": 10,
+        "supervised_tokens": 4
+      }
+    },
+    "gpu_memory": {
+      "measured": false,
+      "peak_allocated_bytes": null,
+      "peak_reserved_bytes": null
+    },
+    "scope": "successful loss forwards; optimizer training wall time includes trainer checkpoint/logging overhead",
+    "wall_seconds": {
+      "dev_evaluation": 0.009168728999952691,
+      "model_and_tokenizer_loading": 0.00014142999998512096,
+      "optimizer_training": 0.18613032700000076,
+      "reload_probe_capture": 0.009327541000004658,
+      "total": 0.6672993560000009
+    }
+  },
+  "data_audit": {
+    "errors": [],
+    "files": [
+      {
+        "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/qwen35-cpu/sft_inputs/train.jsonl",
+        "sha256": "5fcd4db085cfb947215ee5107caa9a763635781bbdc1b7a4e4c49bdaa970939f"
+      },
+      {
+        "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/qwen35-cpu/sft_inputs/dev.jsonl",
+        "sha256": "fb2aedbc4e977b4f4d2401d75a2dd8c0ea8c914d01f6c8193d37d2fb9dc650a1"
+      }
+    ],
+    "fixture_records": 2,
+    "ok": true,
+    "record_count": 2,
+    "split_counts": {
+      "dev": 1,
+      "test": 0,
+      "train": 1
+    },
+    "synthetic_records": 2,
+    "warnings": [
+      "License labels are checked against the supplied allowlist; source accuracy, usage rights, and legal compliance are not verified."
+    ]
+  },
+  "environment_versions": {
+    "accelerate": "1.16.0",
+    "datasets": "5.2.0",
+    "peft": "0.22.0",
+    "torch": "2.9.1+cpu",
+    "transformers": "5.25.1",
+    "trl": "1.19.0"
+  },
+  "evidence_level": "software_fixture",
+  "finished_at": "2026-12-04T11:54:15.710245+00:00",
+  "fixture_base": {
+    "files": {
+      "chat_template.jinja": "afb61ada56b1451528bcde44d0b1804db5d8f5915e62fd53708549593ca9ae95",
+      "config.json": "551e8dd35d7ea306103de6cd05ec60a965d6c10bf86c797f0b15a4d56c25bfe6",
+      "generation_config.json": "d833d6475b6b8a1a8dde36add6b97583d7961bfcec3a56c53b57e7bdab08869c",
+      "model.safetensors": "62c1ab65d736a08e220470e80755b230d578c8f9f10ade0929164ef8e4938d68",
+      "tokenizer.json": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+      "tokenizer_config.json": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1"
+    },
+    "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/qwen35-cpu/fixture_base",
+    "sha256": "b7425f861844bc92ed258084750dd5e0fe0fd98892b9fdbdfdf22f40f3cbf80f"
+  },
+  "global_step": 2,
+  "gpu_compatibility_verified": false,
+  "gpu_validated": false,
+  "metrics": {
+    "dev": {
+      "epoch": 2.0,
+      "eval_entropy": 1.9172213077545166,
+      "eval_loss": 1.9933363199234009,
+      "eval_mean_token_accuracy": 0.0,
+      "eval_num_tokens": 10.0,
+      "eval_runtime": 0.0089,
+      "eval_samples_per_second": 112.366,
+      "eval_steps_per_second": 112.366
+    },
+    "train": {
+      "epoch": 2.0,
+      "train_loss": 2.0054972767829895,
+      "train_runtime": 0.1166,
+      "train_samples_per_second": 17.16,
+      "train_steps_per_second": 17.16
+    }
+  },
+  "model": {
+    "attention_implementation": "sdpa",
+    "class": "Qwen3_5ForCausalLM",
+    "hub_kernels": false,
+    "id": "posttrainlab/tiny-qwen3_5-dpo-fixture",
+    "injected_fixture": true,
+    "loading_api": "injected_offline_fixture",
+    "model_type": "qwen3_5_text",
+    "revision": "0000000000000000000000000000000000000000",
+    "text_only": true,
+    "trust_remote_code": false
+  },
+  "model_artifact_identity": "5c1c111932e32376fd4136f81b105ce807892790bfc845376aa4f256c6aeb3fb",
+  "model_artifact_sha256": {
+    "README.md": "f8b1be7d3bb8368ce660343758a8e037d8c8e7d7af92ebd2cedceb987303a68f",
+    "adapter_config.json": "f6667bc7f8ff696551c062da0763faf901dc127577867747b79c5484932e5f33",
+    "adapter_model.safetensors": "c4e8ba7ed4bd117b5c4f100c131192dd2ffafa5ea1f74071658427cac9293b33",
+    "chat_template.jinja": "afb61ada56b1451528bcde44d0b1804db5d8f5915e62fd53708549593ca9ae95",
+    "tokenizer.json": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+    "tokenizer_config.json": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1",
+    "training_args.bin": "6d3fcc2955abb4c187ae2746c8b7a8eac13f493c0aac0c021bdce181c279143c"
+  },
+  "model_quality_evaluated": false,
+  "reload_probe": {
+    "binding_sha256": "60f037f1b3f771830de042f17f93c0d836f1d98c65916b44a6e3021051ca68b9",
+    "capture_source": "final_in_memory_trained_adapter_before_save",
+    "config_sha256": "d6172b9933b4cb2ee01948020357bb73e89dfbc30d868495a9c35fca68846f98",
+    "files": {
+      "inputs.json": "ec359b20bd94915cb46f871f6974f603bfaf43aa4377e4993d9c7f14e828d942",
+      "logits.safetensors": "22cdfbc4773cf6784bc42018f3dc4ba7af31d4ce9e71d265268fe44b0f4c3974"
+    },
+    "files_sha256": "214a1d71c13f34a1ac17732404d2c9e1c36186a7a4a69e4832a4f9927789f0e6",
+    "input_tokens": 4,
+    "kind": "sft_reload_probe",
+    "model_artifact_identity": "5c1c111932e32376fd4136f81b105ce807892790bfc845376aa4f256c6aeb3fb",
+    "probe_count": 1,
+    "schema_version": 1,
+    "selected_logits": 7,
+    "test_data_consumed": false,
+    "trainable_parameter_identity": "57dcf0e8e09105790acbbc2e86615a2dd802981ba0a2d47790ce96ec000d9281"
+  },
+  "row_preparation": {
+    "dev": {
+      "accepted_records": 1,
+      "enable_thinking": false,
+      "errors": [],
+      "input_records": 1,
+      "max_length": 32,
+      "max_observed_length": 5,
+      "overlength_records": 0,
+      "prefix_mismatch_records": 0,
+      "rejected_records": 0,
+      "supervised_tokens": 2,
+      "total_tokens": 5,
+      "truncation": "reject_entire_dataset_on_any_overlength_record",
+      "zero_target_records": 0
+    },
+    "train": {
+      "accepted_records": 1,
+      "enable_thinking": false,
+      "errors": [],
+      "input_records": 1,
+      "max_length": 32,
+      "max_observed_length": 5,
+      "overlength_records": 0,
+      "prefix_mismatch_records": 0,
+      "rejected_records": 0,
+      "supervised_tokens": 2,
+      "total_tokens": 5,
+      "truncation": "reject_entire_dataset_on_any_overlength_record",
+      "zero_target_records": 0
+    }
+  },
+  "schema_version": 1,
+  "started_at": "2026-12-04T11:54:15.042888+00:00",
+  "status": "completed",
+  "test_data_consumed": false,
+  "trainable_parameters": {
+    "count": 2048,
+    "matched_lora_modules": {
+      "k_proj": [
+        "model.layers.3.self_attn.k_proj",
+        "model.layers.7.self_attn.k_proj"
+      ],
+      "o_proj": [
+        "model.layers.3.self_attn.o_proj",
+        "model.layers.7.self_attn.o_proj"
+      ],
+      "q_proj": [
+        "model.layers.3.self_attn.q_proj",
+        "model.layers.7.self_attn.q_proj"
+      ],
+      "v_proj": [
+        "model.layers.3.self_attn.v_proj",
+        "model.layers.7.self_attn.v_proj"
+      ]
+    },
+    "tensor_names": [
+      "base_model.model.model.layers.3.self_attn.q_proj.lora_A.default.weight",
+      "base_model.model.model.layers.3.self_attn.q_proj.lora_B.default.weight",
+      "base_model.model.model.layers.3.self_attn.k_proj.lora_A.default.weight",
+      "base_model.model.model.layers.3.self_attn.k_proj.lora_B.default.weight",
+      "base_model.model.model.layers.3.self_attn.v_proj.lora_A.default.weight",
+      "base_model.model.model.layers.3.self_attn.v_proj.lora_B.default.weight",
+      "base_model.model.model.layers.3.self_attn.o_proj.lora_A.default.weight",
+      "base_model.model.model.layers.3.self_attn.o_proj.lora_B.default.weight",
+      "base_model.model.model.layers.7.self_attn.q_proj.lora_A.default.weight",
+      "base_model.model.model.layers.7.self_attn.q_proj.lora_B.default.weight",
+      "base_model.model.model.layers.7.self_attn.k_proj.lora_A.default.weight",
+      "base_model.model.model.layers.7.self_attn.k_proj.lora_B.default.weight",
+      "base_model.model.model.layers.7.self_attn.v_proj.lora_A.default.weight",
+      "base_model.model.model.layers.7.self_attn.v_proj.lora_B.default.weight",
+      "base_model.model.model.layers.7.self_attn.o_proj.lora_A.default.weight",
+      "base_model.model.model.layers.7.self_attn.o_proj.lora_B.default.weight"
+    ],
+    "total_parameter_count": 77544
+  },
+  "training_executed": true,
+  "validation": {
+    "changed_parameter_names": [
+      "base_model.model.model.layers.3.self_attn.q_proj.lora_A.default.weight",
+      "base_model.model.model.layers.3.self_attn.q_proj.lora_B.default.weight",
+      "base_model.model.model.layers.3.self_attn.k_proj.lora_A.default.weight",
+      "base_model.model.model.layers.3.self_attn.k_proj.lora_B.default.weight",
+      "base_model.model.model.layers.3.self_attn.v_proj.lora_A.default.weight",
+      "base_model.model.model.layers.3.self_attn.v_proj.lora_B.default.weight",
+      "base_model.model.model.layers.3.self_attn.o_proj.lora_A.default.weight",
+      "base_model.model.model.layers.3.self_attn.o_proj.lora_B.default.weight",
+      "base_model.model.model.layers.7.self_attn.q_proj.lora_A.default.weight",
+      "base_model.model.model.layers.7.self_attn.q_proj.lora_B.default.weight",
+      "base_model.model.model.layers.7.self_attn.k_proj.lora_A.default.weight",
+      "base_model.model.model.layers.7.self_attn.k_proj.lora_B.default.weight",
+      "base_model.model.model.layers.7.self_attn.v_proj.lora_A.default.weight",
+      "base_model.model.model.layers.7.self_attn.v_proj.lora_B.default.weight",
+      "base_model.model.model.layers.7.self_attn.o_proj.lora_A.default.weight",
+      "base_model.model.model.layers.7.self_attn.o_proj.lora_B.default.weight"
+    ],
+    "changed_parameter_tensor_count": 16,
+    "checkpoint_reload_verified": false,
+    "finite_nonzero_gradient_observed": true,
+    "gradient_steps": [
+      {
+        "gradient_l2_norm": 0.7226450443267822,
+        "optimizer_step": 1
+      },
+      {
+        "gradient_l2_norm": 0.7025726437568665,
+        "optimizer_step": 2
+      }
+    ],
+    "optimizer_checkpoint_present": true,
+    "pre_save_reload_probe_captured": true,
+    "trainable_parameters_finite": true
+  }
+}

@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "kind": "phase2_3_qwen35_architecture_and_cuda_readiness",
+  "as_of": "2026-12-04",
+  "version": "0.7.0",
+  "source_commit": "1c84d040e06003a903e8a6244b59d6ee06420b64",
+  "source_tree": "54aa0c393422c78025f9ce44249fc19dbd22a61f",
+  "workflow_run_id": 47329201335,
+  "workflow_url": "https://github.com/volcano-code/PostTrainLab/actions/runs/47329201335",
+  "cloud_jobs_succeeded": 7,
+  "unit_tests_by_python": {
+    "3.11": {
+      "passed": 387,
+      "report_sha256": "fe5003634f2d94720a026c5572ad2ef49440912ee5feddc06c8f56be6766d8ca"
+    },
+    "3.12": {
+      "passed": 387,
+      "report_sha256": "74d9892bd42a1a77d6e90b44bec51f61f5a354f4498145ed5946cd6dec93bde3"
+    }
+  },
+  "raw_archive": {
+    "json_jsonl_files": 193,
+    "bytes": 1599198,
+    "zip_digests_verified": 7,
+    "raw_bytes_mutated": false,
+    "model_and_optimizer_binaries_archived_in_git": false
+  },
+  "qwen35_architecture": {
+    "model_class": "Qwen3_5ForCausalLM",
+    "model_type": "qwen3_5_text",
+    "random_weights": true,
+    "layer_types": [
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention"
+    ],
+    "lora_module_count": 8,
+    "frozen_delta_parameter_tensors": 54,
+    "activation_checkpointing": true,
+    "use_reentrant": false,
+    "actual_nonzero_delta_backward_calls": {
+      "sft": {
+        "0": 2,
+        "1": 2,
+        "2": 2,
+        "4": 2,
+        "5": 2,
+        "6": 2
+      },
+      "dpo": {
+        "0": 2,
+        "1": 2,
+        "2": 2,
+        "4": 2,
+        "5": 2,
+        "6": 2
+      }
+    },
+    "sft_optimizer_updates": 2,
+    "dpo_optimizer_updates": 2,
+    "sft_reload_max_absolute_error": 0.0,
+    "dpo_reload_max_absolute_error": 0.0,
+    "reload_process_ids": {
+      "capture": 2414,
+      "sft": 2425,
+      "dpo": 3353,
+      "negative": 3363
+    },
+    "negative_probe_max_absolute_error": 1.0,
+    "negative_probe_rejected": true,
+    "negative_parameter_bytes_still_match": true,
+    "preference_candidates": 8,
+    "preference_pairs": 1,
+    "preference_status_counts": {
+      "assertion_failed": 2,
+      "passed": 6
+    },
+    "preference_docker_backend": "docker",
+    "dpo_loss_history": [
+      0.6931471824645996,
+      0.6848680973052979
+    ],
+    "gradient_steps": [
+      {
+        "gradient_l2_norm": 0.07915833592414856,
+        "optimizer_step": 1
+      },
+      {
+        "gradient_l2_norm": 0.0992964431643486,
+        "optimizer_step": 2
+      }
+    ],
+    "changed_policy_parameter_tensors": 16,
+    "trainable_parameter_count": 2048,
+    "frozen_base_and_reference_tensors": 124,
+    "frozen_reference_unchanged": true,
+    "actual_loss_forward_cost": {
+      "batches": 2,
+      "completion_tokens": 4,
+      "input_tokens": 16,
+      "padding_tokens": 0,
+      "pairs": 2,
+      "policy_completion_tokens": 4,
+      "policy_input_tokens": 16,
+      "prompt_tokens": 12,
+      "reference_completion_tokens": 4,
+      "reference_input_tokens": 16,
+      "sequences": 4
+    },
+    "cache_probe": {
+      "ok": true,
+      "evidence_level": "software_fixture",
+      "pretrained_weights_loaded": false,
+      "synthetic_prompt_tokens": 67,
+      "generated_tokens": 3,
+      "use_cache": true,
+      "cache_class": "DynamicCache",
+      "cache_layer_classes": [
+        "LinearAttentionLayer",
+        "LinearAttentionLayer",
+        "LinearAttentionLayer",
+        "DynamicLayer",
+        "LinearAttentionLayer",
+        "LinearAttentionLayer",
+        "LinearAttentionLayer",
+        "DynamicLayer"
+      ],
+      "maximum_absolute_logit_difference": 1.4901161193847656e-08,
+      "tolerances": {
+        "atol": 1e-05,
+        "rtol": 0.0001
+      },
+      "generated_token_ids": [
+        4,
+        4,
+        4
+      ],
+      "delta_chunk_boundary_crossed": true,
+      "model_quality_evaluated": false
+    }
+  },
+  "cuda_gate_cpu_acceptance": {
+    "schema_version": 1,
+    "kind": "gpu_gate_cpu_acceptance",
+    "evidence_level": "software_fixture",
+    "ok": true,
+    "cpu_environment_refused_as_expected": true,
+    "lock_metadata_hashes_match": {
+      "lock": true,
+      "input": true,
+      "cpu_lock": true
+    },
+    "locked_package_count": 69,
+    "cpu_kernel_diagnostic_passed": true,
+    "cuda_executed": false,
+    "gpu_compatibility_verified": false,
+    "pretrained_qwen35_validated": false,
+    "model_quality_evaluated": false
+  },
+  "cpu_kernel_diagnostic": {
+    "schema_version": 1,
+    "kind": "trl_chunked_logprob_numerical_probe",
+    "ok": true,
+    "device": "cpu",
+    "dtype": "float32",
+    "triton_selected": false,
+    "tokens": 6,
+    "hidden_size": 32,
+    "vocabulary": 2051,
+    "chunk_size": 1024,
+    "seed": 20261204,
+    "seed_search_performed": false,
+    "comparisons": {
+      "log_probs": {
+        "finite": true,
+        "max_absolute_error": 4.76837158203125e-07,
+        "matches": true
+      },
+      "hidden_grad": {
+        "finite": true,
+        "max_absolute_error": 1.4901161193847656e-08,
+        "matches": true
+      },
+      "weight_grad": {
+        "finite": true,
+        "max_absolute_error": 1.862645149230957e-09,
+        "matches": true
+      }
+    },
+    "tolerances": {
+      "atol": 2e-06,
+      "rtol": 2e-05
+    },
+    "training_executed": false,
+    "model_quality_evaluated": false,
+    "pretrained_qwen35_validated": false,
+    "scope": "standalone kernel forward and both gradients; no model, optimizer or production-size memory claim"
+  },
+  "cuda_lock": {
+    "added_packages": {
+      "nvidia-cublas-cu12": "12.8.4.1",
+      "nvidia-cuda-cupti-cu12": "12.8.90",
+      "nvidia-cuda-nvrtc-cu12": "12.8.93",
+      "nvidia-cuda-runtime-cu12": "12.8.90",
+      "nvidia-cudnn-cu12": "9.10.2.21",
+      "nvidia-cufft-cu12": "11.3.3.83",
+      "nvidia-cufile-cu12": "1.13.1.3",
+      "nvidia-curand-cu12": "10.3.9.90",
+      "nvidia-cusolver-cu12": "11.7.3.90",
+      "nvidia-cusparse-cu12": "12.5.8.93",
+      "nvidia-cusparselt-cu12": "0.7.1",
+      "nvidia-nccl-cu12": "2.27.5",
+      "nvidia-nvjitlink-cu12": "12.8.93",
+      "nvidia-nvshmem-cu12": "3.3.20",
+      "nvidia-nvtx-cu12": "12.8.90",
+      "triton": "3.5.1"
+    },
+    "as_of": "2026-12-04",
+    "changed_shared_packages": {
+      "torch": {
+        "cpu": "2.9.1+cpu",
+        "cuda": "2.9.1+cu128"
+      }
+    },
+    "compile_command": "uv pip compile requirements/train-cu128.in --python-version 3.12 --python-platform x86_64-manylinux_2_28 --torch-backend cu128 --extra-index-url https://download.pytorch.org/whl/cu128 --index-strategy unsafe-best-match --only-binary=:all: --generate-hashes --emit-index-url --emit-index-annotation --emit-build-options --output-file requirements/train-cu128.lock",
+    "cuda_execution_verified": false,
+    "driver_guidance": {
+      "basis": "CUDA 12.8 Update 1 corresponding toolkit driver (deployment baseline, not the CUDA 12.x minor-compatibility theoretical minimum)",
+      "conservative_linux_baseline": "570.124.06",
+      "host_driver_installed": false,
+      "source": "https://docs.nvidia.com/cuda/archive/12.8.1/cuda-toolkit-release-notes/index.html",
+      "target_gpu_driver_support_must_be_checked": true
+    },
+    "dry_run": {
+      "command": "uv pip sync --python .venv-train/bin/python --dry-run --require-hashes --index-strategy unsafe-best-match requirements/train-cu128.lock",
+      "environment_modified": false,
+      "exit_code": 0,
+      "resolved_packages": 69,
+      "would_download_packages": 17,
+      "would_install_packages": 17
+    },
+    "excluded_optional_backends": [
+      "flash-linear-attention",
+      "fla-core",
+      "causal-conv1d"
+    ],
+    "full_wheel_install_verified": false,
+    "input": {
+      "path": "requirements/train-cu128.in",
+      "sha256": "0b2c031400d2235e3f0c762664458f389d16c5ed84368ab580d7d83c038d51a5"
+    },
+    "install_command": "python -m pip install --require-hashes --only-binary=:all: -r requirements/train-cu128.lock",
+    "kind": "cuda_environment_lock_resolution",
+    "lock": {
+      "bytes": 109485,
+      "conditional_markers_present": false,
+      "package_count": 69,
+      "packages_without_sha256": [],
+      "path": "requirements/train-cu128.lock",
+      "sha256": "ac72909ee01698d915d7f956c8e887ada44d45043924d6605b62c01fc6ffa56e"
+    },
+    "optional_native_backends_included": false,
+    "platform": {
+      "architecture": "x86_64",
+      "implementation": "CPython",
+      "minimum_glibc": "2.28",
+      "os": "Linux",
+      "python": "3.12",
+      "resolution_target": "x86_64-manylinux_2_28"
+    },
+    "pretrained_qwen35_verified": false,
+    "resolver": {
+      "name": "uv",
+      "version": "0.13.9"
+    },
+    "schema_version": 1,
+    "scope": "dependency resolution and hash-bearing artifact selection only; wheels not installed or executed",
+    "shared_non_torch_package_count": 52,
+    "shared_non_torch_versions_unchanged": true,
+    "source_cpu_lock": {
+      "package_count": 53,
+      "path": "requirements/train-cpu.lock",
+      "sha256": "ed2a8dc6c29d895697510aebf6793a966c0b91e0f3882372d0c0874ca23dd5da"
+    },
+    "sources": [
+      "https://pytorch.org/get-started/previous-versions/#v291",
+      "https://download.pytorch.org/whl/cu128/torch/",
+      "https://docs.nvidia.com/cuda/archive/12.8.1/cuda-toolkit-release-notes/index.html"
+    ],
+    "torch_target_wheel": {
+      "filename": "torch-2.9.1+cu128-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "index_published_sha256": "7cb4018f4ce68b61fd3ef87dc1c4ca520731c7b5b200e360ad47b612d7844063",
+      "index_url": "https://download.pytorch.org/whl/cu128/torch/",
+      "published_hash_present_in_lock": true,
+      "url": "https://download-r2.pytorch.org/whl/cu128/torch-2.9.1%2Bcu128-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "wheel_bytes_verified": false,
+      "wheel_downloaded": false
+    }
+  },
+  "regression_scope": {
+    "sandbox_checks": 26,
+    "train_reference_tasks": 119,
+    "train_reference_assertions": 391,
+    "test_reference_tasks": 257,
+    "previous_qwen2_sft_dpo_grpo_and_generation_jobs_passed": true
+  },
+  "evidence_scope": {
+    "software_fixture": true,
+    "pretrained_qwen35_training_executed": false,
+    "cuda_execution_verified": false,
+    "gpu_canary_executed": false,
+    "four_policy_model_experiment_executed": false,
+    "model_quality_improvement_claimed": false,
+    "full_experiment_memory_fit_verified": false,
+    "training_compute_matched": false,
+    "optimizer_resume_verified": false
+  },
+  "independent_audit": {
+    "ok": true,
+    "checks_passed": 10,
+    "independent_dpo_loss_max_absolute_error": 2.638171325841654e-08,
+    "numerical_workers_reexecuted": false,
+    "raw_non_json_members_omitted": 41,
+    "raw_non_json_bytes_omitted": 597403
+  }
+}

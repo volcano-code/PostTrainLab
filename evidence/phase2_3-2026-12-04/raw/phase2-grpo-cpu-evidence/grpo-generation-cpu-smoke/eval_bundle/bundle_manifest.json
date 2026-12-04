@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "kind": "frozen_code_eval_bundle",
+  "ok": true,
+  "fixture": true,
+  "split": "dev",
+  "task_count": 3,
+  "task_ids": [
+    "fixture:dev-add_one",
+    "fixture:dev-add_two",
+    "fixture:dev-double"
+  ],
+  "protocol": {
+    "schema_version": 1,
+    "name": "mbpp-sanitized-signatures-v1",
+    "dataset_protocol": "mbpp-sanitized-official-splits-dedup-v1",
+    "attempts_per_task": 1,
+    "candidate_name_resolution": "frozen-public-signatures-first-v1",
+    "generation": {
+      "do_sample": false,
+      "max_new_tokens": 1,
+      "max_prompt_tokens": 32,
+      "enable_thinking": false,
+      "seed": 17
+    },
+    "public_interface": "original prompt and top-level function signatures; no function bodies, reference answers or assertions",
+    "code_extraction": "one complete python fence or parseable raw Python; no repair or retries",
+    "verifier": "restricted AST assertions on controller; candidate-only typed JSON RPC in a container",
+    "sandbox": {
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "wall_time_seconds": 5,
+      "memory_mb": 256,
+      "cpus": 1,
+      "pids_limit": 32,
+      "output_bytes": 65536
+    },
+    "scope": "Three predeclared synthetic software fixture dev tasks; no model-quality or MBPP score claim."
+  },
+  "protocol_sha256": "75df591b3d911d752e02f7d4b8be5321bc349bd30e5cdc5ce3f23a27dc6687a5",
+  "generation_config_sha256": "3ec88488c3422b8a84b99bf8717e53fb7953b19282485aec83ca4a34f0e04a67",
+  "source": {
+    "sha256": "41158c32c4c9c1491b1f052206f3351ab452553c1e8cd3b369d334792ad733d1",
+    "kind": "predeclared_software_fixture"
+  },
+  "admission_id": "41158c32c4c9c1491b1f052206f3351ab452553c1e8cd3b369d334792ad733d1",
+  "admission_sha256": "41158c32c4c9c1491b1f052206f3351ab452553c1e8cd3b369d334792ad733d1",
+  "source_split_sha256": "043fec7a95c60c15b8166304721c88f473814e4d50ecdd4eb7ff7c14953ecf76",
+  "source_verifiers_sha256": "cfd29cbfba250e865baa95c1327987405e102a8c083c99e43c334bca6b1ac29c",
+  "files": {
+    "public_tasks.jsonl": {
+      "sha256": "043fec7a95c60c15b8166304721c88f473814e4d50ecdd4eb7ff7c14953ecf76",
+      "records": 3,
+      "role": "public_tasks"
+    },
+    "verifiers.jsonl": {
+      "sha256": "cfd29cbfba250e865baa95c1327987405e102a8c083c99e43c334bca6b1ac29c",
+      "records": 3,
+      "role": "verifiers"
+    }
+  },
+  "warnings": [
+    "Random tiny model and synthetic tasks: software acceptance only; no quality improvement claim."
+  ],
+  "bundle_id": "867612294113fb1163072c441019d7eeea89d11eb3977aebb8053f9d36ed0c7e"
+}

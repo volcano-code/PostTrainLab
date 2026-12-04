@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "kind": "trl_chunked_logprob_numerical_probe",
+  "ok": true,
+  "device": "cpu",
+  "dtype": "float32",
+  "triton_selected": false,
+  "tokens": 6,
+  "hidden_size": 32,
+  "vocabulary": 2051,
+  "chunk_size": 1024,
+  "seed": 20261204,
+  "seed_search_performed": false,
+  "comparisons": {
+    "log_probs": {
+      "finite": true,
+      "max_absolute_error": 4.76837158203125e-07,
+      "matches": true
+    },
+    "hidden_grad": {
+      "finite": true,
+      "max_absolute_error": 1.4901161193847656e-08,
+      "matches": true
+    },
+    "weight_grad": {
+      "finite": true,
+      "max_absolute_error": 1.862645149230957e-09,
+      "matches": true
+    }
+  },
+  "tolerances": {
+    "atol": 2e-06,
+    "rtol": 2e-05
+  },
+  "training_executed": false,
+  "model_quality_evaluated": false,
+  "pretrained_qwen35_validated": false,
+  "scope": "standalone kernel forward and both gradients; no model, optimizer or production-size memory claim"
+}

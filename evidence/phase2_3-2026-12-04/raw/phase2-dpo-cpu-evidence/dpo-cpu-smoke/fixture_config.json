@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "model": {
+    "id": "posttrainlab/tiny-qwen2-dpo-fixture",
+    "revision": "0000000000000000000000000000000000000000",
+    "trust_remote_code": false
+  },
+  "allowed_data_licenses": [
+    "Apache-2.0"
+  ],
+  "dpo": {
+    "max_length": 32,
+    "max_steps": 2,
+    "batch_size": 1,
+    "gradient_accumulation_steps": 2,
+    "learning_rate": 0.005,
+    "seed": 17,
+    "device": "cpu",
+    "dtype": "float32",
+    "beta": 0.1,
+    "loss_type": "sigmoid",
+    "label_smoothing": 0.0,
+    "activation_checkpointing": false,
+    "lora": {
+      "enabled": true,
+      "r": 4,
+      "alpha": 8,
+      "dropout": 0.0,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj"
+      ]
+    }
+  }
+}

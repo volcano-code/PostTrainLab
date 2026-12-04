@@ -1,0 +1,155 @@
+{
+  "attribution": {
+    "creators": "Google Research; Jacob Austin et al.",
+    "license_statement": "https://github.com/google-research/google-research/blob/f82046ba5aabbbb427dbfd38a254d26bff08b533/README.md",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "modifications": "Converted to PostTrainLab JSONL; excluded prompting IDs; quarantined exact cross-split prompt/AST-code duplicates; isolated verifier records.",
+    "paper": "https://arxiv.org/abs/2108.07732",
+    "source_page": "https://github.com/google-research/google-research/tree/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp",
+    "split_rules": "https://github.com/google-research/google-research/blob/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/README.md",
+    "title": "Mostly Basic Python Problems (MBPP), sanitized subset"
+  },
+  "data_audit": {
+    "errors": [],
+    "files": [
+      {
+        "path": "train.jsonl",
+        "sha256": "c7e16855a0d6d94a82f72fa38b272b9f36101da6b9981cb790cef271d6ba685e"
+      },
+      {
+        "path": "dev.jsonl",
+        "sha256": "e4cd1f6e010b90c16f3eb6753f2ed5aff063ee1286c721ac82539b9969bb81f7"
+      },
+      {
+        "path": "test.jsonl",
+        "sha256": "5e5918446813e1e8b3b4af3b0a0259f22e006f403b26f5446ef2bf5514fb9c88"
+      }
+    ],
+    "fixture_records": 0,
+    "ok": true,
+    "record_count": 418,
+    "split_counts": {
+      "dev": 42,
+      "test": 257,
+      "train": 119
+    },
+    "synthetic_records": 0,
+    "warnings": [
+      "License labels are checked against the supplied allowlist; source accuracy, usage rights, and legal compliance are not verified.",
+      "test.jsonl:81: duplicate normalized prompt within test; first seen at test.jsonl:23"
+    ]
+  },
+  "excluded_prompt_ids": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9
+  ],
+  "fixture": false,
+  "kind": "dataset_admission",
+  "limitations": [
+    "historical public coding baseline; pretraining contamination not excluded",
+    "exact normalized prompt and AST-code checks do not detect semantic paraphrases",
+    "dataset tests are stored separately but are not secret from the public internet",
+    "no reference solution or generated solution was executed during admission"
+  ],
+  "manifest_id": "e2a4fe59c9f13887020792b0ca41cde3b2bd719a537074fcf15159ea61592816",
+  "ok": true,
+  "output_files": {
+    "dev.jsonl": {
+      "records": 42,
+      "role": "sft_records",
+      "sha256": "e4cd1f6e010b90c16f3eb6753f2ed5aff063ee1286c721ac82539b9969bb81f7",
+      "split": "dev"
+    },
+    "quarantine.jsonl": {
+      "records": 2,
+      "role": "quarantine",
+      "sha256": "522c1bc2519821ed7c74bb70e36bcbb41f0a83c9855f14791e4eb9b087ac07e6"
+    },
+    "test.jsonl": {
+      "records": 257,
+      "role": "sft_records",
+      "sha256": "5e5918446813e1e8b3b4af3b0a0259f22e006f403b26f5446ef2bf5514fb9c88",
+      "split": "test"
+    },
+    "train.jsonl": {
+      "records": 119,
+      "role": "sft_records",
+      "sha256": "c7e16855a0d6d94a82f72fa38b272b9f36101da6b9981cb790cef271d6ba685e",
+      "split": "train"
+    },
+    "verifiers/dev.jsonl": {
+      "records": 42,
+      "role": "verifier",
+      "sha256": "4f3bfb8749835c118ae0d46bc473641068567353a08119e762489f0c90793cc2",
+      "split": "dev"
+    },
+    "verifiers/test.jsonl": {
+      "records": 257,
+      "role": "verifier",
+      "sha256": "da97569d84470fdf5b3e34332d11a381e512ebace6359e4cadd9e4221a343aa2",
+      "split": "test"
+    },
+    "verifiers/train.jsonl": {
+      "records": 119,
+      "role": "verifier",
+      "sha256": "c79005cacb656310777a8ca1c87d57998f835df438671b3bb2355a09dd8108ec",
+      "split": "train"
+    }
+  },
+  "protocol": "mbpp-sanitized-official-splits-dedup-v1",
+  "quarantined": [
+    {
+      "reasons": [
+        "normalized_prompt"
+      ],
+      "retained_reference_ids": [
+        104
+      ],
+      "rule": "transitive_component_test_over_dev_over_train",
+      "split": "dev",
+      "task_id": 569
+    },
+    {
+      "reasons": [
+        "ast_code"
+      ],
+      "retained_reference_ids": [
+        591
+      ],
+      "rule": "transitive_component_test_over_dev_over_train",
+      "split": "train",
+      "task_id": 625
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "license": "CC-BY-4.0",
+    "path": "mbpp/sanitized-mbpp.json",
+    "repository": "google-research/google-research",
+    "revision": "f82046ba5aabbbb427dbfd38a254d26bff08b533",
+    "sha256": "ca95deaa9a01ef0a6f439f88bcf0dd3db3563d22f22aad6cae04ebb9a8d8c8e9",
+    "url": "https://raw.githubusercontent.com/google-research/google-research/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/sanitized-mbpp.json"
+  },
+  "source_record_count": 427,
+  "source_split_counts": {
+    "dev": 43,
+    "prompt": 7,
+    "test": 257,
+    "train": 120
+  },
+  "split_counts": {
+    "dev": 42,
+    "test": 257,
+    "train": 119
+  },
+  "synthetic": false,
+  "warnings": [
+    "same-split ast_code duplicate IDs retained: [758, 779]",
+    "same-split normalized_prompt duplicate IDs retained: [71, 141]"
+  ]
+}

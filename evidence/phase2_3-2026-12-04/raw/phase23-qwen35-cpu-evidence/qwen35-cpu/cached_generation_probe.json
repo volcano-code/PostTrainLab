@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "evidence_level": "software_fixture",
+  "pretrained_weights_loaded": false,
+  "synthetic_prompt_tokens": 67,
+  "generated_tokens": 3,
+  "use_cache": true,
+  "cache_class": "DynamicCache",
+  "cache_layer_classes": [
+    "LinearAttentionLayer",
+    "LinearAttentionLayer",
+    "LinearAttentionLayer",
+    "DynamicLayer",
+    "LinearAttentionLayer",
+    "LinearAttentionLayer",
+    "LinearAttentionLayer",
+    "DynamicLayer"
+  ],
+  "maximum_absolute_logit_difference": 1.4901161193847656e-08,
+  "tolerances": {
+    "atol": 1e-05,
+    "rtol": 0.0001
+  },
+  "generated_token_ids": [
+    4,
+    4,
+    4
+  ],
+  "delta_chunk_boundary_crossed": true,
+  "model_quality_evaluated": false
+}

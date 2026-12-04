@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "gpu_gate_cpu_acceptance",
+  "evidence_level": "software_fixture",
+  "ok": true,
+  "cpu_environment_refused_as_expected": true,
+  "lock_metadata_hashes_match": {
+    "lock": true,
+    "input": true,
+    "cpu_lock": true
+  },
+  "locked_package_count": 69,
+  "cpu_kernel_diagnostic_passed": true,
+  "cuda_executed": false,
+  "gpu_compatibility_verified": false,
+  "pretrained_qwen35_validated": false,
+  "model_quality_evaluated": false
+}

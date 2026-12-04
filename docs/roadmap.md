@@ -22,7 +22,7 @@ Phase 2.2 / v0.6.0 实现固定 SFT 偏好采样、真实 Docker 判分和标准
 
 Phase 2.2 云端验收通过：6 个 job、Python 3.11/3.12 各 377 项契约；真实 tiny SFT 2 次更新后独立重载，固定采样 8 个候选经 Docker 得到 4 正 / 4 负与 1 pair，DPO 再执行 2 次更新。16 个策略张量变化、43 个基座及参考张量不变，独立 DPO 重载误差 0、数值阴性 1.0 被拒绝；下游三个磁盘策略完成 9 次生成，6 条有效 Python 实际进入容器执行。129 个原始 JSON/JSONL 文件见 [Phase 2.2 归档](../evidence/phase2_2-2026-12-04/README.md)。
 
-Phase 2.3 / v0.7.0 增加真实 Qwen3.5 缩小混合架构的 SFT→DPO 集成、DeltaNet 实际反传、非重入 checkpoint、67-token 跨分块 cache；69 包 CUDA hash lock、严格 GPU 环境检查和单步完整模型 canary 已接通。新云端路径待 CI 验证。GPU Runner 在 2026-12-04 核查时为空，完整模型实验仍阻断于执行资源。见 [研发说明](gpu_readiness.md)。
+Phase 2.3 / v0.7.0 增加真实 Qwen3.5 缩小混合架构的 SFT→DPO 集成、DeltaNet 实际反传、非重入 checkpoint、67-token 跨分块 cache；69 包 CUDA hash lock、严格 GPU 环境检查和单步完整模型 canary 已接通。云端 7 个 job 全通过，Python 3.11/3.12 各 387 项契约；Qwen3.5 SFT/DPO 两次更新、实际 Docker 6 正 / 2 负、独立重载误差 0、跨块 cache 误差约 1.49e-8。193 个原始 JSON/JSONL 和 10 项独立复核见 [Phase 2.3 归档](../evidence/phase2_3-2026-12-04/README.md)。GPU Runner 在 2026-12-04 核查时为空，完整模型实验仍阻断于执行资源。见 [研发说明](gpu_readiness.md)。
 
 尚未完成的模型验收项：Qwen3.5-2B 预训练权重的 GPU 更新和独立重载、实际显存与成本、真实 base/SFT/DPO/GRPO 分数。因此不将 Phase 1/2 标记为完整模型实验完成，也没有可写入简历的能力提升百分比。多轮工具、新鲜保留集和多训练种子实验仍待实现；微型随机模型的真实优化只证明软件路径。六组未校正的配对统计不能直接解释为整体显著性优势。
 

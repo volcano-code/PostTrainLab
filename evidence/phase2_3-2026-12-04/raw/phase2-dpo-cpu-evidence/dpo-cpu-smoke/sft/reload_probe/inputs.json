@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "kind": "sft_reload_probe",
+  "evidence_level": "software_fixture",
+  "capture_source": "final_in_memory_trained_adapter_before_save",
+  "capture_process_id": 2627,
+  "capture_process_instance": "53f9c4c2bc1b44d6bfa6490d961655bb",
+  "model": {
+    "id": "posttrainlab/tiny-qwen2-dpo-fixture",
+    "revision": "0000000000000000000000000000000000000000",
+    "trust_remote_code": false
+  },
+  "config_sha256": "3a59fedf1885f077e781dccb5b8d7cbc6de7e827b80e26dc072247d93faaacc5",
+  "chat_template_sha256": "afb61ada56b1451528bcde44d0b1804db5d8f5915e62fd53708549593ca9ae95",
+  "enable_thinking": false,
+  "test_data_consumed": false,
+  "context_policy": "first_min(sequence_length_minus_one,256)_training_tokens",
+  "runtime": {
+    "device": "cpu",
+    "dtype": "float32",
+    "attention_implementation": "sdpa",
+    "hub_kernels": false,
+    "use_cache": false,
+    "logits_to_keep": 1,
+    "autocast_bfloat16": false,
+    "float32_matmul_precision": "highest"
+  },
+  "trainable_parameter_sha256": {
+    "base_model.model.model.layers.0.self_attn.q_proj.lora_A.default.weight": "7ef4e36fc365d1fa22fbf1e603401a51777e58329771e3177484eaf1251fc160",
+    "base_model.model.model.layers.0.self_attn.q_proj.lora_B.default.weight": "6e79b0d24e87f79f45a7f2fea129372020ac8b20a75964fef7c03cf52aabc681",
+    "base_model.model.model.layers.0.self_attn.k_proj.lora_A.default.weight": "b901552beb60501008b506df3083b9e1f68a4aa6bcfda936bf353ee33e4b1e85",
+    "base_model.model.model.layers.0.self_attn.k_proj.lora_B.default.weight": "0786c2e53120585147fa15a0c4c9dca081b0b0184149c6a2a20d755208a4b786",
+    "base_model.model.model.layers.0.self_attn.v_proj.lora_A.default.weight": "053d4352b2dd4d6ce398dc43e7c2be38c5d91b4db179cde49eef78730f7d0d34",
+    "base_model.model.model.layers.0.self_attn.v_proj.lora_B.default.weight": "e461d27a7e81aaef18b991aa8c90c44fff5758e4b933f5a0e646a265aedd7992",
+    "base_model.model.model.layers.0.self_attn.o_proj.lora_A.default.weight": "639bc15f4f92809ebcbdb91b3bce4de82fa53020b570933cfbe49c19fe6a512f",
+    "base_model.model.model.layers.0.self_attn.o_proj.lora_B.default.weight": "778d71a2d19e494b74ba8577ac1a35761c2124f560dd85ac377d81e727a372bb",
+    "base_model.model.model.layers.1.self_attn.q_proj.lora_A.default.weight": "5815896f63788ed1857ce0968a26b4c77bb01636ee16b9d19fbb54b8acb480bf",
+    "base_model.model.model.layers.1.self_attn.q_proj.lora_B.default.weight": "bb192176c5ce8482050cc0b7486041b730973545aa5aa1c8e88079269e81e392",
+    "base_model.model.model.layers.1.self_attn.k_proj.lora_A.default.weight": "b148ba48dc4fd13a34e19df27295b2ab70a08e63ee176b29e9540dede5862c90",
+    "base_model.model.model.layers.1.self_attn.k_proj.lora_B.default.weight": "bdda314b4cf016b2576bace6d845322c98808fef8f97e93bd67f08f3f6ecd75e",
+    "base_model.model.model.layers.1.self_attn.v_proj.lora_A.default.weight": "709672b3c99fc188814578e8e395d6c7d8a2b5f774a70054fe256286d02f744b",
+    "base_model.model.model.layers.1.self_attn.v_proj.lora_B.default.weight": "70b85c3dd2fe2da09643805076729d34c646bf920e120570267bfef888015f7c",
+    "base_model.model.model.layers.1.self_attn.o_proj.lora_A.default.weight": "9d1785327dfe923e5b936b94584f3cd4cfad2f881e597696b0da30d848509c72",
+    "base_model.model.model.layers.1.self_attn.o_proj.lora_B.default.weight": "df22cbd79d317ae2f914a1dba0ff3551adb470d11f7a435f9b9db70cad00b424"
+  },
+  "trainable_parameter_identity": "994129ea07ccb824a05ea166199a0d5894df755514008dd7f05ea4bc5eb2d726",
+  "trainable_parameter_metadata": {
+    "base_model.model.model.layers.0.self_attn.q_proj.lora_A.default.weight": {
+      "shape": [
+        4,
+        32
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.0.self_attn.q_proj.lora_B.default.weight": {
+      "shape": [
+        32,
+        4
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.0.self_attn.k_proj.lora_A.default.weight": {
+      "shape": [
+        4,
+        32
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.0.self_attn.k_proj.lora_B.default.weight": {
+      "shape": [
+        16,
+        4
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.0.self_attn.v_proj.lora_A.default.weight": {
+      "shape": [
+        4,
+        32
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.0.self_attn.v_proj.lora_B.default.weight": {
+      "shape": [
+        16,
+        4
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.0.self_attn.o_proj.lora_A.default.weight": {
+      "shape": [
+        4,
+        32
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.0.self_attn.o_proj.lora_B.default.weight": {
+      "shape": [
+        32,
+        4
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.1.self_attn.q_proj.lora_A.default.weight": {
+      "shape": [
+        4,
+        32
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.1.self_attn.q_proj.lora_B.default.weight": {
+      "shape": [
+        32,
+        4
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.1.self_attn.k_proj.lora_A.default.weight": {
+      "shape": [
+        4,
+        32
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.1.self_attn.k_proj.lora_B.default.weight": {
+      "shape": [
+        16,
+        4
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.1.self_attn.v_proj.lora_A.default.weight": {
+      "shape": [
+        4,
+        32
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.1.self_attn.v_proj.lora_B.default.weight": {
+      "shape": [
+        16,
+        4
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.1.self_attn.o_proj.lora_A.default.weight": {
+      "shape": [
+        4,
+        32
+      ],
+      "dtype": "torch.float32"
+    },
+    "base_model.model.model.layers.1.self_attn.o_proj.lora_B.default.weight": {
+      "shape": [
+        32,
+        4
+      ],
+      "dtype": "torch.float32"
+    }
+  },
+  "probes": [
+    {
+      "tensor_key": "probe_0",
+      "sample_id": "fixture-sft-train-1",
+      "split": "train",
+      "input_ids": [
+        2,
+        1,
+        4,
+        5
+      ],
+      "attention_mask": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "source_sequence_length": 5,
+      "target_token_id": 3,
+      "vocab_size": 7,
+      "logit_token_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  ]
+}

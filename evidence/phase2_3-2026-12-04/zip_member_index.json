@@ -1,0 +1,1216 @@
+{
+  "phase2-grpo-cpu-evidence": {
+    "id": 15839655209,
+    "name": "phase2-grpo-cpu-evidence",
+    "zip_sha256": "f177f960795ad94d27ca88f86a6ce8565715191c57974ef83fec922e26caeecd",
+    "zip_bytes": 47001,
+    "files": [
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/smoke_result.json",
+        "sha256": "f6a9219cf351e958a20f82835369475f97df3732be6a2309403c378a3dbfd3ea",
+        "bytes": 10356,
+        "artifact_member": "grpo-cpu-smoke/smoke_result.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/reload_verification.json",
+        "sha256": "b6f045c5ab77260cb9e9ea7b98d27e19ee26f6686ef76c059211e0c6362e6541",
+        "bytes": 2383,
+        "artifact_member": "grpo-cpu-smoke/reload_verification.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/negative_reload_verification.json",
+        "sha256": "c6049285303f7650286f1235fa85f1f9e84acbe17552c83ae4f8d7aec2c3e421",
+        "bytes": 2486,
+        "artifact_member": "grpo-cpu-smoke/negative_reload_verification.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/grpo_result.json",
+        "sha256": "cf0657a799d12e0cb2d64262be1c8b8093d3340bd3a732dc5cb58319e5d203ee",
+        "bytes": 26863,
+        "artifact_member": "grpo-cpu-smoke/training/grpo_result.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/loss_forwards.jsonl",
+        "sha256": "11bf98dc97c6850b8fbc2cf754209e9243f2b2b4eee8e8ec93392981ac048527",
+        "bytes": 1272,
+        "artifact_member": "grpo-cpu-smoke/training/loss_forwards.jsonl"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/reload_probe/inputs.json",
+        "sha256": "1902a792bac62d72c36f43b50bb44318137bf660ff6f08dc6e0f9959139c32fd",
+        "bytes": 6811,
+        "artifact_member": "grpo-cpu-smoke/training/reload_probe/inputs.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/rewards.jsonl",
+        "sha256": "c1216f6fca9c0fc0d7a419d8a02ae0a7b7fb604811f81e9679609187db301b8c",
+        "bytes": 34950,
+        "artifact_member": "grpo-cpu-smoke/training/rewards.jsonl"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/rollouts.jsonl",
+        "sha256": "377e0d3b5e2848b8c2fbac2b23227fe2f1d9518e447d4afd8e935e653c5dcd6f",
+        "bytes": 11365,
+        "artifact_member": "grpo-cpu-smoke/training/rollouts.jsonl"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/rl_bundle/rl_manifest.json",
+        "sha256": "f5c049b1e13c538a8e3ce3e3f0bf385767f5098e862898d740fc78dcbcc4457f",
+        "bytes": 2962,
+        "artifact_member": "grpo-cpu-smoke/rl_bundle/rl_manifest.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/base_evaluation/evaluation_manifest.json",
+        "sha256": "32e6a70633275611e7ca8aa65c43dcaf3ca143848bae7447fcf722987d71f52b",
+        "bytes": 7288,
+        "artifact_member": "grpo-generation-cpu-smoke/base_evaluation/evaluation_manifest.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/base_evaluation/results.jsonl",
+        "sha256": "9b9466e626c1aac328afb85b0a280ef4b8e0bccb5308e02fbe7a2b025691eb76",
+        "bytes": 2984,
+        "artifact_member": "grpo-generation-cpu-smoke/base_evaluation/results.jsonl"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/base_generation/generation_manifest.json",
+        "sha256": "6d67b11754a0af4b6f7cffab250e644b374d1575c6b92fedbc1b76265bf44c60",
+        "bytes": 8222,
+        "artifact_member": "grpo-generation-cpu-smoke/base_generation/generation_manifest.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/base_generation/predictions.jsonl",
+        "sha256": "1fea852964f76822c5182e798b184f714ef682dcb2dcde7cf6fa839ab8cacf81",
+        "bytes": 3965,
+        "artifact_member": "grpo-generation-cpu-smoke/base_generation/predictions.jsonl"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/comparison.json",
+        "sha256": "56e0d20a7b0ccb10b83dbcca8e05e8fc2d8402910fc91925f122612565276663",
+        "bytes": 2395,
+        "artifact_member": "grpo-generation-cpu-smoke/comparison.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/eval_bundle/bundle_manifest.json",
+        "sha256": "bb344f474d3b78bbc9a3878a4158613d42dec508807b01d429c2902167951e46",
+        "bytes": 2583,
+        "artifact_member": "grpo-generation-cpu-smoke/eval_bundle/bundle_manifest.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/eval_bundle/verifiers.jsonl",
+        "sha256": "cfd29cbfba250e865baa95c1327987405e102a8c083c99e43c334bca6b1ac29c",
+        "bytes": 510,
+        "artifact_member": "grpo-generation-cpu-smoke/eval_bundle/verifiers.jsonl"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/eval_bundle/public_tasks.jsonl",
+        "sha256": "043fec7a95c60c15b8166304721c88f473814e4d50ecdd4eb7ff7c14953ecf76",
+        "bytes": 1468,
+        "artifact_member": "grpo-generation-cpu-smoke/eval_bundle/public_tasks.jsonl"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/generation_config.json",
+        "sha256": "a2948a25e65fb223056f0545728e2e5861755abe444099c766ab78091679548c",
+        "bytes": 395,
+        "artifact_member": "grpo-generation-cpu-smoke/generation_config.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/grpo_evaluation/evaluation_manifest.json",
+        "sha256": "97a6c64152fd5f65666f83a4b2b64e2264294b54e85a705ca33981f5f891fa1d",
+        "bytes": 7468,
+        "artifact_member": "grpo-generation-cpu-smoke/grpo_evaluation/evaluation_manifest.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/grpo_evaluation/results.jsonl",
+        "sha256": "ca167f5d619fced41aa377082540cff1e594c0dde90a4f9e60fcc6a817fc600a",
+        "bytes": 3027,
+        "artifact_member": "grpo-generation-cpu-smoke/grpo_evaluation/results.jsonl"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/grpo_generation/generation_manifest.json",
+        "sha256": "9fd034ec220a9a5c43cb90b8bcf3302d329e56cb8eb623f2cd2e383234f6b68b",
+        "bytes": 10935,
+        "artifact_member": "grpo-generation-cpu-smoke/grpo_generation/generation_manifest.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/grpo_generation/predictions.jsonl",
+        "sha256": "41e002b6e741681bddf08090a7d516f4d709e29e367f7939a86fba0662576aa5",
+        "bytes": 4064,
+        "artifact_member": "grpo-generation-cpu-smoke/grpo_generation/predictions.jsonl"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/rejected_reload_report.json",
+        "sha256": "199994e51a167f1f30b6aa07579256ef33be01a74dbc10a480e4a2dba06987fc",
+        "bytes": 631,
+        "artifact_member": "grpo-generation-cpu-smoke/rejected_reload_report.json"
+      },
+      {
+        "path": "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/smoke_result.json",
+        "sha256": "3585305dae11ae5dacbbdd51c45a42ce98585a2a0868e0e149c0542706c8164a",
+        "bytes": 2889,
+        "artifact_member": "grpo-generation-cpu-smoke/smoke_result.json"
+      }
+    ]
+  },
+  "phase0-python-3.11": {
+    "id": 15839495274,
+    "name": "phase0-python-3.11",
+    "zip_sha256": "dd89bef351813303d8c4e816c996c5d594abfe20e926f4f02cfdefe78ab710ee",
+    "zip_bytes": 11509,
+    "files": [
+      {
+        "path": "raw/phase0-python-3.11/phase0-report.json",
+        "sha256": "fe5003634f2d94720a026c5572ad2ef49440912ee5feddc06c8f56be6766d8ca",
+        "bytes": 65681,
+        "artifact_member": "phase0-report.json"
+      }
+    ]
+  },
+  "phase0-python-3.12": {
+    "id": 15839271282,
+    "name": "phase0-python-3.12",
+    "zip_sha256": "aaf96ac617b6e7c0f599533594c42580a10c15f317f1775d2fa4017112bef024",
+    "zip_bytes": 11508,
+    "files": [
+      {
+        "path": "raw/phase0-python-3.12/phase0-report.json",
+        "sha256": "74d9892bd42a1a77d6e90b44bec51f61f5a354f4498145ed5946cd6dec93bde3",
+        "bytes": 65682,
+        "artifact_member": "phase0-report.json"
+      }
+    ]
+  },
+  "phase1-cpu-evidence": {
+    "id": 15838886684,
+    "name": "phase1-cpu-evidence",
+    "zip_sha256": "b66f6fbbd174a8f6ca92cb69c8ea190a110b491c2723e84073e73d2433998cdb",
+    "zip_bytes": 25776,
+    "files": [
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/training-doctor.json",
+        "sha256": "49400bb44ec43f25bc71eabf5285253da3d632a162f9ce9158a103ae1a3f2786",
+        "bytes": 619,
+        "artifact_member": "outputs/training-doctor.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/sft-preflight.json",
+        "sha256": "1a197cb1be1b6f432f2304d81c06840f64c446ee8f23d68c75bd6e9818dc10a1",
+        "bytes": 4138,
+        "artifact_member": "outputs/sft-preflight.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/experiment-preflight.json",
+        "sha256": "c96fa2a3099cddc335c49d87ac7410b32ecca656901a71323f5152f4d72ef85c",
+        "bytes": 2833,
+        "artifact_member": "outputs/experiment-preflight.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/source-fetch.json",
+        "sha256": "91ea86e391ed5485738e3fdb076af8949da6e538fcaca71167c40f4b4395a22f",
+        "bytes": 178,
+        "artifact_member": "outputs/source-fetch.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/grpo-experiment-preflight.json",
+        "sha256": "90c20f93cbe6bbd1f4992baa6b1bed46d783c645e7056735ad9b7f981f00779f",
+        "bytes": 7303,
+        "artifact_member": "outputs/grpo-experiment-preflight.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/posttrain-experiment-preflight.json",
+        "sha256": "f20dc908d4c37882431cbf0f909334afdb644e0efb3d9fb3ff35452d5b41e219",
+        "bytes": 7842,
+        "artifact_member": "outputs/posttrain-experiment-preflight.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/sft-cpu-smoke/smoke_result.json",
+        "sha256": "025d7ac4c63db4e86d7c309629f1280249532203942b5aa05f0ca9c65eabca34",
+        "bytes": 1673,
+        "artifact_member": "outputs/sft-cpu-smoke/smoke_result.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/sft-cpu-smoke/reload_verification.json",
+        "sha256": "53f44da600cb2ef8eba918eaf6b333f30eb2af23b57cd1a19da4b25fdde4a0dd",
+        "bytes": 2605,
+        "artifact_member": "outputs/sft-cpu-smoke/reload_verification.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/sft-cpu-smoke/negative_reload_verification.json",
+        "sha256": "f6ccd64643eb2e0ca82ceb8ddea2c1bfb392ec2be48df20c88ca5ddb9dfea51b",
+        "bytes": 2708,
+        "artifact_member": "outputs/sft-cpu-smoke/negative_reload_verification.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/sft-cpu-smoke/training/sft_result.json",
+        "sha256": "4914c4f27be3858ee62551f4b1a66d61e769c68c334ecdc33fa891b2db244a48",
+        "bytes": 11738,
+        "artifact_member": "outputs/sft-cpu-smoke/training/sft_result.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/generation-cpu-smoke/smoke_result.json",
+        "sha256": "92ddaae764fec1c42f6e33854867b3aea3c3c873fe7d103f4b28f8d5779db74e",
+        "bytes": 1803,
+        "artifact_member": "outputs/generation-cpu-smoke/smoke_result.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/generation-cpu-smoke/first/generation_manifest.json",
+        "sha256": "04b54cd1f9ea1aff865632f07308f23bb37663e2dbf25b4495602be70e081efc",
+        "bytes": 8090,
+        "artifact_member": "outputs/generation-cpu-smoke/first/generation_manifest.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/qwen35-tokenizer/tokenizer_result.json",
+        "sha256": "660bb59ae98368b755b5f69331ee54c0dde7367f2744109767e90a4060cb9bc0",
+        "bytes": 5158,
+        "artifact_member": "outputs/qwen35-tokenizer/tokenizer_result.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/outputs/qwen35-generation-metadata.json",
+        "sha256": "b009b69f0bf0500e59d03ee646ee2d8050c73a074861ca65a5f092737f6d3ee9",
+        "bytes": 6769,
+        "artifact_member": "outputs/qwen35-generation-metadata.json"
+      },
+      {
+        "path": "raw/phase1-cpu-evidence/datasets/mbpp_sanitized_v1/admission_manifest.json",
+        "sha256": "97c63e2fdcc6b480d8784bb4d4528931e4047316e2f172ade3de7f5a07a953c1",
+        "bytes": 4976,
+        "artifact_member": "datasets/mbpp_sanitized_v1/admission_manifest.json"
+      }
+    ]
+  },
+  "phase23-qwen35-cpu-evidence": {
+    "id": 15838501721,
+    "name": "phase23-qwen35-cpu-evidence",
+    "zip_sha256": "844fe00563acd157f5217b4c34cb16cce5b25023024cd462cfd3ed6db56cb1b2",
+    "zip_bytes": 547429,
+    "files": [
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/gpu-gate-cpu/cpu_kernel.json",
+        "sha256": "1d192383e6daca1d4642807a4070fbe9966fecbb893d16214c90612092898887",
+        "bytes": 960,
+        "artifact_member": "gpu-gate-cpu/cpu_kernel.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/gpu-gate-cpu/acceptance.json",
+        "sha256": "0f9b9b46ad2ac5868ac4702df18a47ac1a0d0977111ec8763bd0c54aeba88d99",
+        "bytes": 472,
+        "artifact_member": "gpu-gate-cpu/acceptance.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/gpu-gate-cpu/environment_refusal.json",
+        "sha256": "ae90dbcd608514afb62b5d2a6f3070b494de54e06cddbd1b91a59d8877be1346",
+        "bytes": 4177,
+        "artifact_member": "gpu-gate-cpu/environment_refusal.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/cached_generation_probe.json",
+        "sha256": "c7a20a61d7bc5fbc81606e8943796c1a2582f107b252314ffec2c71829067f88",
+        "bytes": 698,
+        "artifact_member": "qwen35-cpu/cached_generation_probe.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/dpo_architecture_probe.json",
+        "sha256": "95031ed76b878496e23845279a000172c4c07e14e8a9abdcd44925e4def436b2",
+        "bytes": 3148,
+        "artifact_member": "qwen35-cpu/dpo_architecture_probe.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/fixture_base/config.json",
+        "sha256": "551e8dd35d7ea306103de6cd05ec60a965d6c10bf86c797f0b15a4d56c25bfe6",
+        "bytes": 1156,
+        "artifact_member": "qwen35-cpu/fixture_base/config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/fixture_base/generation_config.json",
+        "sha256": "d833d6475b6b8a1a8dde36add6b97583d7961bfcec3a56c53b57e7bdab08869c",
+        "bytes": 217,
+        "artifact_member": "qwen35-cpu/fixture_base/generation_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/fixture_base/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "qwen35-cpu/fixture_base/tokenizer.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/fixture_base/tokenizer_config.json",
+        "sha256": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1",
+        "bytes": 274,
+        "artifact_member": "qwen35-cpu/fixture_base/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/fixture_config.json",
+        "sha256": "de79a35ea2ea3cbd75971035896aaf54ca9cac6b0f789a7c941c11b758a02a63",
+        "bytes": 756,
+        "artifact_member": "qwen35-cpu/fixture_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_probe_training/checkpoint-2/adapter_config.json",
+        "sha256": "f6667bc7f8ff696551c062da0763faf901dc127577867747b79c5484932e5f33",
+        "bytes": 1203,
+        "artifact_member": "qwen35-cpu/negative_probe_training/checkpoint-2/adapter_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_probe_training/checkpoint-2/ref/adapter_config.json",
+        "sha256": "f6667bc7f8ff696551c062da0763faf901dc127577867747b79c5484932e5f33",
+        "bytes": 1203,
+        "artifact_member": "qwen35-cpu/negative_probe_training/checkpoint-2/ref/adapter_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_probe_training/checkpoint-2/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "qwen35-cpu/negative_probe_training/checkpoint-2/tokenizer.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_probe_training/checkpoint-2/tokenizer_config.json",
+        "sha256": "ea4edce1ec9fae01b0584335839c9aadd288c524b97d34f34897c437ec431b2d",
+        "bytes": 322,
+        "artifact_member": "qwen35-cpu/negative_probe_training/checkpoint-2/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_probe_training/checkpoint-2/trainer_state.json",
+        "sha256": "a2163b6f26ee428c225ed37277dfadb21375e0de94ac34314fec70b2fcc3d9b7",
+        "bytes": 1904,
+        "artifact_member": "qwen35-cpu/negative_probe_training/checkpoint-2/trainer_state.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_probe_training/consumed_pairs.jsonl",
+        "sha256": "8234a37ca073a6051a9f1abd7e3445e8383bd994d91e38ccf29f47a3e35a4a62",
+        "bytes": 1054,
+        "artifact_member": "qwen35-cpu/negative_probe_training/consumed_pairs.jsonl"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_probe_training/dpo_result.json",
+        "sha256": "31a5bab8d7091cab00e425b7b04001babccd027719f210ec2ddb5ebdf8e46a79",
+        "bytes": 90695,
+        "artifact_member": "qwen35-cpu/negative_probe_training/dpo_result.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_probe_training/loss_forwards.jsonl",
+        "sha256": "5a77dfd9bf2b5c30292c5cc99fbbee13d3b046fd2f539b3b65369e5d4ca9ecf6",
+        "bytes": 1016,
+        "artifact_member": "qwen35-cpu/negative_probe_training/loss_forwards.jsonl"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_probe_training/model/adapter_config.json",
+        "sha256": "f6667bc7f8ff696551c062da0763faf901dc127577867747b79c5484932e5f33",
+        "bytes": 1203,
+        "artifact_member": "qwen35-cpu/negative_probe_training/model/adapter_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_probe_training/model/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "qwen35-cpu/negative_probe_training/model/tokenizer.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_probe_training/model/tokenizer_config.json",
+        "sha256": "ea4edce1ec9fae01b0584335839c9aadd288c524b97d34f34897c437ec431b2d",
+        "bytes": 322,
+        "artifact_member": "qwen35-cpu/negative_probe_training/model/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_probe_training/reload_probe/inputs.json",
+        "sha256": "676096479780cc363150eb5478ab5437b6398842547aa6c943796c2463e648d4",
+        "bytes": 6940,
+        "artifact_member": "qwen35-cpu/negative_probe_training/reload_probe/inputs.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_probe_training/trainer_state.json",
+        "sha256": "17fa96dbcfacbac98d038c98dd92041ac5f104f1a35dd5d987a2273b6a961513",
+        "bytes": 2133,
+        "artifact_member": "qwen35-cpu/negative_probe_training/trainer_state.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/negative_reload_verification.json",
+        "sha256": "a8c184fdc642b9a61e3b0bd4c154504097e8827299593728ed8f33b3702a5b5c",
+        "bytes": 2533,
+        "artifact_member": "qwen35-cpu/negative_reload_verification.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/preference_config.json",
+        "sha256": "8ccd185722a75f3a7c048f78a341cb184981b5070e91b7f809400daed0b1ce63",
+        "bytes": 506,
+        "artifact_member": "qwen35-cpu/preference_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/preferences/candidates.jsonl",
+        "sha256": "bfa578ce3e36cb83d508158f30922aef6bb9423b390e6fd47f4818332d8def70",
+        "bytes": 9314,
+        "artifact_member": "qwen35-cpu/preferences/candidates.jsonl"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/preferences/pairs.jsonl",
+        "sha256": "edb6cffeb822a54505f1b81304f005c1bf1e4c3d987ee7323203ea35c5d5942e",
+        "bytes": 912,
+        "artifact_member": "qwen35-cpu/preferences/pairs.jsonl"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/preferences/preference_manifest.json",
+        "sha256": "8be4a2bbf1b5c85dcda5a8e8d77b4c1ce17076245c1976958a9bbfd797b6d842",
+        "bytes": 19107,
+        "artifact_member": "qwen35-cpu/preferences/preference_manifest.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/preferences/public_tasks.jsonl",
+        "sha256": "ef2c9d3421d5dea1f1a80a5b4a040147271fe091dee9aadea9ab3eebe3967a30",
+        "bytes": 507,
+        "artifact_member": "qwen35-cpu/preferences/public_tasks.jsonl"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/preferences/rewards.jsonl",
+        "sha256": "69111be41c5f981bc0b7788f9706c9667764094f594dbfcad05b8c44c85c9bc5",
+        "bytes": 21570,
+        "artifact_member": "qwen35-cpu/preferences/rewards.jsonl"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/preferences/source_rl_manifest.json",
+        "sha256": "f5c049b1e13c538a8e3ce3e3f0bf385767f5098e862898d740fc78dcbcc4457f",
+        "bytes": 2962,
+        "artifact_member": "qwen35-cpu/preferences/source_rl_manifest.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/reload_verification.json",
+        "sha256": "e841621ff56d74157ae0c1f07e82d7009add30f174c6b44b0d27fcccc63d417a",
+        "bytes": 2430,
+        "artifact_member": "qwen35-cpu/reload_verification.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/rl_bundle/public_tasks.jsonl",
+        "sha256": "ef2c9d3421d5dea1f1a80a5b4a040147271fe091dee9aadea9ab3eebe3967a30",
+        "bytes": 507,
+        "artifact_member": "qwen35-cpu/rl_bundle/public_tasks.jsonl"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/rl_bundle/rl_manifest.json",
+        "sha256": "f5c049b1e13c538a8e3ce3e3f0bf385767f5098e862898d740fc78dcbcc4457f",
+        "bytes": 2962,
+        "artifact_member": "qwen35-cpu/rl_bundle/rl_manifest.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/rl_bundle/verifiers.jsonl",
+        "sha256": "4e09b61c1113537c6adf148fd9874b7e59dd8d0fc850dd8df35e26d468838015",
+        "bytes": 169,
+        "artifact_member": "qwen35-cpu/rl_bundle/verifiers.jsonl"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft/checkpoint-2/adapter_config.json",
+        "sha256": "f6667bc7f8ff696551c062da0763faf901dc127577867747b79c5484932e5f33",
+        "bytes": 1203,
+        "artifact_member": "qwen35-cpu/sft/checkpoint-2/adapter_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft/checkpoint-2/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "qwen35-cpu/sft/checkpoint-2/tokenizer.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft/checkpoint-2/tokenizer_config.json",
+        "sha256": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1",
+        "bytes": 274,
+        "artifact_member": "qwen35-cpu/sft/checkpoint-2/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft/checkpoint-2/trainer_state.json",
+        "sha256": "63624a098e7d41399e0f9b6f4a3fa0d60736b2249813cbbc2ddf732394468274",
+        "bytes": 1251,
+        "artifact_member": "qwen35-cpu/sft/checkpoint-2/trainer_state.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft/model/adapter_config.json",
+        "sha256": "f6667bc7f8ff696551c062da0763faf901dc127577867747b79c5484932e5f33",
+        "bytes": 1203,
+        "artifact_member": "qwen35-cpu/sft/model/adapter_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft/model/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "qwen35-cpu/sft/model/tokenizer.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft/model/tokenizer_config.json",
+        "sha256": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1",
+        "bytes": 274,
+        "artifact_member": "qwen35-cpu/sft/model/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft/reload_probe/inputs.json",
+        "sha256": "ec359b20bd94915cb46f871f6974f603bfaf43aa4377e4993d9c7f14e828d942",
+        "bytes": 6641,
+        "artifact_member": "qwen35-cpu/sft/reload_probe/inputs.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft/reload_verification.json",
+        "sha256": "a32f98e884e0f8ecfd239150100497d4f4ce65f1f11c73715e7d49deda0c034a",
+        "bytes": 2385,
+        "artifact_member": "qwen35-cpu/sft/reload_verification.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft/sft_result.json",
+        "sha256": "800696dbf64683c074079039b29ab3511d93a22cece4884ba249726a718c4857",
+        "bytes": 11680,
+        "artifact_member": "qwen35-cpu/sft/sft_result.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft/trainer_state.json",
+        "sha256": "11a67995ebfa4758f408bb61fa6645e2041c9f41a7df45f16797d2fab4cf9c09",
+        "bytes": 1794,
+        "artifact_member": "qwen35-cpu/sft/trainer_state.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft_architecture_probe.json",
+        "sha256": "6531cb06f27e2d70c916f1e95fa5785cdd37f6e348d3ac00aaa547ceb190006f",
+        "bytes": 3138,
+        "artifact_member": "qwen35-cpu/sft_architecture_probe.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft_config.json",
+        "sha256": "044f80bd474f62c59a614b3ed6eac5a80eee41693d0df4b2733e50e60d387cf7",
+        "bytes": 645,
+        "artifact_member": "qwen35-cpu/sft_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft_inputs/train.jsonl",
+        "sha256": "5fcd4db085cfb947215ee5107caa9a763635781bbdc1b7a4e4c49bdaa970939f",
+        "bytes": 332,
+        "artifact_member": "qwen35-cpu/sft_inputs/train.jsonl"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/sft_inputs/dev.jsonl",
+        "sha256": "fb2aedbc4e977b4f4d2401d75a2dd8c0ea8c914d01f6c8193d37d2fb9dc650a1",
+        "bytes": 337,
+        "artifact_member": "qwen35-cpu/sft_inputs/dev.jsonl"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/smoke_result.json",
+        "sha256": "c9934390cda87847a3b5501a4f16511dcb3b6b344c3b3b8479ed5911f97de65d",
+        "bytes": 1974,
+        "artifact_member": "qwen35-cpu/smoke_result.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/training/checkpoint-2/adapter_config.json",
+        "sha256": "f6667bc7f8ff696551c062da0763faf901dc127577867747b79c5484932e5f33",
+        "bytes": 1203,
+        "artifact_member": "qwen35-cpu/training/checkpoint-2/adapter_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/training/checkpoint-2/ref/adapter_config.json",
+        "sha256": "f6667bc7f8ff696551c062da0763faf901dc127577867747b79c5484932e5f33",
+        "bytes": 1203,
+        "artifact_member": "qwen35-cpu/training/checkpoint-2/ref/adapter_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/training/checkpoint-2/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "qwen35-cpu/training/checkpoint-2/tokenizer.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/training/checkpoint-2/tokenizer_config.json",
+        "sha256": "ea4edce1ec9fae01b0584335839c9aadd288c524b97d34f34897c437ec431b2d",
+        "bytes": 322,
+        "artifact_member": "qwen35-cpu/training/checkpoint-2/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/training/checkpoint-2/trainer_state.json",
+        "sha256": "a2163b6f26ee428c225ed37277dfadb21375e0de94ac34314fec70b2fcc3d9b7",
+        "bytes": 1904,
+        "artifact_member": "qwen35-cpu/training/checkpoint-2/trainer_state.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/training/consumed_pairs.jsonl",
+        "sha256": "8234a37ca073a6051a9f1abd7e3445e8383bd994d91e38ccf29f47a3e35a4a62",
+        "bytes": 1054,
+        "artifact_member": "qwen35-cpu/training/consumed_pairs.jsonl"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/training/dpo_result.json",
+        "sha256": "f018cb623841d8234a85194718114323c32c9c71e3efdfdc3928a3c05722c37e",
+        "bytes": 90695,
+        "artifact_member": "qwen35-cpu/training/dpo_result.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/training/loss_forwards.jsonl",
+        "sha256": "5a77dfd9bf2b5c30292c5cc99fbbee13d3b046fd2f539b3b65369e5d4ca9ecf6",
+        "bytes": 1016,
+        "artifact_member": "qwen35-cpu/training/loss_forwards.jsonl"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/training/model/adapter_config.json",
+        "sha256": "f6667bc7f8ff696551c062da0763faf901dc127577867747b79c5484932e5f33",
+        "bytes": 1203,
+        "artifact_member": "qwen35-cpu/training/model/adapter_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/training/model/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "qwen35-cpu/training/model/tokenizer.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/training/model/tokenizer_config.json",
+        "sha256": "ea4edce1ec9fae01b0584335839c9aadd288c524b97d34f34897c437ec431b2d",
+        "bytes": 322,
+        "artifact_member": "qwen35-cpu/training/model/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/training/reload_probe/inputs.json",
+        "sha256": "676096479780cc363150eb5478ab5437b6398842547aa6c943796c2463e648d4",
+        "bytes": 6940,
+        "artifact_member": "qwen35-cpu/training/reload_probe/inputs.json"
+      },
+      {
+        "path": "raw/phase23-qwen35-cpu-evidence/qwen35-cpu/training/trainer_state.json",
+        "sha256": "17fa96dbcfacbac98d038c98dd92041ac5f104f1a35dd5d987a2273b6a961513",
+        "bytes": 2133,
+        "artifact_member": "qwen35-cpu/training/trainer_state.json"
+      }
+    ]
+  },
+  "phase2-dpo-cpu-evidence": {
+    "id": 15838456722,
+    "name": "phase2-dpo-cpu-evidence",
+    "zip_sha256": "413ec35413d8134f737b74061ca1fe7bd2cd39bd79c2227fa9df58fc88c0eb22",
+    "zip_bytes": 105399,
+    "files": [
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/fixture_base/config.json",
+        "sha256": "0957fbb7b0644f590905c6237c141563b7cfc081a1c91f1af5d45ced522de835",
+        "bytes": 774,
+        "artifact_member": "dpo-cpu-smoke/fixture_base/config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/fixture_base/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "dpo-cpu-smoke/fixture_base/tokenizer.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/fixture_base/generation_config.json",
+        "sha256": "d833d6475b6b8a1a8dde36add6b97583d7961bfcec3a56c53b57e7bdab08869c",
+        "bytes": 217,
+        "artifact_member": "dpo-cpu-smoke/fixture_base/generation_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/fixture_base/tokenizer_config.json",
+        "sha256": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1",
+        "bytes": 274,
+        "artifact_member": "dpo-cpu-smoke/fixture_base/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/fixture_config.json",
+        "sha256": "0516240ced3bcf71fad87f242076746f40b9baaa61bc1507436151d22f6ce5a5",
+        "bytes": 755,
+        "artifact_member": "dpo-cpu-smoke/fixture_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/checkpoint-2/adapter_config.json",
+        "sha256": "3706bdf20e6133447da031b26850f3f16046c0e70c319c246a7b50c20e823db5",
+        "bytes": 1206,
+        "artifact_member": "dpo-cpu-smoke/negative_probe_training/checkpoint-2/adapter_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/checkpoint-2/ref/adapter_config.json",
+        "sha256": "3706bdf20e6133447da031b26850f3f16046c0e70c319c246a7b50c20e823db5",
+        "bytes": 1206,
+        "artifact_member": "dpo-cpu-smoke/negative_probe_training/checkpoint-2/ref/adapter_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/checkpoint-2/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "dpo-cpu-smoke/negative_probe_training/checkpoint-2/tokenizer.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/checkpoint-2/tokenizer_config.json",
+        "sha256": "ea4edce1ec9fae01b0584335839c9aadd288c524b97d34f34897c437ec431b2d",
+        "bytes": 322,
+        "artifact_member": "dpo-cpu-smoke/negative_probe_training/checkpoint-2/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/checkpoint-2/trainer_state.json",
+        "sha256": "12f9317fe18f81adbb0fe549d8973c52cf6a8cb38da9fa0588311c5287deeb38",
+        "bytes": 1904,
+        "artifact_member": "dpo-cpu-smoke/negative_probe_training/checkpoint-2/trainer_state.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/consumed_pairs.jsonl",
+        "sha256": "213637e6d276630fc78bcfb13cda0cd4963f79c8a84cd28312aed21abd889689",
+        "bytes": 1054,
+        "artifact_member": "dpo-cpu-smoke/negative_probe_training/consumed_pairs.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/dpo_result.json",
+        "sha256": "4c3a2acc0d8ce868b09f96eaab187ccb88b0208b6b23a790226bd1757bb71277",
+        "bytes": 47229,
+        "artifact_member": "dpo-cpu-smoke/negative_probe_training/dpo_result.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/loss_forwards.jsonl",
+        "sha256": "edaceb224bd67d6696daae58e4a62f51fae29ea080f045c35bab267ae0b8c13e",
+        "bytes": 1019,
+        "artifact_member": "dpo-cpu-smoke/negative_probe_training/loss_forwards.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/model/adapter_config.json",
+        "sha256": "3706bdf20e6133447da031b26850f3f16046c0e70c319c246a7b50c20e823db5",
+        "bytes": 1206,
+        "artifact_member": "dpo-cpu-smoke/negative_probe_training/model/adapter_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/model/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "dpo-cpu-smoke/negative_probe_training/model/tokenizer.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/model/tokenizer_config.json",
+        "sha256": "ea4edce1ec9fae01b0584335839c9aadd288c524b97d34f34897c437ec431b2d",
+        "bytes": 322,
+        "artifact_member": "dpo-cpu-smoke/negative_probe_training/model/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/reload_probe/inputs.json",
+        "sha256": "ac0f0bd0ab6cce00eed75400e0bfd4bdc700c4d5a38eedbe064a03f76a8731dc",
+        "bytes": 6938,
+        "artifact_member": "dpo-cpu-smoke/negative_probe_training/reload_probe/inputs.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_probe_training/trainer_state.json",
+        "sha256": "f6757f399a4d5e8e57f43345e9403283024f3b516f8c3611c11dbfbff91957f9",
+        "bytes": 2136,
+        "artifact_member": "dpo-cpu-smoke/negative_probe_training/trainer_state.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/negative_reload_verification.json",
+        "sha256": "15a9015cffdbb8c99afa789bfb00ae64c6403bb636883cfd4d0dc836dda60741",
+        "bytes": 2531,
+        "artifact_member": "dpo-cpu-smoke/negative_reload_verification.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preference_config.json",
+        "sha256": "c69cd7c87902a0c6c1b0f7588821dcee0ea7658f8a034826f90500dd224e26bb",
+        "bytes": 504,
+        "artifact_member": "dpo-cpu-smoke/preference_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preferences/candidates.jsonl",
+        "sha256": "60d5c4bff910628647fa78d0f88a772917fe6e040671343c1f0ae09f529fc25c",
+        "bytes": 9339,
+        "artifact_member": "dpo-cpu-smoke/preferences/candidates.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preferences/pairs.jsonl",
+        "sha256": "85fe103aeca17cebf9157411fda47303e278fca108b6f5ffcddd3d10c59aef02",
+        "bytes": 912,
+        "artifact_member": "dpo-cpu-smoke/preferences/pairs.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preferences/preference_manifest.json",
+        "sha256": "4a5e1714460848d5cd074f91c3682cbc7cffe9553c6dbbc73d49a0b8f9d7e22d",
+        "bytes": 19113,
+        "artifact_member": "dpo-cpu-smoke/preferences/preference_manifest.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preferences/public_tasks.jsonl",
+        "sha256": "ef2c9d3421d5dea1f1a80a5b4a040147271fe091dee9aadea9ab3eebe3967a30",
+        "bytes": 507,
+        "artifact_member": "dpo-cpu-smoke/preferences/public_tasks.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preferences/rewards.jsonl",
+        "sha256": "cab9d6bd6733369a02602dad8bb5b90214a8fb79df774f0fc624cdfd4a226046",
+        "bytes": 21594,
+        "artifact_member": "dpo-cpu-smoke/preferences/rewards.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/preferences/source_rl_manifest.json",
+        "sha256": "f5c049b1e13c538a8e3ce3e3f0bf385767f5098e862898d740fc78dcbcc4457f",
+        "bytes": 2962,
+        "artifact_member": "dpo-cpu-smoke/preferences/source_rl_manifest.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/reload_verification.json",
+        "sha256": "2e41568845459ee7c40e82acec4303dd4c740a4044d4ffb265d224dcef02a617",
+        "bytes": 2430,
+        "artifact_member": "dpo-cpu-smoke/reload_verification.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/rl_bundle/public_tasks.jsonl",
+        "sha256": "ef2c9d3421d5dea1f1a80a5b4a040147271fe091dee9aadea9ab3eebe3967a30",
+        "bytes": 507,
+        "artifact_member": "dpo-cpu-smoke/rl_bundle/public_tasks.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/rl_bundle/rl_manifest.json",
+        "sha256": "f5c049b1e13c538a8e3ce3e3f0bf385767f5098e862898d740fc78dcbcc4457f",
+        "bytes": 2962,
+        "artifact_member": "dpo-cpu-smoke/rl_bundle/rl_manifest.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/rl_bundle/verifiers.jsonl",
+        "sha256": "4e09b61c1113537c6adf148fd9874b7e59dd8d0fc850dd8df35e26d468838015",
+        "bytes": 169,
+        "artifact_member": "dpo-cpu-smoke/rl_bundle/verifiers.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/checkpoint-2/adapter_config.json",
+        "sha256": "3706bdf20e6133447da031b26850f3f16046c0e70c319c246a7b50c20e823db5",
+        "bytes": 1206,
+        "artifact_member": "dpo-cpu-smoke/sft/checkpoint-2/adapter_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/checkpoint-2/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "dpo-cpu-smoke/sft/checkpoint-2/tokenizer.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/checkpoint-2/tokenizer_config.json",
+        "sha256": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1",
+        "bytes": 274,
+        "artifact_member": "dpo-cpu-smoke/sft/checkpoint-2/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/checkpoint-2/trainer_state.json",
+        "sha256": "6267b2ceb9b38b1e4ae279dac52a2b28ae17bd472eee8c30860cd246fd861bb8",
+        "bytes": 1251,
+        "artifact_member": "dpo-cpu-smoke/sft/checkpoint-2/trainer_state.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/model/adapter_config.json",
+        "sha256": "3706bdf20e6133447da031b26850f3f16046c0e70c319c246a7b50c20e823db5",
+        "bytes": 1206,
+        "artifact_member": "dpo-cpu-smoke/sft/model/adapter_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/model/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "dpo-cpu-smoke/sft/model/tokenizer.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/model/tokenizer_config.json",
+        "sha256": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1",
+        "bytes": 274,
+        "artifact_member": "dpo-cpu-smoke/sft/model/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/reload_probe/inputs.json",
+        "sha256": "92b98142e23e941315b9900d04da83086258767e17eee7d3ddbc3a836b7d1cb6",
+        "bytes": 6639,
+        "artifact_member": "dpo-cpu-smoke/sft/reload_probe/inputs.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/sft_result.json",
+        "sha256": "1f69e2a605dd8421a4a4842b82d46570e88a505d84fc0fe608f63c6843b6e54e",
+        "bytes": 11683,
+        "artifact_member": "dpo-cpu-smoke/sft/sft_result.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/trainer_state.json",
+        "sha256": "b12b9c3d7217a48c872642e9cddb4dfe0ed3fba7de731934be0960e0d164dd03",
+        "bytes": 1796,
+        "artifact_member": "dpo-cpu-smoke/sft/trainer_state.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft/reload_verification.json",
+        "sha256": "7a3535f85db76a21b5645016bfeb5e832c05f4ca798e96919fbb578cdf5a9678",
+        "bytes": 2382,
+        "artifact_member": "dpo-cpu-smoke/sft/reload_verification.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft_config.json",
+        "sha256": "bc8eed0a01bca0c92edec3282a13f41105939b1d42645c85a43c9b839f14278d",
+        "bytes": 643,
+        "artifact_member": "dpo-cpu-smoke/sft_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft_inputs/dev.jsonl",
+        "sha256": "fb2aedbc4e977b4f4d2401d75a2dd8c0ea8c914d01f6c8193d37d2fb9dc650a1",
+        "bytes": 337,
+        "artifact_member": "dpo-cpu-smoke/sft_inputs/dev.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/sft_inputs/train.jsonl",
+        "sha256": "5fcd4db085cfb947215ee5107caa9a763635781bbdc1b7a4e4c49bdaa970939f",
+        "bytes": 332,
+        "artifact_member": "dpo-cpu-smoke/sft_inputs/train.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/smoke_result.json",
+        "sha256": "3cb510e56c15ad2edc6ce078c6c7c20a2bf799683ba4c836c35e98b46bcec7f6",
+        "bytes": 2104,
+        "artifact_member": "dpo-cpu-smoke/smoke_result.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/checkpoint-2/adapter_config.json",
+        "sha256": "3706bdf20e6133447da031b26850f3f16046c0e70c319c246a7b50c20e823db5",
+        "bytes": 1206,
+        "artifact_member": "dpo-cpu-smoke/training/checkpoint-2/adapter_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/checkpoint-2/ref/adapter_config.json",
+        "sha256": "3706bdf20e6133447da031b26850f3f16046c0e70c319c246a7b50c20e823db5",
+        "bytes": 1206,
+        "artifact_member": "dpo-cpu-smoke/training/checkpoint-2/ref/adapter_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/checkpoint-2/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "dpo-cpu-smoke/training/checkpoint-2/tokenizer.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/checkpoint-2/trainer_state.json",
+        "sha256": "12f9317fe18f81adbb0fe549d8973c52cf6a8cb38da9fa0588311c5287deeb38",
+        "bytes": 1904,
+        "artifact_member": "dpo-cpu-smoke/training/checkpoint-2/trainer_state.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/checkpoint-2/tokenizer_config.json",
+        "sha256": "ea4edce1ec9fae01b0584335839c9aadd288c524b97d34f34897c437ec431b2d",
+        "bytes": 322,
+        "artifact_member": "dpo-cpu-smoke/training/checkpoint-2/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/consumed_pairs.jsonl",
+        "sha256": "213637e6d276630fc78bcfb13cda0cd4963f79c8a84cd28312aed21abd889689",
+        "bytes": 1054,
+        "artifact_member": "dpo-cpu-smoke/training/consumed_pairs.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/dpo_result.json",
+        "sha256": "da7294c0b14e03cb9509fd22a795049b0d198d0b741aaa06641cd08d80126196",
+        "bytes": 47229,
+        "artifact_member": "dpo-cpu-smoke/training/dpo_result.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/loss_forwards.jsonl",
+        "sha256": "edaceb224bd67d6696daae58e4a62f51fae29ea080f045c35bab267ae0b8c13e",
+        "bytes": 1019,
+        "artifact_member": "dpo-cpu-smoke/training/loss_forwards.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/model/adapter_config.json",
+        "sha256": "3706bdf20e6133447da031b26850f3f16046c0e70c319c246a7b50c20e823db5",
+        "bytes": 1206,
+        "artifact_member": "dpo-cpu-smoke/training/model/adapter_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/model/tokenizer.json",
+        "sha256": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+        "bytes": 1728,
+        "artifact_member": "dpo-cpu-smoke/training/model/tokenizer.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/model/tokenizer_config.json",
+        "sha256": "ea4edce1ec9fae01b0584335839c9aadd288c524b97d34f34897c437ec431b2d",
+        "bytes": 322,
+        "artifact_member": "dpo-cpu-smoke/training/model/tokenizer_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/reload_probe/inputs.json",
+        "sha256": "ac0f0bd0ab6cce00eed75400e0bfd4bdc700c4d5a38eedbe064a03f76a8731dc",
+        "bytes": 6938,
+        "artifact_member": "dpo-cpu-smoke/training/reload_probe/inputs.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-cpu-smoke/training/trainer_state.json",
+        "sha256": "f6757f399a4d5e8e57f43345e9403283024f3b516f8c3611c11dbfbff91957f9",
+        "bytes": 2136,
+        "artifact_member": "dpo-cpu-smoke/training/trainer_state.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/base_evaluation/evaluation_manifest.json",
+        "sha256": "1cf8e1c268534e3a05b5b0fd589216a3b8235022c1075f09eb0fda9f2faf83fb",
+        "bytes": 7287,
+        "artifact_member": "dpo-generation-cpu-smoke/base_evaluation/evaluation_manifest.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/base_evaluation/results.jsonl",
+        "sha256": "735cbfea1b3298e6fadceda819e429cd78e81fe10714fa2272e1dd895f8e2ee6",
+        "bytes": 2982,
+        "artifact_member": "dpo-generation-cpu-smoke/base_evaluation/results.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/base_generation/generation_manifest.json",
+        "sha256": "977f270c634d37428ea2950a9bd6aa3c0717a5562e51570599a9b3e245dd4f33",
+        "bytes": 8221,
+        "artifact_member": "dpo-generation-cpu-smoke/base_generation/generation_manifest.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/base_generation/predictions.jsonl",
+        "sha256": "b05e56032a7964f07da94f4b208e922e21df89e57d0a96c3dbb5aebb0a2b2708",
+        "bytes": 3963,
+        "artifact_member": "dpo-generation-cpu-smoke/base_generation/predictions.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/dpo_evaluation/evaluation_manifest.json",
+        "sha256": "b6c7616723b61d6155cbc74cd5b932ea6704a32a43d80741ece3c8f0036474c2",
+        "bytes": 7528,
+        "artifact_member": "dpo-generation-cpu-smoke/dpo_evaluation/evaluation_manifest.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/base_vs_sft.json",
+        "sha256": "b99790eac75e764bbddfbfcfa99020bbea86b69f75ee43f4f440e58dbb5ef637",
+        "bytes": 2365,
+        "artifact_member": "dpo-generation-cpu-smoke/base_vs_sft.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/dpo_evaluation/results.jsonl",
+        "sha256": "e5211ef48a72c95748536c1965d98ac88a5ff2d100a767e864e2b748faaf979c",
+        "bytes": 3022,
+        "artifact_member": "dpo-generation-cpu-smoke/dpo_evaluation/results.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/dpo_generation/generation_manifest.json",
+        "sha256": "141d066bcd4bb20afff608e924f7f14b7620fd4617206c8495fbb5149caddb9f",
+        "bytes": 20144,
+        "artifact_member": "dpo-generation-cpu-smoke/dpo_generation/generation_manifest.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/dpo_generation/predictions.jsonl",
+        "sha256": "f0053f6e15858018cce674352e62ea2b291a6e05ba9b4e430543ea38eca9ebf0",
+        "bytes": 4061,
+        "artifact_member": "dpo-generation-cpu-smoke/dpo_generation/predictions.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/eval_bundle/bundle_manifest.json",
+        "sha256": "bb344f474d3b78bbc9a3878a4158613d42dec508807b01d429c2902167951e46",
+        "bytes": 2583,
+        "artifact_member": "dpo-generation-cpu-smoke/eval_bundle/bundle_manifest.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/eval_bundle/public_tasks.jsonl",
+        "sha256": "043fec7a95c60c15b8166304721c88f473814e4d50ecdd4eb7ff7c14953ecf76",
+        "bytes": 1468,
+        "artifact_member": "dpo-generation-cpu-smoke/eval_bundle/public_tasks.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/eval_bundle/verifiers.jsonl",
+        "sha256": "cfd29cbfba250e865baa95c1327987405e102a8c083c99e43c334bca6b1ac29c",
+        "bytes": 510,
+        "artifact_member": "dpo-generation-cpu-smoke/eval_bundle/verifiers.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/generation_config.json",
+        "sha256": "e8807c587359f8057a1b6b4fa74357b968ab318096fcd526bf98a4c0962db74b",
+        "bytes": 394,
+        "artifact_member": "dpo-generation-cpu-smoke/generation_config.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/rejected_reload_report.json",
+        "sha256": "5462aae8518ac6f0918e2a01096e4c5463ffc41bb26d4d48692677d9f626b165",
+        "bytes": 631,
+        "artifact_member": "dpo-generation-cpu-smoke/rejected_reload_report.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/sft_evaluation/evaluation_manifest.json",
+        "sha256": "73f5af2ef326f9aaa641285196e7d011cc4feb176df3310a7381f18226a4b526",
+        "bytes": 7393,
+        "artifact_member": "dpo-generation-cpu-smoke/sft_evaluation/evaluation_manifest.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/sft_evaluation/results.jsonl",
+        "sha256": "1658f576149e80ad772662c386e4c0686f2864bd1e885a92f1d5b893350f8e7f",
+        "bytes": 3033,
+        "artifact_member": "dpo-generation-cpu-smoke/sft_evaluation/results.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/sft_generation/generation_manifest.json",
+        "sha256": "4659cfc3dc733de3830fc9124dbfb13e3fbf9c09aca5559929628e9ba340c666",
+        "bytes": 10857,
+        "artifact_member": "dpo-generation-cpu-smoke/sft_generation/generation_manifest.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/sft_generation/predictions.jsonl",
+        "sha256": "b5f72e2daa1d7f48ca8bbb3738f5c4843461eeb3a137d53897e32b5fa89d8d20",
+        "bytes": 4063,
+        "artifact_member": "dpo-generation-cpu-smoke/sft_generation/predictions.jsonl"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/sft_vs_dpo.json",
+        "sha256": "bac54869855b901d9e3c67d21f024542a30ebc86758d92a81894cfa81ec3324c",
+        "bytes": 2395,
+        "artifact_member": "dpo-generation-cpu-smoke/sft_vs_dpo.json"
+      },
+      {
+        "path": "raw/phase2-dpo-cpu-evidence/dpo-generation-cpu-smoke/smoke_result.json",
+        "sha256": "f356c13738a546bcacafe735cbee59b77d444af3c7470253e7dc1a5cf1451caa",
+        "bytes": 4175,
+        "artifact_member": "dpo-generation-cpu-smoke/smoke_result.json"
+      }
+    ]
+  },
+  "phase2-isolated-evaluation": {
+    "id": 15838132332,
+    "name": "phase2-isolated-evaluation",
+    "zip_sha256": "845c48dceb8f5a23b24224575e450408d0307f0bd34075ad8186c5349d068cfd",
+    "zip_bytes": 60974,
+    "files": [
+      {
+        "path": "raw/phase2-isolated-evaluation/sandbox-report.json",
+        "sha256": "880f5e1a685dc00a408b0134387686f9db7dd945adadd1e7a1e7df007c13f098",
+        "bytes": 42543,
+        "artifact_member": "sandbox-report.json"
+      },
+      {
+        "path": "raw/phase2-isolated-evaluation/reference-test/bundle/bundle_manifest.json",
+        "sha256": "3f2c32f2ec146ad163f07b93b70fb9b89aa98e5906c061b9e14122d2c3e03d79",
+        "bytes": 7413,
+        "artifact_member": "reference-test/bundle/bundle_manifest.json"
+      },
+      {
+        "path": "raw/phase2-isolated-evaluation/reference-test/reference_check.json",
+        "sha256": "982bd44222b857d06becc7ecb410e2a2b277198bc0ffe90603229c39df3e2649",
+        "bytes": 2752,
+        "artifact_member": "reference-test/reference_check.json"
+      },
+      {
+        "path": "raw/phase2-isolated-evaluation/reference-test/reference_generation_manifest.json",
+        "sha256": "6600dc4bc693d6de554e50502d5a7edc539d5b9662fee4816629398277643cf0",
+        "bytes": 1447,
+        "artifact_member": "reference-test/reference_generation_manifest.json"
+      },
+      {
+        "path": "raw/phase2-isolated-evaluation/reference-test/evaluation/evaluation_manifest.json",
+        "sha256": "7ef566a1aff939408556a421815177bd5303d017231895248ddb0e41c77a8138",
+        "bytes": 8806,
+        "artifact_member": "reference-test/evaluation/evaluation_manifest.json"
+      },
+      {
+        "path": "raw/phase2-isolated-evaluation/reference-test/evaluation/results.jsonl",
+        "sha256": "1ba6c4bee50725d8e019b75b0f178fbcd9a2ed3823f5aa73833bae7c7e38d6f9",
+        "bytes": 249660,
+        "artifact_member": "reference-test/evaluation/results.jsonl"
+      },
+      {
+        "path": "raw/phase2-isolated-evaluation/train-rewards/reward_check.json",
+        "sha256": "805ec91b75192223322a695f1eb2018264ad18b7d7ff6364a2077ec04fdb947a",
+        "bytes": 21967,
+        "artifact_member": "train-rewards/reward_check.json"
+      },
+      {
+        "path": "raw/phase2-isolated-evaluation/train-rewards/bundle/rl_manifest.json",
+        "sha256": "afbfe80328b3c153406474e9e9e66490a354a5ccea859f95274d22002d32bdc1",
+        "bytes": 6888,
+        "artifact_member": "train-rewards/bundle/rl_manifest.json"
+      },
+      {
+        "path": "raw/phase2-isolated-evaluation/train-rewards/full_train_references/reward_ledger.jsonl",
+        "sha256": "6a5b5e13da1d1f972c23a02e96dbb63ef0c3a77496bb87cc49857e3456012710",
+        "bytes": 225504,
+        "artifact_member": "train-rewards/full_train_references/reward_ledger.jsonl"
+      },
+      {
+        "path": "raw/phase2-isolated-evaluation/grpo-preflight.json",
+        "sha256": "73fbc11bcc68bca3e4b860d50c69cbf50eafa28f06f3b6e4ea617d922ccf2b58",
+        "bytes": 3664,
+        "artifact_member": "grpo-preflight.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,619 @@
+{
+  "admitted_train_task_ids": [
+    "fixture:add-one"
+  ],
+  "artifacts": {
+    "checkpoint": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/grpo-cpu-smoke/training/checkpoint-2",
+    "model": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/grpo-cpu-smoke/training/model"
+  },
+  "chat_template_sha256": "d1358dfc86970e872f41deacf295e709cb39b2c6d016e9fab3e2a9be0cefb179",
+  "checkpoint_sha256": {
+    "README.md": "7e77823ec4b6cbd192d4fae28777ecc2fe7900d1cc5f328b0d644fb671320b06",
+    "adapter_config.json": "14ab5532cf971dd80d2ee6894c839c15d46a70b3ec836cd2bfaaa996b3746101",
+    "adapter_model.safetensors": "aef710549b034340e846fbec5b522473bb983f2f319699bcc9572d3aaa50aa7e",
+    "chat_template.jinja": "d1358dfc86970e872f41deacf295e709cb39b2c6d016e9fab3e2a9be0cefb179",
+    "optimizer.pt": "72d2743e5a4e970c65b78b5d144eb38c1d4cf243b5534d8f4a479a20eaa0916f",
+    "rng_state.pth": "c2f6a536d32b9449514db0a04e087694d27f32f8b0bdfb109f65580cd548704a",
+    "scheduler.pt": "c6b6c7f1319792dac8e81ca0da7560fca2c812f98593261b3c9a6bee14cec108",
+    "tokenizer.json": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+    "tokenizer_config.json": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1",
+    "trainer_state.json": "a598174e337fa1f57be2f7433466584f87b855576306d91432fd9e6e6754ccdf",
+    "training_args.bin": "0254c28c3f7dec99b863b77bcbc3bf2eace61a782fea4d1fd43f8279460cbb7d"
+  },
+  "config": {
+    "allowed_data_licenses": [
+      "Apache-2.0"
+    ],
+    "grpo": {
+      "activation_checkpointing": false,
+      "batch_size": 4,
+      "beta": 0.0,
+      "device": "cpu",
+      "dtype": "float32",
+      "epsilon": 0.2,
+      "epsilon_high": 0.2,
+      "gradient_accumulation_steps": 2,
+      "learning_rate": 0.005,
+      "lora": {
+        "alpha": 8,
+        "dropout": 0.0,
+        "enabled": true,
+        "r": 4,
+        "target_modules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj"
+        ]
+      },
+      "loss_type": "dapo",
+      "mask_truncated_completions": false,
+      "max_completion_length": 1,
+      "max_prompt_tokens": 32,
+      "max_steps": 2,
+      "num_generations": 8,
+      "num_iterations": 1,
+      "scale_rewards": "group",
+      "seed": 17,
+      "temperature": 1.0,
+      "top_k": 0,
+      "top_p": 1.0
+    },
+    "model": {
+      "id": "posttrainlab/tiny-qwen2-grpo-fixture",
+      "revision": "0000000000000000000000000000000000000000",
+      "trust_remote_code": false
+    },
+    "schema_version": 1
+  },
+  "config_sha256": "90caa1978ed072b47fd2ecf79df20c19cacfbe4ddba28250d30e061084d9bf1e",
+  "consumed_ids": {
+    "train": [
+      "fixture:add-one"
+    ]
+  },
+  "cost": {
+    "generation": {
+      "batches": 2,
+      "completion_tokens": 16,
+      "prompt_tokens": 48,
+      "samples": 16
+    },
+    "gpu_memory": {
+      "measured": false,
+      "peak_allocated_bytes": null,
+      "peak_reserved_bytes": null
+    },
+    "loss_forwards": {
+      "active_completion_tokens": 16,
+      "batches": 4,
+      "prompt_tokens": 48,
+      "samples": 16
+    },
+    "sampled_task_exposures": {
+      "fixture:add-one": 16
+    },
+    "scope": "actual generated samples and successful policy-loss forwards; verifier wall time is included in training wall time",
+    "trained_task_exposures": {
+      "fixture:add-one": 16
+    },
+    "wall_seconds": {
+      "generation": 0.006576676000008774,
+      "model_and_tokenizer_loading": 0.003709220999994045,
+      "optimizer_training_including_generation_and_reward": 8.843978094,
+      "reload_probe_capture": 0.0029030790000064144,
+      "total": 11.991970811000002
+    }
+  },
+  "dev_data_consumed": false,
+  "environment_versions": {
+    "accelerate": "1.16.0",
+    "datasets": "5.2.0",
+    "peft": "0.22.0",
+    "torch": "2.9.1+cpu",
+    "transformers": "5.25.1",
+    "trl": "1.19.0"
+  },
+  "evidence_level": "software_fixture",
+  "evidence_sha256": {
+    "loss_forwards.jsonl": "11bf98dc97c6850b8fbc2cf754209e9243f2b2b4eee8e8ec93392981ac048527",
+    "rewards.jsonl": "c1216f6fca9c0fc0d7a419d8a02ae0a7b7fb604811f81e9679609187db301b8c",
+    "rollouts.jsonl": "377e0d3b5e2848b8c2fbac2b23227fe2f1d9518e447d4afd8e935e653c5dcd6f"
+  },
+  "finished_at": "2026-12-04T11:54:09.732449+00:00",
+  "fixture_base": {
+    "files": {
+      "chat_template.jinja": "d1358dfc86970e872f41deacf295e709cb39b2c6d016e9fab3e2a9be0cefb179",
+      "config.json": "ae892869149fc05d7f76415dbfb12b87715e6f121e0f403927b90981b67246f8",
+      "generation_config.json": "1ddc2e8197fb1ba5915a7025b28ea07a505d5d1d41281d35ec873c002038205b",
+      "model.safetensors": "252bfad2b0708952ba34bd97fc88bfee735b866b2c03fda0a86c62900aa85373",
+      "tokenizer.json": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+      "tokenizer_config.json": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1"
+    },
+    "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/grpo-cpu-smoke/fixture_base",
+    "sha256": "3bdcf377e48f84895c2ba954ca81f2e8244eb3e8c702420333ea4cbb6c016e73"
+  },
+  "fixture_logprob_comparison": {
+    "entropy_metric_scope": "TRL reports full-vocabulary entropy even with support_ids; entropy bonus is disabled",
+    "maximum_absolute_difference": 5.960464477539063e-08,
+    "method": "TRL fused support_ids logprobs compared with explicit log_softmax over the same sampled vocabulary",
+    "verified": true
+  },
+  "fixture_restricted_vocabulary": [
+    5,
+    6
+  ],
+  "global_step": 2,
+  "gpu_compatibility_verified": false,
+  "gradient_steps": [
+    {
+      "gradient_l2_norm": 0.8699206113815308,
+      "optimizer_step": 1
+    },
+    {
+      "gradient_l2_norm": 0.9999990463256836,
+      "optimizer_step": 2
+    }
+  ],
+  "group_statistics": {
+    "all_zero_reward_groups": 0,
+    "groups": 2,
+    "nonzero_advantages": 16,
+    "records": [
+      {
+        "advantages": [
+          0.5399450659751892,
+          0.5399450659751892,
+          0.5399450659751892,
+          0.5399450659751892,
+          0.5399450659751892,
+          0.5399450659751892,
+          -1.6198351383209229,
+          -1.6198351383209229
+        ],
+        "all_zero_reward": false,
+        "generation_batch": 1,
+        "mean_reward": 0.75,
+        "nonzero_advantages": 8,
+        "rewards": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "sample_count": 8,
+        "sample_reward_variance": 0.21428571428571427,
+        "task_id": "fixture:add-one",
+        "zero_variance": false
+      },
+      {
+        "advantages": [
+          0.7244288325309753,
+          0.7244288325309753,
+          0.7244288325309753,
+          -1.2073814868927002,
+          0.7244288325309753,
+          -1.2073814868927002,
+          -1.2073814868927002,
+          0.7244288325309753
+        ],
+        "all_zero_reward": false,
+        "generation_batch": 2,
+        "mean_reward": 0.625,
+        "nonzero_advantages": 8,
+        "rewards": [
+          1.0,
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "sample_count": 8,
+        "sample_reward_variance": 0.26785714285714285,
+        "task_id": "fixture:add-one",
+        "zero_variance": false
+      }
+    ],
+    "zero_variance_groups": 0
+  },
+  "identity": {
+    "code_revision": "1c84d040e06003a903e8a6244b59d6ee06420b64",
+    "config_sha256": "90caa1978ed072b47fd2ecf79df20c19cacfbe4ddba28250d30e061084d9bf1e",
+    "evidence_level": "software_fixture",
+    "grpo_implementation_sha256": "a3444b03233ec60633dc095cb77e74162579a33071e40598b01ee5d41bee045e",
+    "initial_sft_adapter": null,
+    "model": {
+      "id": "posttrainlab/tiny-qwen2-grpo-fixture",
+      "revision": "0000000000000000000000000000000000000000",
+      "trust_remote_code": false
+    },
+    "rl_bundle_id": "d69717de1c2ca14340b696ac400bfd13a19e682ce0eaef56f340e07ee9312613",
+    "rl_bundle_sha256": "f5c049b1e13c538a8e3ce3e3f0bf385767f5098e862898d740fc78dcbcc4457f",
+    "source_dirty": false
+  },
+  "initial_sft_adapter": null,
+  "injected_fixture_sandbox": false,
+  "kind": "grpo_training",
+  "metrics": {
+    "epoch": 2.0,
+    "train_loss": 0.0,
+    "train_runtime": 8.6973,
+    "train_samples_per_second": 1.84,
+    "train_steps_per_second": 0.23
+  },
+  "model": {
+    "attention_implementation": "sdpa",
+    "class_name": "Qwen2ForCausalLM",
+    "hub_kernels": false,
+    "id": "posttrainlab/tiny-qwen2-grpo-fixture",
+    "injected_fixture": true,
+    "loading_api": "injected_offline_fixture",
+    "model_config_sha256": "b4b93fdb9b5b5aec0484d7444a9f0f3c2a5e57f3d3f709925e0ad95557baad07",
+    "model_type": "qwen2",
+    "revision": "0000000000000000000000000000000000000000",
+    "text_only": true,
+    "trust_remote_code": false
+  },
+  "model_artifact_identity": "dcac420d63bf597c3f398164192d3214554078982dfa884a4c7d410c4c020e77",
+  "model_artifact_sha256": {
+    "README.md": "7e77823ec4b6cbd192d4fae28777ecc2fe7900d1cc5f328b0d644fb671320b06",
+    "adapter_config.json": "14ab5532cf971dd80d2ee6894c839c15d46a70b3ec836cd2bfaaa996b3746101",
+    "adapter_model.safetensors": "aef710549b034340e846fbec5b522473bb983f2f319699bcc9572d3aaa50aa7e",
+    "chat_template.jinja": "d1358dfc86970e872f41deacf295e709cb39b2c6d016e9fab3e2a9be0cefb179",
+    "tokenizer.json": "59e54f09af205405482212ba81ea4ec7bd0255285e78ca9ae36e48c0086b7b8c",
+    "tokenizer_config.json": "028dece1991c24de8f55d610c3dfd12a5657d5f2ffd656f907eea280466211b1",
+    "training_args.bin": "0254c28c3f7dec99b863b77bcbc3bf2eace61a782fea4d1fd43f8279460cbb7d"
+  },
+  "model_quality_evaluated": false,
+  "optimizer_steps_completed": 2,
+  "policy_sampling_alignment": {
+    "dropout_disabled": true,
+    "fixture_support_ids_in_loss": true,
+    "full_vocabulary": false,
+    "num_iterations": 1,
+    "off_policy_sampling_engine": false,
+    "reward_decode": "raw sampled token batch_decode; skip_special_tokens=true; clean_up_tokenization_spaces=false; no reasoning-field extraction",
+    "temperature": 1.0
+  },
+  "pretrained_qwen35_validated": false,
+  "reload_probe": {
+    "binding_sha256": "083f3eed330489d9dadfb00c084143fef6fb86f0e1bf930605265b6d0fe6af7f",
+    "capture_source": "final_in_memory_trained_adapter_before_save",
+    "config_sha256": "90caa1978ed072b47fd2ecf79df20c19cacfbe4ddba28250d30e061084d9bf1e",
+    "files": {
+      "inputs.json": "1902a792bac62d72c36f43b50bb44318137bf660ff6f08dc6e0f9959139c32fd",
+      "logits.safetensors": "061e00561b5f5eefcfe995fca9d75041862a863fc13453c428b87f13f35f575a"
+    },
+    "files_sha256": "bf650e645e8b03c132c59049be20771835fdf328cf512215e6a8354020f58829",
+    "input_tokens": 3,
+    "kind": "grpo_reload_probe",
+    "model_artifact_identity": "dcac420d63bf597c3f398164192d3214554078982dfa884a4c7d410c4c020e77",
+    "probe_count": 1,
+    "schema_version": 1,
+    "selected_logits": 7,
+    "test_data_consumed": false,
+    "trainable_parameter_identity": "86edc8ce237ff401fbc755a3c1670b68ec6cfcea91045737b0578ab3557d789c"
+  },
+  "resolved_generation": {
+    "_from_model_config": null,
+    "assistant_confidence_threshold": null,
+    "assistant_early_exit": null,
+    "assistant_ensemble_weight": null,
+    "assistant_lookbehind": null,
+    "bad_words_ids": null,
+    "begin_suppress_tokens": null,
+    "bos_token_id": 2,
+    "cache_config": null,
+    "cache_implementation": null,
+    "compile_config": null,
+    "constraints": null,
+    "continuous_batching_config": null,
+    "decoder_start_token_id": null,
+    "disable_compile": true,
+    "diversity_penalty": null,
+    "do_sample": true,
+    "dola_layers": null,
+    "early_stopping": null,
+    "encoder_no_repeat_ngram_size": null,
+    "encoder_repetition_penalty": null,
+    "eos_token_id": [
+      3
+    ],
+    "epsilon_cutoff": null,
+    "eta_cutoff": null,
+    "exponential_decay_length_penalty": null,
+    "force_words_ids": null,
+    "forced_bos_token_id": null,
+    "forced_eos_token_id": null,
+    "guidance_scale": null,
+    "is_assistant": null,
+    "length_penalty": null,
+    "low_memory": null,
+    "max_cache_len": null,
+    "max_length": null,
+    "max_matching_ngram_size": null,
+    "max_new_tokens": 1,
+    "max_time": null,
+    "min_length": null,
+    "min_new_tokens": null,
+    "min_p": null,
+    "no_repeat_ngram_size": null,
+    "num_assistant_tokens": null,
+    "num_assistant_tokens_schedule": null,
+    "num_beam_groups": null,
+    "num_beams": 1,
+    "num_return_sequences": null,
+    "output_attentions": null,
+    "output_hidden_states": null,
+    "output_logits": null,
+    "output_scores": null,
+    "pad_token_id": 0,
+    "penalty_alpha": null,
+    "prefill_chunk_size": null,
+    "prompt_lookup_num_tokens": null,
+    "remove_invalid_values": null,
+    "renormalize_logits": null,
+    "repetition_penalty": 1.0,
+    "return_dict_in_generate": false,
+    "sequence_bias": null,
+    "speculation_type": null,
+    "stop_strings": null,
+    "suppress_tokens": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "target_lookbehind": null,
+    "temperature": 1.0,
+    "token_healing": null,
+    "top_h": null,
+    "top_k": 0,
+    "top_p": 1.0,
+    "transformers_version": "5.25.1",
+    "typical_p": null,
+    "use_cache": true,
+    "use_mtp": null,
+    "watermarking_config": null
+  },
+  "resolved_generation_sha256": "9e4ad7d29608a3b409696d2fa8fbb7d7ffef9e3ca56dc553e1a1de9d61ec8b7f",
+  "reward_preflight": {
+    "backend": "docker",
+    "candidate_executed": false,
+    "cgroup_version": "2",
+    "controller_implementation": "CPython",
+    "controller_machine": "x86_64",
+    "controller_pointer_bits": 64,
+    "controller_python": "3.12.16",
+    "docker_version": "29.4.2",
+    "errors": [],
+    "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "image_architecture": "amd64",
+    "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "implementation_files": {
+      "python_worker.py": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15",
+      "sandbox.py": "412ea0efc4bbf8b3c680c12d76a57a5d7b0cea4350d230c5dc1d71af064fcae6",
+      "verifier.py": "e6044173d2b159842bc8004672e30c15b36af0d2f76ac15dd46fcdc4c8e63546"
+    },
+    "implementation_sha256": "3d92adc12a27c3a20f311486639a1439c4d94b4653d1c8990ef657130443258d",
+    "isolation_scope": "hardened Docker container; shared host kernel, not a VM boundary",
+    "limits": {
+      "cpus": 1,
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "memory_mb": 256,
+      "output_bytes": 65536,
+      "pids_limit": 32,
+      "wall_time_seconds": 5
+    },
+    "ok": true,
+    "python_hash_seed": 0,
+    "security_options": [
+      "name=apparmor",
+      "name=seccomp,profile=builtin",
+      "name=cgroupns"
+    ],
+    "worker_sha256": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15"
+  },
+  "reward_verification": {
+    "backend_injected": false,
+    "batches": 2,
+    "bundle_id": "d69717de1c2ca14340b696ac400bfd13a19e682ce0eaef56f340e07ee9312613",
+    "dev_content_consumed": false,
+    "errors": [],
+    "evidence_level": "software_fixture",
+    "execution_wall_seconds": 8.62324528600002,
+    "fixture": true,
+    "kind": "rl_reward_ledger",
+    "ledger": {
+      "chain_head": "dc43c84549e9a5a313a20ad56c285a74d6818aedf80c51c5a12c227286ccd43e",
+      "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/grpo-cpu-smoke/training/rewards.jsonl",
+      "records": 18,
+      "sha256": "c1216f6fca9c0fc0d7a419d8a02ae0a7b7fb604811f81e9679609187db301b8c"
+    },
+    "manifest_id": "6ffb238353fa3be625f26eed3a7e4001e3a2922f013a50ed920b6517372f4921",
+    "model_quality_evaluated": false,
+    "ok": true,
+    "policy_sha256": "774b02cacf6fa0eec93b460fd6c511aa1ead42e1652bcd53d79c2f46784e2475",
+    "protocol_sha256": "2d6000e6791a87e222d35aee7f1091cc4401c92e128a02947e5fb9816047d7c5",
+    "public_tasks_sha256": "ef2c9d3421d5dea1f1a80a5b4a040147271fe091dee9aadea9ab3eebe3967a30",
+    "rewarded_rollouts": 16,
+    "rollouts": 16,
+    "sandbox_preflight": {
+      "backend": "docker",
+      "candidate_executed": false,
+      "cgroup_version": "2",
+      "controller_implementation": "CPython",
+      "controller_machine": "x86_64",
+      "controller_pointer_bits": 64,
+      "controller_python": "3.12.16",
+      "docker_version": "29.4.2",
+      "errors": [],
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "image_architecture": "amd64",
+      "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "implementation_files": {
+        "python_worker.py": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15",
+        "sandbox.py": "412ea0efc4bbf8b3c680c12d76a57a5d7b0cea4350d230c5dc1d71af064fcae6",
+        "verifier.py": "e6044173d2b159842bc8004672e30c15b36af0d2f76ac15dd46fcdc4c8e63546"
+      },
+      "implementation_sha256": "3d92adc12a27c3a20f311486639a1439c4d94b4653d1c8990ef657130443258d",
+      "isolation_scope": "hardened Docker container; shared host kernel, not a VM boundary",
+      "limits": {
+        "cpus": 1,
+        "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+        "memory_mb": 256,
+        "output_bytes": 65536,
+        "pids_limit": 32,
+        "wall_time_seconds": 5
+      },
+      "ok": true,
+      "python_hash_seed": 0,
+      "security_options": [
+        "name=apparmor",
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ],
+      "worker_sha256": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15"
+    },
+    "schema_version": 1,
+    "source_split_sha256": "90ddf01c847ae08b06370ff4cd9d8a451c167f2b8810d29c28cd6352cee4cabb",
+    "split": "train",
+    "status_counts": {
+      "assertion_failed": 5,
+      "passed": 11
+    },
+    "test_content_consumed": false,
+    "train_only": true,
+    "train_verifiers_sha256": "4e09b61c1113537c6adf148fd9874b7e59dd8d0fc850dd8df35e26d468838015",
+    "verified_tests_passed": 22,
+    "verified_tests_total": 32
+  },
+  "row_preparation": {
+    "accepted_records": 1,
+    "enable_thinking": false,
+    "input_records": 1,
+    "max_observed_prompt_tokens": 3,
+    "rejected_records": 0,
+    "truncation": "reject_entire_dataset_on_any_overlength_prompt"
+  },
+  "run_identity": "774b02cacf6fa0eec93b460fd6c511aa1ead42e1652bcd53d79c2f46784e2475",
+  "schema_version": 1,
+  "started_at": "2026-12-04T11:53:57.740446+00:00",
+  "status": "completed",
+  "test_data_consumed": false,
+  "trainable_parameters": {
+    "after_sha256": {
+      "base_model.model.model.layers.0.self_attn.k_proj.lora_A.default.weight": "4817e001df240c93ea8858f47d89ba3ecb84e2447416d762d0112ebcc5823da4",
+      "base_model.model.model.layers.0.self_attn.k_proj.lora_B.default.weight": "48cda37bccd70260b20415c82c421db0e32ccf6fb6703f64863ade54d8c6992a",
+      "base_model.model.model.layers.0.self_attn.o_proj.lora_A.default.weight": "19e020975ba38ad6c0c73ea62cd829f71b37db01375e588a27419ff53ced22bc",
+      "base_model.model.model.layers.0.self_attn.o_proj.lora_B.default.weight": "860c8355404e7c2c19c56c7b24a90f00848d213c3f582b43810a5e1727e3919f",
+      "base_model.model.model.layers.0.self_attn.q_proj.lora_A.default.weight": "d099de24d8bba31f0dc0fe9255618e5ffc2ada24be12a29ba4808ca43bd19966",
+      "base_model.model.model.layers.0.self_attn.q_proj.lora_B.default.weight": "95561050b37e3043de777bbe66f38985f3d5260941fedc64bea27f06554b3daa",
+      "base_model.model.model.layers.0.self_attn.v_proj.lora_A.default.weight": "fe3ea43b19eff0c98dfc254fd319181d909f2621323a372e3e2a86bad6c55e06",
+      "base_model.model.model.layers.0.self_attn.v_proj.lora_B.default.weight": "c11960e4a9cfea9a3e48fa39c0056c2f0157071e5ab10af1a95bc2715ad1780e",
+      "base_model.model.model.layers.1.self_attn.k_proj.lora_A.default.weight": "484559c7c3adf3f92ae7a5709aec86f1a152dff808ff6dfe4df46672e4240d29",
+      "base_model.model.model.layers.1.self_attn.k_proj.lora_B.default.weight": "9b6f4703119aac3907a6a5ed4d85966f63b2b02811ff8064d96f5493d418b848",
+      "base_model.model.model.layers.1.self_attn.o_proj.lora_A.default.weight": "2c6420b69a7e373d4c95d638c0c38be67d0df7d6459871e47adb3e2560f2cf89",
+      "base_model.model.model.layers.1.self_attn.o_proj.lora_B.default.weight": "b6f8e5edb97aca2194001937a2882a50e41a0b8f0bb486166e1947626440ba1b",
+      "base_model.model.model.layers.1.self_attn.q_proj.lora_A.default.weight": "80a31ab63768446dda58d044369768a053d8aab19156ab1224f1873773f4a251",
+      "base_model.model.model.layers.1.self_attn.q_proj.lora_B.default.weight": "94f701029add80814654310bd7e078c4ddff571c4c84d07351c67ebcfe36bf9c",
+      "base_model.model.model.layers.1.self_attn.v_proj.lora_A.default.weight": "39c877856f93264204beac91ff79cd608357d19bd1b2c1d8a9bc6f23ef1767d8",
+      "base_model.model.model.layers.1.self_attn.v_proj.lora_B.default.weight": "4bfb3613cb030a63aab0f0416dad18c374483d169b6e78d4a44ee872b179d02d"
+    },
+    "before_sha256": {
+      "base_model.model.model.layers.0.self_attn.k_proj.lora_A.default.weight": "7c7f2afb06502e1e34664b26b1b263a421295833a12d0ed3a35f0b7294f6a755",
+      "base_model.model.model.layers.0.self_attn.k_proj.lora_B.default.weight": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+      "base_model.model.model.layers.0.self_attn.o_proj.lora_A.default.weight": "e2ac7c03bd85b6b596b6d29cd4d29ff87ae8ca2546f8d92aa65f25fc02a59fdf",
+      "base_model.model.model.layers.0.self_attn.o_proj.lora_B.default.weight": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+      "base_model.model.model.layers.0.self_attn.q_proj.lora_A.default.weight": "a66ed43dc293e14b23c98fc536697b31a88721ffd5a1e5346965d520c0cf268c",
+      "base_model.model.model.layers.0.self_attn.q_proj.lora_B.default.weight": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+      "base_model.model.model.layers.0.self_attn.v_proj.lora_A.default.weight": "845fb607055463a067ce01990a1d9b23c8d6c464de9603f3425db62429f0e0d8",
+      "base_model.model.model.layers.0.self_attn.v_proj.lora_B.default.weight": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+      "base_model.model.model.layers.1.self_attn.k_proj.lora_A.default.weight": "04a9e751dbd55ef002a85c7199ea15cc796f2afe13e53cd0bcfc19de1425c0d7",
+      "base_model.model.model.layers.1.self_attn.k_proj.lora_B.default.weight": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+      "base_model.model.model.layers.1.self_attn.o_proj.lora_A.default.weight": "36acfa32e1a29d11ebc1fdc4e263ac213218e27f4221b97cac337e86db948b02",
+      "base_model.model.model.layers.1.self_attn.o_proj.lora_B.default.weight": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+      "base_model.model.model.layers.1.self_attn.q_proj.lora_A.default.weight": "c976e5fb133bd4808c58e08b03b805d24511ebbaa44464526b839a2720613015",
+      "base_model.model.model.layers.1.self_attn.q_proj.lora_B.default.weight": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+      "base_model.model.model.layers.1.self_attn.v_proj.lora_A.default.weight": "7610d34ac4329246017ef303566f84c7f70c0eda697dd1e1ac65cd3355abc5f4",
+      "base_model.model.model.layers.1.self_attn.v_proj.lora_B.default.weight": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1"
+    },
+    "count": 1792,
+    "matched_lora_modules": {
+      "k_proj": [
+        "model.layers.0.self_attn.k_proj",
+        "model.layers.1.self_attn.k_proj"
+      ],
+      "o_proj": [
+        "model.layers.0.self_attn.o_proj",
+        "model.layers.1.self_attn.o_proj"
+      ],
+      "q_proj": [
+        "model.layers.0.self_attn.q_proj",
+        "model.layers.1.self_attn.q_proj"
+      ],
+      "v_proj": [
+        "model.layers.0.self_attn.v_proj",
+        "model.layers.1.self_attn.v_proj"
+      ]
+    },
+    "tensor_names": [
+      "base_model.model.model.layers.0.self_attn.q_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.q_proj.lora_B.default.weight",
+      "base_model.model.model.layers.0.self_attn.k_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.k_proj.lora_B.default.weight",
+      "base_model.model.model.layers.0.self_attn.v_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.v_proj.lora_B.default.weight",
+      "base_model.model.model.layers.0.self_attn.o_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.o_proj.lora_B.default.weight",
+      "base_model.model.model.layers.1.self_attn.q_proj.lora_A.default.weight",
+      "base_model.model.model.layers.1.self_attn.q_proj.lora_B.default.weight",
+      "base_model.model.model.layers.1.self_attn.k_proj.lora_A.default.weight",
+      "base_model.model.model.layers.1.self_attn.k_proj.lora_B.default.weight",
+      "base_model.model.model.layers.1.self_attn.v_proj.lora_A.default.weight",
+      "base_model.model.model.layers.1.self_attn.v_proj.lora_B.default.weight",
+      "base_model.model.model.layers.1.self_attn.o_proj.lora_A.default.weight",
+      "base_model.model.model.layers.1.self_attn.o_proj.lora_B.default.weight"
+    ],
+    "total_parameter_count": 20960
+  },
+  "training_attempted": true,
+  "training_executed": true,
+  "validation": {
+    "actual_optimizer_state_steps": [
+      2
+    ],
+    "changed_parameter_names": [
+      "base_model.model.model.layers.0.self_attn.q_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.q_proj.lora_B.default.weight",
+      "base_model.model.model.layers.0.self_attn.k_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.k_proj.lora_B.default.weight",
+      "base_model.model.model.layers.0.self_attn.v_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.v_proj.lora_B.default.weight",
+      "base_model.model.model.layers.0.self_attn.o_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.o_proj.lora_B.default.weight",
+      "base_model.model.model.layers.1.self_attn.q_proj.lora_A.default.weight",
+      "base_model.model.model.layers.1.self_attn.q_proj.lora_B.default.weight",
+      "base_model.model.model.layers.1.self_attn.k_proj.lora_A.default.weight",
+      "base_model.model.model.layers.1.self_attn.k_proj.lora_B.default.weight",
+      "base_model.model.model.layers.1.self_attn.v_proj.lora_A.default.weight",
+      "base_model.model.model.layers.1.self_attn.v_proj.lora_B.default.weight",
+      "base_model.model.model.layers.1.self_attn.o_proj.lora_A.default.weight",
+      "base_model.model.model.layers.1.self_attn.o_proj.lora_B.default.weight"
+    ],
+    "changed_parameter_tensor_count": 16,
+    "checkpoint_reload_verified": false,
+    "finite_nonzero_gradient_observed": true,
+    "model_quality_evaluated": false,
+    "optimizer_checkpoint_present": true,
+    "trainable_parameters_finite": true
+  }
+}

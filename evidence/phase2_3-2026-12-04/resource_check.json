@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "kind": "manual_execution_resource_observation",
+  "derived_observation": true,
+  "as_of": "2026-12-04",
+  "repository": "volcano-code/PostTrainLab",
+  "observation_method": "authenticated GitHub browser UI",
+  "self_hosted_runners": {
+    "url": "https://github.com/volcano-code/PostTrainLab/actions/runners?tab=self-hosted",
+    "visible_text": "You don't have any self-hosted runners for this repository",
+    "count": 0
+  },
+  "gpu_workflow": {
+    "url": "https://github.com/volcano-code/PostTrainLab/actions/workflows/gpu-experiment.yml",
+    "visible_text": "This workflow has no runs yet.",
+    "runs": 0,
+    "dispatched_by_this_phase": false
+  },
+  "gpu_provisioned": false,
+  "paid_compute_purchased": false,
+  "claim_scope": "repository runner availability when inspected; not a claim about all cloud providers"
+}

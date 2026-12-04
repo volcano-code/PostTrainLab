@@ -1,0 +1,510 @@
+{
+  "artifact_input_count": 202,
+  "audit_executes_models_or_candidates": false,
+  "audit_id": "09db7c1f0b9814bf9ebc9734505d2efc6023e19bee058ba9bf4ab262db4c39e3",
+  "audit_script_sha256": "96e6fba1c79524bc73da36365128c196d4a889bcfebfec647f3f1933be9be1c9",
+  "checks": [
+    {
+      "evidence": {
+        "all_json_members_archived": true,
+        "artifacts": [
+          {
+            "archived_json_members": 24,
+            "artifact_id": 15839655209,
+            "name": "phase2-grpo-cpu-evidence",
+            "omitted_extensions": {},
+            "omitted_members": [],
+            "omitted_non_json_members": 0,
+            "omitted_uncompressed_bytes": 0,
+            "raw_bytes": 158272,
+            "zip_bytes": 47001,
+            "zip_sha256": "f177f960795ad94d27ca88f86a6ce8565715191c57974ef83fec922e26caeecd"
+          },
+          {
+            "archived_json_members": 1,
+            "artifact_id": 15839495274,
+            "name": "phase0-python-3.11",
+            "omitted_extensions": {},
+            "omitted_members": [],
+            "omitted_non_json_members": 0,
+            "omitted_uncompressed_bytes": 0,
+            "raw_bytes": 65681,
+            "zip_bytes": 11509,
+            "zip_sha256": "dd89bef351813303d8c4e816c996c5d594abfe20e926f4f02cfdefe78ab710ee"
+          },
+          {
+            "archived_json_members": 1,
+            "artifact_id": 15839271282,
+            "name": "phase0-python-3.12",
+            "omitted_extensions": {},
+            "omitted_members": [],
+            "omitted_non_json_members": 0,
+            "omitted_uncompressed_bytes": 0,
+            "raw_bytes": 65682,
+            "zip_bytes": 11508,
+            "zip_sha256": "aaf96ac617b6e7c0f599533594c42580a10c15f317f1775d2fa4017112bef024"
+          },
+          {
+            "archived_json_members": 15,
+            "artifact_id": 15838886684,
+            "name": "phase1-cpu-evidence",
+            "omitted_extensions": {},
+            "omitted_members": [],
+            "omitted_non_json_members": 0,
+            "omitted_uncompressed_bytes": 0,
+            "raw_bytes": 68433,
+            "zip_bytes": 25776,
+            "zip_sha256": "b66f6fbbd174a8f6ca92cb69c8ea190a110b491c2723e84073e73d2433998cdb"
+          },
+          {
+            "archived_json_members": 64,
+            "artifact_id": 15838501721,
+            "name": "phase23-qwen35-cpu-evidence",
+            "omitted_extensions": {
+              ".bin": 4,
+              ".jinja": 7,
+              ".md": 9,
+              ".pt": 6,
+              ".pth": 3,
+              ".safetensors": 12
+            },
+            "omitted_members": [
+              {
+                "bytes": 248,
+                "name": "qwen35-cpu/fixture_base/chat_template.jinja"
+              },
+              {
+                "bytes": 313056,
+                "name": "qwen35-cpu/fixture_base/model.safetensors"
+              },
+              {
+                "bytes": 2322,
+                "name": "qwen35-cpu/negative_probe_training/README.md"
+              },
+              {
+                "bytes": 5316,
+                "name": "qwen35-cpu/negative_probe_training/checkpoint-2/README.md"
+              },
+              {
+                "bytes": 10200,
+                "name": "qwen35-cpu/negative_probe_training/checkpoint-2/adapter_model.safetensors"
+              },
+              {
+                "bytes": 30335,
+                "name": "qwen35-cpu/negative_probe_training/checkpoint-2/optimizer.pt"
+              },
+              {
+                "bytes": 248,
+                "name": "qwen35-cpu/negative_probe_training/checkpoint-2/chat_template.jinja"
+              },
+              {
+                "bytes": 10200,
+                "name": "qwen35-cpu/negative_probe_training/checkpoint-2/ref/adapter_model.safetensors"
+              },
+              {
+                "bytes": 1465,
+                "name": "qwen35-cpu/negative_probe_training/checkpoint-2/scheduler.pt"
+              },
+              {
+                "bytes": 14455,
+                "name": "qwen35-cpu/negative_probe_training/checkpoint-2/rng_state.pth"
+              },
+              {
+                "bytes": 6033,
+                "name": "qwen35-cpu/negative_probe_training/checkpoint-2/training_args.bin"
+              },
+              {
+                "bytes": 5316,
+                "name": "qwen35-cpu/negative_probe_training/model/README.md"
+              },
+              {
+                "bytes": 10200,
+                "name": "qwen35-cpu/negative_probe_training/model/adapter_model.safetensors"
+              },
+              {
+                "bytes": 248,
+                "name": "qwen35-cpu/negative_probe_training/model/chat_template.jinja"
+              },
+              {
+                "bytes": 100,
+                "name": "qwen35-cpu/negative_probe_training/reload_probe/logits.safetensors"
+              },
+              {
+                "bytes": 1386,
+                "name": "qwen35-cpu/sft/README.md"
+              },
+              {
+                "bytes": 5316,
+                "name": "qwen35-cpu/sft/checkpoint-2/README.md"
+              },
+              {
+                "bytes": 10200,
+                "name": "qwen35-cpu/sft/checkpoint-2/adapter_model.safetensors"
+              },
+              {
+                "bytes": 248,
+                "name": "qwen35-cpu/sft/checkpoint-2/chat_template.jinja"
+              },
+              {
+                "bytes": 30335,
+                "name": "qwen35-cpu/sft/checkpoint-2/optimizer.pt"
+              },
+              {
+                "bytes": 14455,
+                "name": "qwen35-cpu/sft/checkpoint-2/rng_state.pth"
+              },
+              {
+                "bytes": 1465,
+                "name": "qwen35-cpu/sft/checkpoint-2/scheduler.pt"
+              },
+              {
+                "bytes": 5905,
+                "name": "qwen35-cpu/sft/checkpoint-2/training_args.bin"
+              },
+              {
+                "bytes": 5316,
+                "name": "qwen35-cpu/sft/model/README.md"
+              },
+              {
+                "bytes": 10200,
+                "name": "qwen35-cpu/sft/model/adapter_model.safetensors"
+              },
+              {
+                "bytes": 248,
+                "name": "qwen35-cpu/sft/model/chat_template.jinja"
+              },
+              {
+                "bytes": 5905,
+                "name": "qwen35-cpu/sft/model/training_args.bin"
+              },
+              {
+                "bytes": 172,
+                "name": "qwen35-cpu/sft/reload_probe/logits.safetensors"
+              },
+              {
+                "bytes": 2322,
+                "name": "qwen35-cpu/training/README.md"
+              },
+              {
+                "bytes": 5316,
+                "name": "qwen35-cpu/training/checkpoint-2/README.md"
+              },
+              {
+                "bytes": 10200,
+                "name": "qwen35-cpu/training/checkpoint-2/adapter_model.safetensors"
+              },
+              {
+                "bytes": 248,
+                "name": "qwen35-cpu/training/checkpoint-2/chat_template.jinja"
+              },
+              {
+                "bytes": 30335,
+                "name": "qwen35-cpu/training/checkpoint-2/optimizer.pt"
+              },
+              {
+                "bytes": 10200,
+                "name": "qwen35-cpu/training/checkpoint-2/ref/adapter_model.safetensors"
+              },
+              {
+                "bytes": 14455,
+                "name": "qwen35-cpu/training/checkpoint-2/rng_state.pth"
+              },
+              {
+                "bytes": 1465,
+                "name": "qwen35-cpu/training/checkpoint-2/scheduler.pt"
+              },
+              {
+                "bytes": 6033,
+                "name": "qwen35-cpu/training/checkpoint-2/training_args.bin"
+              },
+              {
+                "bytes": 5316,
+                "name": "qwen35-cpu/training/model/README.md"
+              },
+              {
+                "bytes": 10200,
+                "name": "qwen35-cpu/training/model/adapter_model.safetensors"
+              },
+              {
+                "bytes": 248,
+                "name": "qwen35-cpu/training/model/chat_template.jinja"
+              },
+              {
+                "bytes": 172,
+                "name": "qwen35-cpu/training/reload_probe/logits.safetensors"
+              }
+            ],
+            "omitted_non_json_members": 41,
+            "omitted_uncompressed_bytes": 597403,
+            "raw_bytes": 336554,
+            "zip_bytes": 547429,
+            "zip_sha256": "844fe00563acd157f5217b4c34cb16cce5b25023024cd462cfd3ed6db56cb1b2"
+          },
+          {
+            "archived_json_members": 78,
+            "artifact_id": 15838456722,
+            "name": "phase2-dpo-cpu-evidence",
+            "omitted_extensions": {},
+            "omitted_members": [],
+            "omitted_non_json_members": 0,
+            "omitted_uncompressed_bytes": 0,
+            "raw_bytes": 333932,
+            "zip_bytes": 105399,
+            "zip_sha256": "413ec35413d8134f737b74061ca1fe7bd2cd39bd79c2227fa9df58fc88c0eb22"
+          },
+          {
+            "archived_json_members": 10,
+            "artifact_id": 15838132332,
+            "name": "phase2-isolated-evaluation",
+            "omitted_extensions": {},
+            "omitted_members": [],
+            "omitted_non_json_members": 0,
+            "omitted_uncompressed_bytes": 0,
+            "raw_bytes": 570644,
+            "zip_bytes": 60974,
+            "zip_sha256": "845c48dceb8f5a23b24224575e450408d0307f0bd34075ad8186c5349d068cfd"
+          }
+        ],
+        "binary_members_archived": false,
+        "extraction_index_sha256": "a3634d3bcde5e4d2b07a22f7b3ef2520280024f43c6b4218d57d8866275e10c6",
+        "github_metadata_sha256": "d9640d3369a2fea62719425db38038049c2a5ca22ff52a06895de338dcb0a081",
+        "raw_inventory_sha256": "5b06c2613ad27ace2c39a0c16cf004e667465d42e82c23da22b725a3c080890f",
+        "raw_member_byte_comparisons": 193,
+        "successful_jobs": 7,
+        "total_raw_bytes": 1599198,
+        "zip_digests_verified_against_github": 7
+      },
+      "name": "github_zip_digests_complete_json_coverage_and_raw_byte_identity",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "dpo_updates": 2,
+        "pretrained_or_cuda_quality_claim": false,
+        "scope": "sft_dpo_docker",
+        "seed": 17,
+        "sft_updates": 2
+      },
+      "name": "canonical_complete_Qwen35_Docker_software_scope",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "dpo": {
+          "checkpointed_forwards": {
+            "0": 2,
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2
+          },
+          "delta_nonzero_backward_calls": {
+            "0": 2,
+            "1": 2,
+            "2": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2
+          },
+          "frozen_delta_parameter_tensors": 54,
+          "layer_nonzero_backward_calls": {
+            "0": 2,
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2
+          },
+          "lora_modules": 8,
+          "recorded_values_not_tensor_reexecution": true,
+          "trainable_parameters": 2048
+        },
+        "sft": {
+          "checkpointed_forwards": {
+            "0": 2,
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2
+          },
+          "delta_nonzero_backward_calls": {
+            "0": 2,
+            "1": 2,
+            "2": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2
+          },
+          "frozen_delta_parameter_tensors": 54,
+          "layer_nonzero_backward_calls": {
+            "0": 2,
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2
+          },
+          "lora_modules": 8,
+          "recorded_values_not_tensor_reexecution": true,
+          "trainable_parameters": 2048
+        }
+      },
+      "name": "eight_layer_checkpointed_hybrid_backward_and_LoRA_coverage",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "cache_layer_classes": [
+          "LinearAttentionLayer",
+          "LinearAttentionLayer",
+          "LinearAttentionLayer",
+          "DynamicLayer",
+          "LinearAttentionLayer",
+          "LinearAttentionLayer",
+          "LinearAttentionLayer",
+          "DynamicLayer"
+        ],
+        "generated_tokens": 3,
+        "recorded_max_absolute_logit_difference": 1.4901161193847656e-08,
+        "recorded_values_not_tensor_reexecution": true,
+        "synthetic_prompt_tokens": 67
+      },
+      "name": "cross_chunk_hybrid_cache_and_generation_report",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "bundle_id": "146861259b6b18ebbc5d15020ec140ec8dfc9f121a96d0298ebd36516d6f1d80",
+        "candidate_count": 8,
+        "coverage": {
+          "all_failed": 0,
+          "all_passed": 0,
+          "paired": 1
+        },
+        "docker_version": "29.4.2",
+        "generated_tokens": 8,
+        "generation_seconds": 0.06350027499996713,
+        "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+        "pair_count": 1,
+        "reward_counts": {
+          "0.0": 2,
+          "1.0": 6
+        },
+        "tracked_bundle_files": 6
+      },
+      "name": "actual_Docker_reward_ledger_and_first_informative_pair",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "frozen_base_and_reference_tensors": 124,
+        "initial_sft_adapter_sha256": "5c1c111932e32376fd4136f81b105ce807892790bfc845376aa4f256c6aeb3fb",
+        "policy_adapter_tensors": 16,
+        "preference_init_reference_same_sft": true,
+        "reference_mode": "trl_cloned_sft_adapter"
+      },
+      "name": "same_SFT_sampling_policy_DPO_initialization_and_frozen_reference",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "actual_loss_calls": 2,
+        "changed_policy_tensors": 16,
+        "independent_loss_max_absolute_error": 2.638171325841654e-08,
+        "loss_token_costs": {
+          "batches": 2,
+          "completion_tokens": 4,
+          "input_tokens": 16,
+          "padding_tokens": 0,
+          "pairs": 2,
+          "policy_completion_tokens": 4,
+          "policy_input_tokens": 16,
+          "prompt_tokens": 12,
+          "reference_completion_tokens": 4,
+          "reference_input_tokens": 16,
+          "sequences": 4
+        },
+        "losses": [
+          0.6931471824645996,
+          0.6848680973052979
+        ],
+        "optimizer_steps": 2,
+        "pair_exposures": 2
+      },
+      "name": "independently_recomputed_DPO_loss_exposures_masks_costs_and_updates",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "corrupted_probe_recorded_max_absolute_error": 1.0,
+        "dpo": {
+          "available_model_metadata_files_hashed": 3,
+          "numerical_worker_reexecuted": false,
+          "probe_count": 1,
+          "recorded_max_absolute_error": 0.0,
+          "verified_parameter_tensors": 16
+        },
+        "sft": {
+          "available_model_metadata_files_hashed": 3,
+          "numerical_worker_reexecuted": false,
+          "probe_count": 1,
+          "recorded_max_absolute_error": 0.0,
+          "verified_parameter_tensors": 16
+        }
+      },
+      "name": "independent_reload_reports_and_rehashed_negative_probe",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "CPU_environment_rejected": true,
+        "CUDA_execution_established": false,
+        "locked_packages": 69,
+        "numerical_kernel_reexecuted": false,
+        "recorded_cpu_kernel_errors": {
+          "hidden_grad": 1.4901161193847656e-08,
+          "log_probs": 4.76837158203125e-07,
+          "weight_grad": 1.862645149230957e-09
+        }
+      },
+      "name": "CPU_environment_rejection_and_recorded_kernel_diagnostic",
+      "ok": true
+    },
+    {
+      "evidence": {
+        "artifact_file_inventory_sha256": "1b3207c8c4ab6bf23ade3217b1ef9fffdb541f4cda7d29f7e4fea2ae22bd1512",
+        "files_read_only_verified": 202
+      },
+      "name": "original_input_bytes_unchanged",
+      "ok": true
+    }
+  ],
+  "expected_source_commit": "1c84d040e06003a903e8a6244b59d6ee06420b64",
+  "github_run_id": 47329201335,
+  "gpu_executed_by_audit": false,
+  "kind": "independent_phase23_artifact_and_arithmetic_audit",
+  "limitations": [
+    "Random eight-layer CPU Qwen3.5 fixture, not pretrained Qwen3.5-2B or a language-quality result.",
+    "Gradient and cache numerical values are checked as recorded evidence; this audit does not rerun their tensor computations.",
+    "Original ZIP digests cover all ZIP bytes; only JSON/JSONL members are retained in the raw evidence directory.",
+    "Weights, optimizer states and other non-JSON members remain excluded; their absence prevents numerical worker replay from raw alone.",
+    "CUDA dependency resolution and deliberate CPU rejection do not establish GPU/Triton/BF16 execution or memory fit.",
+    "GitHub metadata was retrieved by the parent; this audit checks the preserved snapshot and is not a signature verifier."
+  ],
+  "model_quality_evaluated": false,
+  "numerical_workers_reexecuted": false,
+  "ok": true,
+  "schema_version": 1,
+  "scope": "GitHub ZIP identity, every archived JSON/JSONL byte, recorded architecture/gradient/cache evidence, and recomputed DPO arithmetic",
+  "shared_arithmetic_audit_script_sha256": "dbe466a8f099ed79290c01b64722f1b758157f8577242cbbf8838f637d890a2c"
+}

@@ -1,0 +1,110 @@
+{
+  "ok": true,
+  "evidence_level": "software_fixture",
+  "model_class": "Qwen3_5ForCausalLM",
+  "model_type": "qwen3_5_text",
+  "layer_types": [
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention"
+  ],
+  "linear_attention_layers": 6,
+  "full_attention_layers": 2,
+  "lora_modules": [
+    "model.layers.3.self_attn.k_proj",
+    "model.layers.3.self_attn.o_proj",
+    "model.layers.3.self_attn.q_proj",
+    "model.layers.3.self_attn.v_proj",
+    "model.layers.7.self_attn.k_proj",
+    "model.layers.7.self_attn.o_proj",
+    "model.layers.7.self_attn.q_proj",
+    "model.layers.7.self_attn.v_proj"
+  ],
+  "lora_module_count": 8,
+  "lora_scope": "q/k/v/o projections in full-attention layers only; DeltaNet parameters remain frozen",
+  "frozen_delta_parameter_tensor_count": 54,
+  "activation_checkpointing": true,
+  "use_reentrant": false,
+  "layers": {
+    "0": {
+      "layer_type": "linear_attention",
+      "training_forwards": 2,
+      "checkpoint_enabled_forwards": 2,
+      "backward_calls": 2,
+      "nonzero_backward_calls": 2,
+      "maximum_gradient_norm": 3.598865509033203
+    },
+    "1": {
+      "layer_type": "linear_attention",
+      "training_forwards": 2,
+      "checkpoint_enabled_forwards": 2,
+      "backward_calls": 2,
+      "nonzero_backward_calls": 2,
+      "maximum_gradient_norm": 3.5853261947631836
+    },
+    "2": {
+      "layer_type": "linear_attention",
+      "training_forwards": 2,
+      "checkpoint_enabled_forwards": 2,
+      "backward_calls": 2,
+      "nonzero_backward_calls": 2,
+      "maximum_gradient_norm": 3.624112606048584
+    },
+    "3": {
+      "layer_type": "full_attention",
+      "training_forwards": 2,
+      "checkpoint_enabled_forwards": 2,
+      "backward_calls": 2,
+      "nonzero_backward_calls": 2,
+      "maximum_gradient_norm": 3.4818544387817383
+    },
+    "4": {
+      "layer_type": "linear_attention",
+      "training_forwards": 2,
+      "checkpoint_enabled_forwards": 2,
+      "backward_calls": 2,
+      "nonzero_backward_calls": 2,
+      "maximum_gradient_norm": 3.502462387084961
+    },
+    "5": {
+      "layer_type": "linear_attention",
+      "training_forwards": 2,
+      "checkpoint_enabled_forwards": 2,
+      "backward_calls": 2,
+      "nonzero_backward_calls": 2,
+      "maximum_gradient_norm": 3.450965642929077
+    },
+    "6": {
+      "layer_type": "linear_attention",
+      "training_forwards": 2,
+      "checkpoint_enabled_forwards": 2,
+      "backward_calls": 2,
+      "nonzero_backward_calls": 2,
+      "maximum_gradient_norm": 3.428663730621338
+    },
+    "7": {
+      "layer_type": "full_attention",
+      "training_forwards": 2,
+      "checkpoint_enabled_forwards": 2,
+      "backward_calls": 2,
+      "nonzero_backward_calls": 2,
+      "maximum_gradient_norm": 3.239513397216797
+    }
+  },
+  "delta_nonzero_backward_calls": {
+    "0": 2,
+    "1": 2,
+    "2": 2,
+    "4": 2,
+    "5": 2,
+    "6": 2
+  },
+  "intervening_delta_backward_verified": true,
+  "pretrained_weights_loaded": false,
+  "gpu_compatibility_verified": false
+}

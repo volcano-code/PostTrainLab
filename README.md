@@ -14,7 +14,7 @@ MBPP sanitized 427 条原始任务经过固定规则准入后，得到 **119 tra
 
 SFT、DPO 与 GRPO 均支持**新解释器与保存前探针对比**，同时检查全部可训练参数的字节、形状和精度。GRPO 从训练集冻结公共任务与私有 verifier，真实采样代码并在隔离容器中打分；执行器故障使训练中止，错误程序得到 0 分。记录原始 completion token、奖励、advantage、梯度、参数变化、优化器状态与实际成本。微型模型的受限词表只用于软件验收；生产路径使用完整词表。
 
-**Phase 2.3 / v0.7.0：**新增真实 8 层 Qwen3.5 架构的 SFT→Docker 偏好→DPO 验收，观察非重入 checkpoint 下 DeltaNet 的实际反传，验证 67-token 跨分块缓存与独立重载；新增 69 包 CUDA 哈希锁、`gpu-doctor` 和完整 Qwen 单步 canary。云端新路径待 CI 验证。2026-12-04 已登录页面检查显示仓库无自托管 Runner，完整 2B GPU 四策略实验仍未执行。设计、命令和边界见 [Phase 2.3](docs/gpu_readiness.md)。
+**Phase 2.3 / v0.7.0：**新增真实 8 层 Qwen3.5 架构的 SFT→Docker 偏好→DPO 验收，观察非重入 checkpoint 下 DeltaNet 的实际反传，验证 67-token 跨分块缓存与独立重载；新增 69 包 CUDA 哈希锁、`gpu-doctor` 和完整 Qwen 单步 canary。**7 个云端 job 全通过**，Python 3.11/3.12 各 **387 项**契约；Qwen3.5 SFT/DPO 各两次更新，偏好 6 正 / 2 负，独立重载误差均为 0，缓存误差约 `1.49e-8`。**193 份原始 JSON/JSONL**和独立数值/字节复核见 [本阶段归档](evidence/phase2_3-2026-12-04/README.md)。2026-12-04 已登录页面检查显示仓库无自托管 Runner，完整 2B GPU 四策略实验仍未执行。设计、命令和边界见 [Phase 2.3](docs/gpu_readiness.md)。
 
 **2026-12-04 / Phase 2.2 云端验收通过：**6 个 CI job，Python 3.11/3.12 各 **377 项**契约测试。新增链路从真实 tiny SFT 的 2 次更新开始，独立重载后固定采样 8 个候选，Docker 判为 4 正 / 4 负并选择 1 pair；DPO 完成 2 次更新、16 个 LoRA 张量变化，43 个基座及参考张量保持不变。独立 DPO 重载最大误差 **0.0**，改动 1.0 后重新绑定哈希的探针被数值拒绝。保存的 base/SFT/DPO 完成 **9 次生成**，其中 6 个有效 Python 候选实际进入 Docker 评分，3 个语法失败保留在分母。**129 个原始 JSON/JSONL 文件**、六个 ZIP digest 与独立复核见 [Phase 2.2 验证归档](evidence/phase2_2-2026-12-04/README.md)。这些是软件证据，完整 Qwen 四策略 GPU 实验尚未完成。
 
@@ -199,6 +199,7 @@ posttrainlab --output runs/experiment-plan.json plan \
 
 ## 文档
 
+- [2026-12-04 Qwen3.5 混合架构与 CUDA 前置检查归档](evidence/phase2_3-2026-12-04/README.md)
 - [2026-12-04 真实 SFT→Docker 偏好→DPO 与下游消费归档](evidence/phase2_2-2026-12-04/README.md)
 - [2026-12-04 GRPO 独立重载、产物生成与配对评测归档](evidence/phase2_1-2026-12-04/README.md)
 - [2026-12-04 同步 GRPO、独立重载与训练奖励实测归档](evidence/phase2-2026-12-04/README.md)

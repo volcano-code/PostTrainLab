@@ -1,0 +1,1 @@
+{"candidate_names": ["add_one"], "split": "train", "task_id": "fixture:add-one", "test_imports": [], "test_list": ["assert add_one(2) == 3", "assert add_one(-1) == 0"]}

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "kind": "dpo_reload_verification",
+  "ok": false,
+  "status": "failed",
+  "errors": [
+    "pre-save trained-model logits and saved adapter reload differ"
+  ],
+  "evidence_level": "software_fixture",
+  "model_quality_evaluated": false,
+  "test_data_consumed": false,
+  "created_at": "2026-12-04T11:54:30.864867+00:00",
+  "training_report_sha256": "31a5bab8d7091cab00e425b7b04001babccd027719f210ec2ddb5ebdf8e46a79",
+  "numerical_match": false,
+  "max_absolute_error": 1.0,
+  "max_relative_error": 1.2809940576553345,
+  "tolerances": {
+    "rtol": 1e-05,
+    "atol": 1e-06
+  },
+  "comparison": [
+    {
+      "sample_id": "1e75d433cab627a6c07dec2c0d2c930a345a50446c92a490d0a2529d4881569c",
+      "split": "train",
+      "input_tokens": 3,
+      "selected_logits": 7,
+      "max_absolute_error": 1.0,
+      "max_relative_error": 1.2809940576553345,
+      "tolerance_violations": 7
+    }
+  ],
+  "trainable_parameter_bytes_match": true,
+  "trainable_parameter_tensor_count": 16,
+  "trainable_parameter_count": 2048,
+  "trainable_parameter_identity": "39f3a330d4555496382fe22b3a8a846dbb385c84e00c1fd7d7b1901a0270c574",
+  "model_artifact_identity": "2c84b32a765132cb8554ba02a9f2221a270811e579639b9b22ebdc75e16a433a",
+  "probe_binding_sha256": "2b405b1c88e89e858349536a5d6e73e2688f2fb65ade2ecedc05ff4f46935546",
+  "model": {
+    "id": "posttrainlab/tiny-qwen3_5-dpo-fixture",
+    "revision": "0000000000000000000000000000000000000000",
+    "trust_remote_code": false
+  },
+  "runtime": {
+    "device": "cpu",
+    "dtype": "float32",
+    "attention_implementation": "sdpa",
+    "hub_kernels": false,
+    "use_cache": false,
+    "logits_to_keep": 1,
+    "autocast_bfloat16": false,
+    "float32_matmul_precision": "highest"
+  },
+  "environment_versions": {
+    "torch": "2.9.1+cpu",
+    "transformers": "5.25.1",
+    "trl": "1.19.0",
+    "peft": "0.22.0",
+    "datasets": "5.2.0",
+    "accelerate": "1.16.0"
+  },
+  "independent_process": true,
+  "capture_process_id": 2414,
+  "verification_process_id": 3363,
+  "capture_process_instance": "101fc30a5e654e008b6ec8d1505d812d",
+  "verification_process_instance": "7e999397db5b40c19fc755eec3d0a17c",
+  "wall_seconds": {
+    "loading_and_parameter_check": 0.1431948430000034,
+    "probe_comparison": 0.008769556000004286
+  },
+  "gpu_memory": {
+    "measured": false,
+    "peak_allocated_bytes": null,
+    "peak_reserved_bytes": null
+  },
+  "artifact_inputs_unchanged": true,
+  "total_wall_seconds": 2.6269823420000193,
+  "completed_at": "2026-12-04T11:54:33.491849+00:00"
+}
