@@ -1,0 +1,606 @@
+{
+  "schema_version": 1,
+  "kind": "phase2_1_cloud_software_acceptance",
+  "ok": true,
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "version": "0.5.0",
+  "source_commit": "3ec4c8a392f20e18d33dac0043e2cf8ce7e48398",
+  "source_tree": "20acd2352cfc88ae7833c6f894d6d7a242ecf3d4",
+  "workflow_run_id": 47286064717,
+  "workflow_url": "https://github.com/volcano-code/PostTrainLab/actions/runs/47286064717",
+  "jobs": [
+    {
+      "id": 144882908135,
+      "name": "cpu (3.12)",
+      "conclusion": "success"
+    },
+    {
+      "id": 144882908548,
+      "name": "cpu (3.11)",
+      "conclusion": "success"
+    },
+    {
+      "id": 144882908600,
+      "name": "sft-cpu",
+      "conclusion": "success"
+    },
+    {
+      "id": 144882908690,
+      "name": "code-eval",
+      "conclusion": "success"
+    },
+    {
+      "id": 144882908691,
+      "name": "grpo-cpu",
+      "conclusion": "success"
+    }
+  ],
+  "contract_tests": {
+    "3.11": {
+      "passed": true,
+      "tests": 313,
+      "actual_python": "3.11.18"
+    },
+    "3.12": {
+      "passed": true,
+      "tests": 313,
+      "actual_python": "3.12.16"
+    }
+  },
+  "sandbox": {
+    "checks": 26,
+    "all_passed": true,
+    "implementation_sha256": "3d92adc12a27c3a20f311486639a1439c4d94b4653d1c8990ef657130443258d"
+  },
+  "train_references": {
+    "tasks": 119,
+    "all_passed": true,
+    "assertions_passed": 391,
+    "assertions_total": 391,
+    "dev_content_consumed": false,
+    "test_content_consumed": false
+  },
+  "test_references": {
+    "tasks": 257,
+    "all_passed": true,
+    "model_quality_evaluated": false
+  },
+  "sft": {
+    "optimizer_steps": 2,
+    "changed_parameter_tensors": 16,
+    "independent_process_reload_verified": true,
+    "maximum_absolute_logit_error": 0.0,
+    "negative_probe_rejected": true
+  },
+  "generation_regression": {
+    "repeat_token_ids_match": true,
+    "fp32_adapter_bytes_preserved_on_bf16_base": true,
+    "precision_check_device": "cpu_software_fixture"
+  },
+  "grpo": {
+    "optimizer_steps": 2,
+    "groups": 2,
+    "actual_generated_samples": 16,
+    "actual_docker_reward_counts": {
+      "assertion_failed": 5,
+      "passed": 11
+    },
+    "changed_parameter_tensors": 16,
+    "fresh_process_reload_verified": true,
+    "reloaded_parameter_tensors": 16,
+    "probe_count": 1,
+    "selected_logits": 7,
+    "maximum_absolute_logit_error": 0.0,
+    "negative_probe_rejected_numerically": true,
+    "negative_probe_error": 1.0,
+    "policy_quality_improvement_claimed": false,
+    "fixture_restriction": "two ordinary whole-program tokens during GRPO training; matched sampling/logprob support"
+  },
+  "grpo_artifact_consumer": {
+    "evidence_level": "software_fixture",
+    "task_count": 3,
+    "policy_count": 2,
+    "actual_model_generation_calls": 6,
+    "generation_support": "full fixture vocabulary; no training-only token support restriction",
+    "same_protocol_pairing_verified": true,
+    "actual_docker_backend_preflight_verified": true,
+    "negative_reload_rejected_before_inference": true,
+    "base_fixture_metrics": {
+      "task_count": 3,
+      "correct": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        5.551115123125783e-17,
+        0.5614970317550454
+      ],
+      "split": "dev",
+      "macro_task_family_pass_at_1": 0.0,
+      "family_metrics": {
+        "fixture_python": {
+          "task_count": 3,
+          "correct": 0,
+          "pass_at_1": 0.0
+        }
+      },
+      "status_counts": {
+        "syntax_error": 3
+      },
+      "mean_completion_tokens": 1.0,
+      "total_execution_wall_seconds": 0.0,
+      "uncertainty_scope": "task-level descriptive Wilson interval; task independence and training-seed variation are not established"
+    },
+    "grpo_fixture_metrics": {
+      "task_count": 3,
+      "correct": 1,
+      "pass_at_1": 0.3333333333333333,
+      "pass_at_1_ci95": [
+        0.06149194472039621,
+        0.7923403991979522
+      ],
+      "split": "dev",
+      "macro_task_family_pass_at_1": 0.3333333333333333,
+      "family_metrics": {
+        "fixture_python": {
+          "task_count": 3,
+          "correct": 1,
+          "pass_at_1": 0.3333333333333333
+        }
+      },
+      "status_counts": {
+        "passed": 1,
+        "runtime_error": 2
+      },
+      "mean_completion_tokens": 1.0,
+      "total_execution_wall_seconds": 0.8463436209998463,
+      "uncertainty_scope": "task-level descriptive Wilson interval; task independence and training-seed variation are not established"
+    },
+    "model_quality_comparison": false
+  },
+  "production_input_checks": {
+    "three_policy_dev_experiment": true,
+    "check_only": true,
+    "rl_train_tasks": 119,
+    "model_executed_by_these_checks": false
+  },
+  "boundaries": {
+    "pretrained_qwen35_weights_validated": false,
+    "cuda_validated": false,
+    "base_sft_grpo_benchmark_scores_produced": false,
+    "complete_three_policy_actual_model_run_executed": false,
+    "actual_sft_to_grpo_continuation_verified": false,
+    "optimizer_resume_verified": false,
+    "dpo_implemented": false,
+    "multi_turn_agent_training_implemented": false
+  },
+  "raw_file_count": 50,
+  "raw_bytes": 895724,
+  "artifacts": [
+    {
+      "id": 15817397387,
+      "name": "phase0-python-3.11",
+      "api_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15817397387",
+      "zip_sha256": "d6eed658ef8052760d84abe02804eea81e9e72aa2f0c270aadd89422d60dd11a",
+      "github_digest": "sha256:d6eed658ef8052760d84abe02804eea81e9e72aa2f0c270aadd89422d60dd11a",
+      "digest_verified": true,
+      "source_commit": "3ec4c8a392f20e18d33dac0043e2cf8ce7e48398",
+      "created_at": "2026-12-04T07:03:02Z",
+      "original_expires_at": "2027-03-04T07:02:53Z",
+      "archived_members": [
+        "raw/phase0-python-3.11/phase0-report.json"
+      ]
+    },
+    {
+      "id": 15817922048,
+      "name": "phase0-python-3.12",
+      "api_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15817922048",
+      "zip_sha256": "e5ceeee35eda085f2dd474d3a513bcaa94b267176334f8ffddd9a43ed62b5c27",
+      "github_digest": "sha256:e5ceeee35eda085f2dd474d3a513bcaa94b267176334f8ffddd9a43ed62b5c27",
+      "digest_verified": true,
+      "source_commit": "3ec4c8a392f20e18d33dac0043e2cf8ce7e48398",
+      "created_at": "2026-12-04T07:03:07Z",
+      "original_expires_at": "2027-03-04T07:02:53Z",
+      "archived_members": [
+        "raw/phase0-python-3.12/phase0-report.json"
+      ]
+    },
+    {
+      "id": 15816833010,
+      "name": "phase1-cpu-evidence",
+      "api_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15816833010",
+      "zip_sha256": "22ca145e1a3ace8830aa240a61e2e12323d0eb58bb873a3c88e22a1724547cb9",
+      "github_digest": "sha256:22ca145e1a3ace8830aa240a61e2e12323d0eb58bb873a3c88e22a1724547cb9",
+      "digest_verified": true,
+      "source_commit": "3ec4c8a392f20e18d33dac0043e2cf8ce7e48398",
+      "created_at": "2026-12-04T07:03:55Z",
+      "original_expires_at": "2027-01-03T07:03:55Z",
+      "archived_members": [
+        "raw/phase1-cpu-evidence/outputs/training-doctor.json",
+        "raw/phase1-cpu-evidence/outputs/source-fetch.json",
+        "raw/phase1-cpu-evidence/outputs/sft-preflight.json",
+        "raw/phase1-cpu-evidence/outputs/experiment-preflight.json",
+        "raw/phase1-cpu-evidence/outputs/grpo-experiment-preflight.json",
+        "raw/phase1-cpu-evidence/outputs/sft-cpu-smoke/smoke_result.json",
+        "raw/phase1-cpu-evidence/outputs/sft-cpu-smoke/reload_verification.json",
+        "raw/phase1-cpu-evidence/outputs/sft-cpu-smoke/negative_reload_verification.json",
+        "raw/phase1-cpu-evidence/outputs/sft-cpu-smoke/training/sft_result.json",
+        "raw/phase1-cpu-evidence/outputs/generation-cpu-smoke/smoke_result.json",
+        "raw/phase1-cpu-evidence/outputs/generation-cpu-smoke/first/generation_manifest.json",
+        "raw/phase1-cpu-evidence/outputs/qwen35-tokenizer/tokenizer_result.json",
+        "raw/phase1-cpu-evidence/outputs/qwen35-generation-metadata.json",
+        "raw/phase1-cpu-evidence/datasets/mbpp_sanitized_v1/admission_manifest.json"
+      ]
+    },
+    {
+      "id": 15817667222,
+      "name": "phase2-grpo-cpu-evidence",
+      "api_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15817667222",
+      "zip_sha256": "3c4e712656c83e183f9b0efa20e91c4d9a1ea51f669688510617a136be4a493c",
+      "github_digest": "sha256:3c4e712656c83e183f9b0efa20e91c4d9a1ea51f669688510617a136be4a493c",
+      "digest_verified": true,
+      "source_commit": "3ec4c8a392f20e18d33dac0043e2cf8ce7e48398",
+      "created_at": "2026-12-04T07:04:17Z",
+      "original_expires_at": "2027-01-03T07:04:16Z",
+      "archived_members": [
+        "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/smoke_result.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/negative_reload_verification.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/reload_verification.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/grpo_result.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/loss_forwards.jsonl",
+        "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/reload_probe/inputs.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/rewards.jsonl",
+        "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/rollouts.jsonl",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/base_evaluation/evaluation_manifest.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/rl_bundle/rl_manifest.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/base_evaluation/results.jsonl",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/base_generation/generation_manifest.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/base_generation/predictions.jsonl",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/comparison.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/eval_bundle/bundle_manifest.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/eval_bundle/public_tasks.jsonl",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/eval_bundle/verifiers.jsonl",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/generation_config.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/grpo_evaluation/evaluation_manifest.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/grpo_evaluation/results.jsonl",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/grpo_generation/generation_manifest.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/grpo_generation/predictions.jsonl",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/rejected_reload_report.json",
+        "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/smoke_result.json"
+      ]
+    },
+    {
+      "id": 15817428322,
+      "name": "phase2-isolated-evaluation",
+      "api_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15817428322",
+      "zip_sha256": "7496b89a3780d534e0baa0f63f546c54f8ec01c432d1657110b638b8a8f53c99",
+      "github_digest": "sha256:7496b89a3780d534e0baa0f63f546c54f8ec01c432d1657110b638b8a8f53c99",
+      "digest_verified": true,
+      "source_commit": "3ec4c8a392f20e18d33dac0043e2cf8ce7e48398",
+      "created_at": "2026-12-04T07:05:25Z",
+      "original_expires_at": "2027-01-03T07:05:23Z",
+      "archived_members": [
+        "raw/phase2-isolated-evaluation/reference-test/reference_check.json",
+        "raw/phase2-isolated-evaluation/sandbox-report.json",
+        "raw/phase2-isolated-evaluation/reference-test/bundle/bundle_manifest.json",
+        "raw/phase2-isolated-evaluation/reference-test/reference_generation_manifest.json",
+        "raw/phase2-isolated-evaluation/reference-test/evaluation/evaluation_manifest.json",
+        "raw/phase2-isolated-evaluation/reference-test/evaluation/results.jsonl",
+        "raw/phase2-isolated-evaluation/train-rewards/reward_check.json",
+        "raw/phase2-isolated-evaluation/train-rewards/bundle/rl_manifest.json",
+        "raw/phase2-isolated-evaluation/train-rewards/full_train_references/reward_ledger.jsonl",
+        "raw/phase2-isolated-evaluation/grpo-preflight.json"
+      ]
+    }
+  ],
+  "raw_files": {
+    "raw/phase0-python-3.11/phase0-report.json": {
+      "sha256": "47c0ab2e5170bce7cc88e713605d1b861b8a44a54b56a9218dcf7d199a4b2e9d",
+      "bytes": 53225,
+      "artifact_id": 15817397387,
+      "member": "phase0-report.json"
+    },
+    "raw/phase0-python-3.12/phase0-report.json": {
+      "sha256": "0272599cdb33d4ab8071f5044defbd0e593f83c6f873c59327a8e94e1b4785b0",
+      "bytes": 53225,
+      "artifact_id": 15817922048,
+      "member": "phase0-report.json"
+    },
+    "raw/phase1-cpu-evidence/outputs/training-doctor.json": {
+      "sha256": "56750ae306272f691f8d066e39fc969c8053394f271dec4caa7f9616d46cd080",
+      "bytes": 615,
+      "artifact_id": 15816833010,
+      "member": "outputs/training-doctor.json"
+    },
+    "raw/phase1-cpu-evidence/outputs/source-fetch.json": {
+      "sha256": "91ea86e391ed5485738e3fdb076af8949da6e538fcaca71167c40f4b4395a22f",
+      "bytes": 178,
+      "artifact_id": 15816833010,
+      "member": "outputs/source-fetch.json"
+    },
+    "raw/phase1-cpu-evidence/outputs/sft-preflight.json": {
+      "sha256": "36d72c0197aa30321ef5b593304b9f751bdec5a1a5b2fca30b85a08a2252af43",
+      "bytes": 4138,
+      "artifact_id": 15816833010,
+      "member": "outputs/sft-preflight.json"
+    },
+    "raw/phase1-cpu-evidence/outputs/experiment-preflight.json": {
+      "sha256": "2ac7e1455d0cb34ff9965c4d66565430559970be70b1172f41456d17f3d16b78",
+      "bytes": 2766,
+      "artifact_id": 15816833010,
+      "member": "outputs/experiment-preflight.json"
+    },
+    "raw/phase1-cpu-evidence/outputs/grpo-experiment-preflight.json": {
+      "sha256": "4cd153c9924dd3ac1a495093d309532b83ba898a5bd9237d07db2c827133c6ef",
+      "bytes": 7189,
+      "artifact_id": 15816833010,
+      "member": "outputs/grpo-experiment-preflight.json"
+    },
+    "raw/phase1-cpu-evidence/outputs/sft-cpu-smoke/smoke_result.json": {
+      "sha256": "025d7ac4c63db4e86d7c309629f1280249532203942b5aa05f0ca9c65eabca34",
+      "bytes": 1673,
+      "artifact_id": 15816833010,
+      "member": "outputs/sft-cpu-smoke/smoke_result.json"
+    },
+    "raw/phase1-cpu-evidence/outputs/sft-cpu-smoke/reload_verification.json": {
+      "sha256": "ee832cf2ffa03b576f6077da700c94a200ac8e67dbd9dbe57807b3e5b980f0aa",
+      "bytes": 2605,
+      "artifact_id": 15816833010,
+      "member": "outputs/sft-cpu-smoke/reload_verification.json"
+    },
+    "raw/phase1-cpu-evidence/outputs/sft-cpu-smoke/negative_reload_verification.json": {
+      "sha256": "7c4fa373b2a50f841661c3806d353e71d890c26f1bc167907fd29fff38232c05",
+      "bytes": 2707,
+      "artifact_id": 15816833010,
+      "member": "outputs/sft-cpu-smoke/negative_reload_verification.json"
+    },
+    "raw/phase1-cpu-evidence/outputs/sft-cpu-smoke/training/sft_result.json": {
+      "sha256": "d978bb8c0e4325dba38ee0e1a97e1d95eb08fbc28d7e28772ca9bbeea55a6d16",
+      "bytes": 11738,
+      "artifact_id": 15816833010,
+      "member": "outputs/sft-cpu-smoke/training/sft_result.json"
+    },
+    "raw/phase1-cpu-evidence/outputs/generation-cpu-smoke/smoke_result.json": {
+      "sha256": "92ddaae764fec1c42f6e33854867b3aea3c3c873fe7d103f4b28f8d5779db74e",
+      "bytes": 1803,
+      "artifact_id": 15816833010,
+      "member": "outputs/generation-cpu-smoke/smoke_result.json"
+    },
+    "raw/phase1-cpu-evidence/outputs/generation-cpu-smoke/first/generation_manifest.json": {
+      "sha256": "58d509afe7c493583ee43f6d3e11de9092b363d1cb872d2d9db0de992540223d",
+      "bytes": 8090,
+      "artifact_id": 15816833010,
+      "member": "outputs/generation-cpu-smoke/first/generation_manifest.json"
+    },
+    "raw/phase1-cpu-evidence/outputs/qwen35-tokenizer/tokenizer_result.json": {
+      "sha256": "7cd30831dc9e8d635fdac7d0c58b6ac0e1961e58ce83640d425a5cee97f7407a",
+      "bytes": 5158,
+      "artifact_id": 15816833010,
+      "member": "outputs/qwen35-tokenizer/tokenizer_result.json"
+    },
+    "raw/phase1-cpu-evidence/outputs/qwen35-generation-metadata.json": {
+      "sha256": "609c192dc31de698631a8b77bd9beb33660be0b7562202bc8a0a2470d6736e0a",
+      "bytes": 6769,
+      "artifact_id": 15816833010,
+      "member": "outputs/qwen35-generation-metadata.json"
+    },
+    "raw/phase1-cpu-evidence/datasets/mbpp_sanitized_v1/admission_manifest.json": {
+      "sha256": "97c63e2fdcc6b480d8784bb4d4528931e4047316e2f172ade3de7f5a07a953c1",
+      "bytes": 4976,
+      "artifact_id": 15816833010,
+      "member": "datasets/mbpp_sanitized_v1/admission_manifest.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/smoke_result.json": {
+      "sha256": "e653bbd3ea69ea3bcb2cbe4ea087edaa661910797f25513e083a95b03a1df63b",
+      "bytes": 10361,
+      "artifact_id": 15817667222,
+      "member": "grpo-cpu-smoke/smoke_result.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/negative_reload_verification.json": {
+      "sha256": "944466102de44c7c18602c2b94b0eb8413720bfb1e4d2b1d45513d6173f955b2",
+      "bytes": 2485,
+      "artifact_id": 15817667222,
+      "member": "grpo-cpu-smoke/negative_reload_verification.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/reload_verification.json": {
+      "sha256": "8badf74db9133c9922e0e2bb296eefb3c011537f96d89378b0e09c635bd781ec",
+      "bytes": 2381,
+      "artifact_id": 15817667222,
+      "member": "grpo-cpu-smoke/reload_verification.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/grpo_result.json": {
+      "sha256": "e3be1f458288c2b178bbb731f491dc1bf4d0f9f3bd1fadcab104235025614e9e",
+      "bytes": 26870,
+      "artifact_id": 15817667222,
+      "member": "grpo-cpu-smoke/training/grpo_result.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/loss_forwards.jsonl": {
+      "sha256": "27d64320ef2b1bbc21170cde79a91e8e414f50795a2a9854b027dc203888c45e",
+      "bytes": 1272,
+      "artifact_id": 15817667222,
+      "member": "grpo-cpu-smoke/training/loss_forwards.jsonl"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/reload_probe/inputs.json": {
+      "sha256": "e6423cd6b464b73edd198b3a6575686676ca41fa221aaa71489dc072ff22542e",
+      "bytes": 6811,
+      "artifact_id": 15817667222,
+      "member": "grpo-cpu-smoke/training/reload_probe/inputs.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/rewards.jsonl": {
+      "sha256": "a4fc2dd0692d3478867db1d5398d3c8e902951fd50b457249826605ae70e30e1",
+      "bytes": 34952,
+      "artifact_id": 15817667222,
+      "member": "grpo-cpu-smoke/training/rewards.jsonl"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/training/rollouts.jsonl": {
+      "sha256": "1d1057fb380b31390da71408e198e9ec3c4c8c8fd13a24d30c7b52989a6aa80c",
+      "bytes": 11365,
+      "artifact_id": 15817667222,
+      "member": "grpo-cpu-smoke/training/rollouts.jsonl"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/base_evaluation/evaluation_manifest.json": {
+      "sha256": "4f951d04541983ac9b704d943608937b540159681a96ca8794b361bd892b6eb1",
+      "bytes": 7288,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/base_evaluation/evaluation_manifest.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-cpu-smoke/rl_bundle/rl_manifest.json": {
+      "sha256": "f5c049b1e13c538a8e3ce3e3f0bf385767f5098e862898d740fc78dcbcc4457f",
+      "bytes": 2962,
+      "artifact_id": 15817667222,
+      "member": "grpo-cpu-smoke/rl_bundle/rl_manifest.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/base_evaluation/results.jsonl": {
+      "sha256": "64643050334eb0c9671b6342f021b36d52dac6665ea057242884c5c619440206",
+      "bytes": 2983,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/base_evaluation/results.jsonl"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/base_generation/generation_manifest.json": {
+      "sha256": "b9fb7e9cdfee541d1ad27545abab24bbc9a092c4ddc37042e311e7186f0675df",
+      "bytes": 8224,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/base_generation/generation_manifest.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/base_generation/predictions.jsonl": {
+      "sha256": "e77239487cdb815d72fbe5bfe8e119d2add7a7aec3efdb0a1b60376d99afecbc",
+      "bytes": 3964,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/base_generation/predictions.jsonl"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/comparison.json": {
+      "sha256": "f98120862998b94b8ffa50de1f86d0bcc75ace6f8707a0ba6b941be8b7e291f3",
+      "bytes": 2395,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/comparison.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/eval_bundle/bundle_manifest.json": {
+      "sha256": "bb344f474d3b78bbc9a3878a4158613d42dec508807b01d429c2902167951e46",
+      "bytes": 2583,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/eval_bundle/bundle_manifest.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/eval_bundle/public_tasks.jsonl": {
+      "sha256": "043fec7a95c60c15b8166304721c88f473814e4d50ecdd4eb7ff7c14953ecf76",
+      "bytes": 1468,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/eval_bundle/public_tasks.jsonl"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/eval_bundle/verifiers.jsonl": {
+      "sha256": "cfd29cbfba250e865baa95c1327987405e102a8c083c99e43c334bca6b1ac29c",
+      "bytes": 510,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/eval_bundle/verifiers.jsonl"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/generation_config.json": {
+      "sha256": "a2948a25e65fb223056f0545728e2e5861755abe444099c766ab78091679548c",
+      "bytes": 395,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/generation_config.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/grpo_evaluation/evaluation_manifest.json": {
+      "sha256": "a37d1b91f4f22a9c4f80c3b88e293fb49cf0d2610551cb7aaf5f9874ea967b8b",
+      "bytes": 7468,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/grpo_evaluation/evaluation_manifest.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/grpo_evaluation/results.jsonl": {
+      "sha256": "dbef9ee2212f736cf36e1132826f712beaaef9e81a049fa2033a8faa4727776a",
+      "bytes": 3025,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/grpo_evaluation/results.jsonl"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/grpo_generation/generation_manifest.json": {
+      "sha256": "d9db05e133f48fa7e1f0bc95bb27105a7bd9d4c506a67234faf38574a6a4eeac",
+      "bytes": 10936,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/grpo_generation/generation_manifest.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/grpo_generation/predictions.jsonl": {
+      "sha256": "53d2d6abfb27dccde84b3fe9584c77671f6ae075cfb8744315a0304180374a47",
+      "bytes": 4062,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/grpo_generation/predictions.jsonl"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/rejected_reload_report.json": {
+      "sha256": "93fa825b94b83001308572df877496685882a4e286de5b769491a8ca05195aa5",
+      "bytes": 631,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/rejected_reload_report.json"
+    },
+    "raw/phase2-grpo-cpu-evidence/grpo-generation-cpu-smoke/smoke_result.json": {
+      "sha256": "10ee9dd7d55d3e9923476fd339e8fc7d48d4f7a315e3e86fc672affea8368fab",
+      "bytes": 2889,
+      "artifact_id": 15817667222,
+      "member": "grpo-generation-cpu-smoke/smoke_result.json"
+    },
+    "raw/phase2-isolated-evaluation/reference-test/reference_check.json": {
+      "sha256": "5c4f4f79be39d4f7f4c0d0f04db6c6a083aa51d89094431612b015ae58fba34d",
+      "bytes": 2752,
+      "artifact_id": 15817428322,
+      "member": "reference-test/reference_check.json"
+    },
+    "raw/phase2-isolated-evaluation/sandbox-report.json": {
+      "sha256": "b565a41e5f3d24cd3e58e76ad94fc4c48cc27ac77f80ed963f372306c32f897e",
+      "bytes": 42558,
+      "artifact_id": 15817428322,
+      "member": "sandbox-report.json"
+    },
+    "raw/phase2-isolated-evaluation/reference-test/bundle/bundle_manifest.json": {
+      "sha256": "3f2c32f2ec146ad163f07b93b70fb9b89aa98e5906c061b9e14122d2c3e03d79",
+      "bytes": 7413,
+      "artifact_id": 15817428322,
+      "member": "reference-test/bundle/bundle_manifest.json"
+    },
+    "raw/phase2-isolated-evaluation/reference-test/reference_generation_manifest.json": {
+      "sha256": "f00eab5d13b52c91a02ca0693d5428f702d629beeef844afbac94abd72754fde",
+      "bytes": 1447,
+      "artifact_id": 15817428322,
+      "member": "reference-test/reference_generation_manifest.json"
+    },
+    "raw/phase2-isolated-evaluation/reference-test/evaluation/evaluation_manifest.json": {
+      "sha256": "e9d0ecc423979b1f29a81d072a26d7c45762cfae57e3e0678a1e0a5fd0c82a32",
+      "bytes": 8806,
+      "artifact_id": 15817428322,
+      "member": "reference-test/evaluation/evaluation_manifest.json"
+    },
+    "raw/phase2-isolated-evaluation/reference-test/evaluation/results.jsonl": {
+      "sha256": "973f7b30f5947bc35eee26bcee835bdc85a8ba2b87aa1fb115c7a0796af61f36",
+      "bytes": 249617,
+      "artifact_id": 15817428322,
+      "member": "reference-test/evaluation/results.jsonl"
+    },
+    "raw/phase2-isolated-evaluation/train-rewards/reward_check.json": {
+      "sha256": "a16123af61eba2aba38be60e1fde3cd001a97b5712ae94d972a50bba0415659c",
+      "bytes": 21967,
+      "artifact_id": 15817428322,
+      "member": "train-rewards/reward_check.json"
+    },
+    "raw/phase2-isolated-evaluation/train-rewards/bundle/rl_manifest.json": {
+      "sha256": "afbfe80328b3c153406474e9e9e66490a354a5ccea859f95274d22002d32bdc1",
+      "bytes": 6888,
+      "artifact_id": 15817428322,
+      "member": "train-rewards/bundle/rl_manifest.json"
+    },
+    "raw/phase2-isolated-evaluation/train-rewards/full_train_references/reward_ledger.jsonl": {
+      "sha256": "5a6234ac6cfc2f6a4e9c75abb1b5ea8f002bdf305d863bfe924a2d677522d871",
+      "bytes": 225477,
+      "artifact_id": 15817428322,
+      "member": "train-rewards/full_train_references/reward_ledger.jsonl"
+    },
+    "raw/phase2-isolated-evaluation/grpo-preflight.json": {
+      "sha256": "f5f63b4ec1f1d33f4f020d150c120d99a84493401d7f70524f9dd212583679d1",
+      "bytes": 3664,
+      "artifact_id": 15817428322,
+      "member": "grpo-preflight.json"
+    }
+  },
+  "notes": [
+    "Raw JSON/JSONL bytes are unchanged copies of GitHub Actions artifacts; ZIP digests matched GitHub API.",
+    "Negative reload and rejected-consumer reports intentionally have ok=false; these are successful negative tests.",
+    "CPU GRPO starts from the recorded random base. Independent SFT and GRPO tests are not an actual complete SFT-to-GRPO run.",
+    "Three tiny synthetic dev task scores validate software execution only and cannot establish model-quality improvement.",
+    "Reference-code scores validate verifier software, not generated-model task quality.",
+    "Local injected-backend diagnostic outputs are deliberately excluded from this cloud archive.",
+    "Hashes establish consistent provenance, not cryptographic attestation of external reports."
+  ]
+}

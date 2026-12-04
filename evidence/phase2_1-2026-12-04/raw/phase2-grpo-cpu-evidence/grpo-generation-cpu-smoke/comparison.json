@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "kind": "paired_code_comparison",
+  "ok": true,
+  "direction": "right_minus_left",
+  "split": "dev",
+  "task_count": 3,
+  "left_manifest_id": "47ee2f01e9a55909f7eca82875e72327dc4de0d2c25f1a84493556f134329353",
+  "right_manifest_id": "5fdbbda3f40727ed6f8be06fc5ade3bdb596efd1f12d79df4c893f09c4042ece",
+  "left_policy_sha256": "d4a009e14b36364654b4ad0afb1d8b61c6ef30915414f562958010ef9065d3c8",
+  "right_policy_sha256": "7f29c6167bd9322576453a51898b9c9ca9ac11d39934326b8451d3591fb95349",
+  "bundle_id": "867612294113fb1163072c441019d7eeea89d11eb3977aebb8053f9d36ed0c7e",
+  "protocol_sha256": "75df591b3d911d752e02f7d4b8be5321bc349bd30e5cdc5ce3f23a27dc6687a5",
+  "generation_config_sha256": "3ec88488c3422b8a84b99bf8717e53fb7953b19282485aec83ca4a34f0e04a67",
+  "resolved_generation_config_sha256": "fb77d1c58b9010f99ba07b53acdac161ce8025d897175abd8b277cd3e33e08da",
+  "execution_config_sha256": "ec83b9b8b043f9e7954869546c52fe327bb884cb7b571ffcb7abcbb99d106e06",
+  "sandbox_image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+  "verifier_implementation_sha256": "3d92adc12a27c3a20f311486639a1439c4d94b4653d1c8990ef657130443258d",
+  "verifier_runtime": {
+    "python_major_minor": "3.12",
+    "controller_implementation": "CPython",
+    "controller_machine": "x86_64",
+    "image_architecture": "amd64",
+    "controller_pointer_bits": 64
+  },
+  "fixture": true,
+  "evidence_level": "software_fixture",
+  "model_quality_comparison": false,
+  "left_pass_at_1": 0.0,
+  "right_pass_at_1": 0.3333333333333333,
+  "pass_at_1_difference": 0.3333333333333333,
+  "both_pass": 0,
+  "both_fail": 2,
+  "right_wins": 1,
+  "right_losses": 0,
+  "paired_bootstrap_ci95": [
+    0.0,
+    1.0
+  ],
+  "bootstrap": {
+    "samples": 10000,
+    "seed": 20261203,
+    "unit": "paired_task",
+    "method": "percentile"
+  },
+  "mcnemar_exact_two_sided_p": 1.0,
+  "cost_comparison": {
+    "left_mean_completion_tokens": 1.0,
+    "right_mean_completion_tokens": 1.0,
+    "latency_speedup_claimed": false
+  },
+  "warnings": [
+    "Random tiny model and synthetic tasks: software acceptance only; no quality improvement claim.",
+    "Task-level bootstrap/McNemar calculations are descriptive: duplicated or related tasks can violate independence.",
+    "No training-seed variance, causal algorithm attribution, or latency speedup is established."
+  ],
+  "errors": []
+}

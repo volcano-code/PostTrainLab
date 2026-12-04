@@ -12,7 +12,9 @@ MBPP sanitized 427 条原始任务经过固定规则准入后，得到 **119 tra
 
 SFT 与 GRPO 均支持**新解释器与保存前探针对比**，同时检查全部可训练参数的字节、形状和精度。GRPO 从训练集冻结公共任务与私有 verifier，真实采样代码并在隔离容器中打分；执行器故障使训练中止，错误程序得到 0 分。记录原始 completion token、奖励、advantage、梯度、参数变化、优化器状态与实际成本。微型模型的受限词表只用于软件验收；生产路径使用完整词表。
 
-**2026-12-04 云端验收通过：**5 个 CI job；Python 3.11/3.12 各 **280 项**契约测试、**26 项**隔离检查、全部 **119 条 train 参考程序 / 391 条断言**和 **257 条 test 参考程序**通过。GRPO 实际采样 16 个程序、实际 Docker 判分并完成 2 次 Adam 更新，16 个 LoRA 张量变化；SFT 独立重载 logits 最大误差 0.0，改坏探针的负例正确拒绝。31 份原始报告、奖励/rollout 记录及 artifact SHA256 见 [Phase 2.0 验证归档](evidence/phase2-2026-12-04/README.md)。这些数值属于软件集成和参考程序验收，不是预训练模型成绩。
+**2026-12-04 / Phase 2.1 云端验收通过：**5 个 CI job；Python 3.11/3.12 各 **313 项**契约测试、**26 项**隔离检查、全部 **119 条 train 参考程序 / 391 条断言**和 **257 条 test 参考程序**通过。GRPO 实际采样 16 个程序、由 Docker 判分并完成 2 次 Adam 更新；16 个 LoRA 张量在独立进程重载后字节完全一致，保存前探针 logits 最大误差 **0.0**，数值负例误差 **1.0** 被拒绝。保存的基模和 GRPO adapter 又完成 **6 次实际生成**、冻结 synthetic dev 的隔离评分与同协议比较。**50 份原始报告**和哈希见 [Phase 2.1 验证归档](evidence/phase2_1-2026-12-04/README.md)。这些数值属于软件集成与参考程序验收；完整预训练模型 SFT→GRPO 三策略实验仍待 GPU 执行。
+
+上一阶段的 280 项契约测试、GRPO 训练与 SFT 独立重载证据保留在 [Phase 2.0 验证归档](evidence/phase2-2026-12-04/README.md)。
 
 此前 Phase 1.5 的四个 CI job、198 项契约测试及原始评测报告完整保留在 [2026-12-03 验证归档](evidence/phase1_5-2026-12-03/README.md)，没有用本轮结果覆盖历史记录。
 
@@ -188,6 +190,7 @@ posttrainlab --output runs/experiment-plan.json plan \
 
 ## 文档
 
+- [2026-12-04 GRPO 独立重载、产物生成与配对评测归档](evidence/phase2_1-2026-12-04/README.md)
 - [2026-12-04 同步 GRPO、独立重载与训练奖励实测归档](evidence/phase2-2026-12-04/README.md)
 - [2026-12-03 隔离评测、生成与成本实测归档](evidence/phase1_5-2026-12-03/README.md)
 - [2026-12-03 云端实测报告归档](evidence/phase1-2026-12-03/README.md)

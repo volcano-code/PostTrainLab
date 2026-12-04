@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "kind": "code_generation",
+  "ok": true,
+  "status": "completed",
+  "fixture": true,
+  "evidence_level": "reference_code",
+  "model_execution_verified": false,
+  "code_revision": "3ec4c8a392f20e18d33dac0043e2cf8ce7e48398",
+  "policy": {
+    "base_model_id": "posttrainlab/reference-code",
+    "base_model_revision": "f82046ba5aabbbb427dbfd38a254d26bff08b533",
+    "tokenizer_revision": "f82046ba5aabbbb427dbfd38a254d26bff08b533",
+    "adapter_sha256": null,
+    "chat_template_sha256": "a63b7be908dbc9563312380c352dedfbc5317f89384fb787cad217d79813ec70"
+  },
+  "policy_sha256": "fa1c691307e50f8ed94d2af881df13cf9315c3713c32d7da5e706bcc784d9ca4",
+  "protocol_sha256": "2d6000e6791a87e222d35aee7f1091cc4401c92e128a02947e5fb9816047d7c5",
+  "bundle_id": "ce6f821a5afb42757314abdb763ee6841b90de27ea198c09421ffbf1eae4feb7",
+  "public_tasks_sha256": "06b44459990f730f4eba996da26f10a21b5b607d1f19e6a1a1d76d5614eea479",
+  "generation_config_sha256": "589658e2b0987ab7b29ce51a893db69cc0e618ed3178d6105770465ba38e2d61",
+  "execution_config": {
+    "backend": "reference_code",
+    "device": "none",
+    "dtype": "none"
+  },
+  "execution_config_sha256": "4c1b9750a7f2078be68ed6a983bdfbf62977fa33a571063d1300f0fb5a27de35",
+  "predictions": {
+    "sha256": "2572e801a4a834043a79898bcebbe38422a9c97d1786320e30546b46c2708811",
+    "records": 257
+  },
+  "manifest_id": "0519d8daf746388e40b635202cbbce382e8cf09ddd420db82f5d41f39ab7b304"
+}

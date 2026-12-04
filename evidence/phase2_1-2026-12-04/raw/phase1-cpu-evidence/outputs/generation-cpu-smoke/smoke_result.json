@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "kind": "generation_software_smoke",
+  "ok": true,
+  "status": "passed",
+  "evidence_level": "software_fixture",
+  "model_quality_evaluated": false,
+  "pretrained_qwen35_validated": false,
+  "gpu_compatibility_verified": false,
+  "generated_code_executed": false,
+  "model_execution_verified": true,
+  "task_count": 3,
+  "inference_runs": 2,
+  "deterministic_token_ids_match": true,
+  "frozen_token_budget_respected": true,
+  "generation_consumer_contract_passed": true,
+  "private_verifiers_present": false,
+  "completion_tokens": [
+    8,
+    8,
+    2
+  ],
+  "terminations": [
+    "length",
+    "length",
+    "eos"
+  ],
+  "policy_sha256": "2061dfff6f8b2dc39e1558c8470b1ac239ca7dfb78692d9f65626d564cc42aa2",
+  "adapter_parameter_precision": {
+    "evidence_level": "software_fixture",
+    "gpu_compatibility_verified": false,
+    "model_quality_evaluated": false,
+    "training_executed": false,
+    "scope": "CPU-only direct production-loader diagnostic; public CPU generation still requires float32",
+    "hub_lookup_replaced_with_saved_local_base": true,
+    "real_peft_safetensors_load": true,
+    "production_device_move_exercised": true,
+    "base_parameter_dtypes": [
+      "torch.bfloat16"
+    ],
+    "adapter_parameter_dtype": "torch.float32",
+    "adapter_tensor_count": 16,
+    "adapter_parameter_identity": "f196fc7b6e02f5a42960897674678618662fbd265b8e621b2196eab09210b132",
+    "saved_adapter_bytes_preserved": true,
+    "lossy_bf16_cast_distinguished": true,
+    "finite_cpu_bfloat16_autocast_forward": true
+  },
+  "report_paths": [
+    "/home/runner/work/PostTrainLab/PostTrainLab/outputs/generation-cpu-smoke/first/generation_manifest.json",
+    "/home/runner/work/PostTrainLab/PostTrainLab/outputs/generation-cpu-smoke/repeat/generation_manifest.json"
+  ]
+}
