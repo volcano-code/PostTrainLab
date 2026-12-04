@@ -1,0 +1,494 @@
+{
+  "repository": "volcano-code/PostTrainLab",
+  "source_commit": "39d378d278b96922f15893246ca87fd95901be56",
+  "source_tree": "db67f6b3daf0d7771fece94507828038121233b9",
+  "run": {
+    "id": 47277621542,
+    "name": "PostTrainLab training and isolated evaluation",
+    "status": "completed",
+    "conclusion": "success",
+    "run_number": 8,
+    "jobs_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/runs/47277621542/jobs",
+    "logs_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/runs/47277621542/logs",
+    "workflow_id": 436852658
+  },
+  "jobs": [
+    {
+      "id": 144855120534,
+      "name": "code-eval",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 47277621542,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install the dependency-free controller",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Pull the immutable Python sandbox image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Verify real isolation and adversarial failure handling",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Admit the complete pinned public corpus",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Execute every held-out reference solution in isolated containers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Verify train-only rewards and every training reference solution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Upload actual isolation and verifier evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        }
+      ]
+    },
+    {
+      "id": 144855120812,
+      "name": "sft-cpu",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 47277621542,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install hash-locked CPU training environment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Verify actual training API imports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Admit pinned public data",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify real CPU updates and adapter reload",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify real CPU generation and frozen budgets",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Verify pinned Qwen tokenizer against admitted train and dev",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Verify real Qwen generation metadata without loading weights",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Upload measured software and admission reports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        }
+      ]
+    },
+    {
+      "id": 144855120861,
+      "name": "cpu (3.11)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 47277621542,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install CPU package",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Verify contracts and evidence snapshot",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Upload software report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ]
+    },
+    {
+      "id": 144855120883,
+      "name": "cpu (3.12)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 47277621542,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install CPU package",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Verify contracts and evidence snapshot",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Upload software report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ]
+    },
+    {
+      "id": 144855120968,
+      "name": "grpo-cpu",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 47277621542,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install hash-locked CPU training environment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Pull the immutable reward execution image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Verify actual sampling, Docker rewards, GRPO updates and saved adapter",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Upload actual GRPO software evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15814084056,
+      "name": "phase1-cpu-evidence",
+      "size_in_bytes": 21025,
+      "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15814084056",
+      "archive_download_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15814084056/zip",
+      "expired": false,
+      "created_at": "2026-12-04T05:58:48Z",
+      "expires_at": "2027-01-03T05:58:47Z",
+      "updated_at": "2026-12-04T05:58:48Z",
+      "digest": "sha256:b066989456dd02f2715c0c618b6d1b6760fc180d0adff49aeb0bca5367c96d9b",
+      "workflow_run": {
+        "id": 47277621542,
+        "repository_id": 1477940518,
+        "head_repository_id": 1477940518,
+        "head_branch": "main",
+        "head_sha": "39d378d278b96922f15893246ca87fd95901be56"
+      }
+    },
+    {
+      "id": 15813992095,
+      "name": "phase0-python-3.11",
+      "size_in_bytes": 8752,
+      "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15813992095",
+      "archive_download_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15813992095/zip",
+      "expired": false,
+      "created_at": "2026-12-04T05:57:28Z",
+      "expires_at": "2027-03-04T05:57:16Z",
+      "updated_at": "2026-12-04T05:57:28Z",
+      "digest": "sha256:e9a0876b4cf1a0d50080fd40771d302a70e9173fd2d4186d3dd87b853a18619e",
+      "workflow_run": {
+        "id": 47277621542,
+        "repository_id": 1477940518,
+        "head_repository_id": 1477940518,
+        "head_branch": "main",
+        "head_sha": "39d378d278b96922f15893246ca87fd95901be56"
+      }
+    },
+    {
+      "id": 15813742601,
+      "name": "phase2-grpo-cpu-evidence",
+      "size_in_bytes": 17363,
+      "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15813742601",
+      "archive_download_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15813742601/zip",
+      "expired": false,
+      "created_at": "2026-12-04T05:58:40Z",
+      "expires_at": "2027-01-03T05:58:39Z",
+      "updated_at": "2026-12-04T05:58:40Z",
+      "digest": "sha256:4b4dd863293e2c638608cac0ecacedef4d6013d833bc1cb0f8b4b7deaea041a4",
+      "workflow_run": {
+        "id": 47277621542,
+        "repository_id": 1477940518,
+        "head_repository_id": 1477940518,
+        "head_branch": "main",
+        "head_sha": "39d378d278b96922f15893246ca87fd95901be56"
+      }
+    },
+    {
+      "id": 15813702328,
+      "name": "phase0-python-3.12",
+      "size_in_bytes": 8749,
+      "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15813702328",
+      "archive_download_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15813702328/zip",
+      "expired": false,
+      "created_at": "2026-12-04T05:57:29Z",
+      "expires_at": "2027-03-04T05:57:16Z",
+      "updated_at": "2026-12-04T05:57:29Z",
+      "digest": "sha256:6f0f0fb9b0d44120870d257fef728a1b26ad1d89ba96e87a71742045aa5e3c3f",
+      "workflow_run": {
+        "id": 47277621542,
+        "repository_id": 1477940518,
+        "head_repository_id": 1477940518,
+        "head_branch": "main",
+        "head_sha": "39d378d278b96922f15893246ca87fd95901be56"
+      }
+    },
+    {
+      "id": 15813069328,
+      "name": "phase2-isolated-evaluation",
+      "size_in_bytes": 61164,
+      "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15813069328",
+      "archive_download_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15813069328/zip",
+      "expired": false,
+      "created_at": "2026-12-04T06:00:21Z",
+      "expires_at": "2027-01-03T06:00:21Z",
+      "updated_at": "2026-12-04T06:00:21Z",
+      "digest": "sha256:f15e77bac3522a0958cf3eb65c30cd567d9b39712862899a20c2ca0e12a0d021",
+      "workflow_run": {
+        "id": 47277621542,
+        "repository_id": 1477940518,
+        "head_repository_id": 1477940518,
+        "head_branch": "main",
+        "head_sha": "39d378d278b96922f15893246ca87fd95901be56"
+      }
+    }
+  ]
+}

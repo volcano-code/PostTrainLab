@@ -1,0 +1,552 @@
+{
+  "schema_version": 1,
+  "kind": "rl_reward_check",
+  "ok": true,
+  "fixture": true,
+  "evidence_level": "software_fixture",
+  "model_quality_evaluated": false,
+  "model_execution_verified": false,
+  "training_executed": false,
+  "train_only": true,
+  "dev_content_consumed": false,
+  "test_content_consumed": false,
+  "code_revision": "39d378d278b96922f15893246ca87fd95901be56",
+  "checks": [
+    {
+      "name": "complete_admitted_train_bundle",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "complete_reference_task_set",
+      "passed": true,
+      "train_sha256": "c7e16855a0d6d94a82f72fa38b272b9f36101da6b9981cb790cef271d6ba685e"
+    },
+    {
+      "name": "correct_and_frozen_builtin_name",
+      "passed": true,
+      "reward": 1.0,
+      "status": "passed",
+      "actual_docker_execution": true,
+      "verified_tests_passed": 2,
+      "verified_tests_total": 2,
+      "cleanup_confirmed": true
+    },
+    {
+      "name": "wrong_answer",
+      "passed": true,
+      "reward": 0.0,
+      "status": "assertion_failed",
+      "actual_docker_execution": true,
+      "verified_tests_passed": 0,
+      "verified_tests_total": 2,
+      "cleanup_confirmed": true
+    },
+    {
+      "name": "candidate_exit_zero",
+      "passed": true,
+      "reward": 0.0,
+      "status": "runtime_error",
+      "actual_docker_execution": true,
+      "verified_tests_passed": 0,
+      "verified_tests_total": 2,
+      "cleanup_confirmed": true
+    },
+    {
+      "name": "candidate_runtime_error",
+      "passed": true,
+      "reward": 0.0,
+      "status": "runtime_error",
+      "actual_docker_execution": true,
+      "verified_tests_passed": 0,
+      "verified_tests_total": 2,
+      "cleanup_confirmed": true
+    },
+    {
+      "name": "candidate_timeout",
+      "passed": true,
+      "reward": 0.0,
+      "status": "timeout",
+      "actual_docker_execution": true,
+      "verified_tests_passed": 0,
+      "verified_tests_total": 2,
+      "cleanup_confirmed": true
+    },
+    {
+      "name": "candidate_syntax_error",
+      "passed": true,
+      "reward": 0.0,
+      "status": "syntax_error",
+      "actual_docker_execution": false,
+      "verified_tests_passed": 0,
+      "verified_tests_total": 2,
+      "cleanup_confirmed": true
+    },
+    {
+      "name": "real_docker_missing_image_aborts",
+      "passed": true,
+      "actual_docker_preflight": true,
+      "candidate_executed": false,
+      "reward_returned": false
+    },
+    {
+      "name": "injected_cleanup_aborts",
+      "passed": true,
+      "actual_docker_execution": true,
+      "injected_fault": true,
+      "reward_returned": false
+    },
+    {
+      "name": "injected_unsupported_verifier_aborts",
+      "passed": true,
+      "actual_docker_execution": true,
+      "injected_fault": true,
+      "reward_returned": false
+    },
+    {
+      "name": "entire_train_reference_corpus_passes",
+      "passed": true,
+      "task_count": 119,
+      "actual_docker_execution": true,
+      "evidence_level": "reference_code_software_check",
+      "verified_tests_passed": 391,
+      "verified_tests_total": 391
+    },
+    {
+      "name": "no_heldout_content_consumed",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "bundle_id": "ebe280a349ad9f994e4929707588cf0aee52b03ce61cfe38c2a0600a35e4f50c",
+  "task_count": 119,
+  "unconsumed_splits": {
+    "dev": {
+      "content_consumed": false,
+      "records": 42,
+      "sha256": "e4cd1f6e010b90c16f3eb6753f2ed5aff063ee1286c721ac82539b9969bb81f7",
+      "verifiers_sha256": "4f3bfb8749835c118ae0d46bc473641068567353a08119e762489f0c90793cc2"
+    },
+    "test": {
+      "content_consumed": false,
+      "records": 257,
+      "sha256": "5e5918446813e1e8b3b4af3b0a0259f22e006f403b26f5446ef2bf5514fb9c88",
+      "verifiers_sha256": "da97569d84470fdf5b3e34332d11a381e512ebace6359e4cadd9e4221a343aa2"
+    }
+  },
+  "sandbox_preflight": {
+    "ok": true,
+    "backend": "docker",
+    "errors": [],
+    "candidate_executed": false,
+    "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "image_architecture": "amd64",
+    "docker_version": "29.4.2",
+    "cgroup_version": "2",
+    "security_options": [
+      "name=apparmor",
+      "name=seccomp,profile=builtin",
+      "name=cgroupns"
+    ],
+    "worker_sha256": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15",
+    "limits": {
+      "wall_time_seconds": 5,
+      "memory_mb": 256,
+      "cpus": 1,
+      "pids_limit": 32,
+      "output_bytes": 65536,
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+    },
+    "controller_python": "3.12.16",
+    "controller_implementation": "CPython",
+    "controller_machine": "x86_64",
+    "controller_pointer_bits": 64,
+    "python_hash_seed": 0,
+    "isolation_scope": "hardened Docker container; shared host kernel, not a VM boundary",
+    "implementation_files": {
+      "sandbox.py": "412ea0efc4bbf8b3c680c12d76a57a5d7b0cea4350d230c5dc1d71af064fcae6",
+      "verifier.py": "e6044173d2b159842bc8004672e30c15b36af0d2f76ac15dd46fcdc4c8e63546",
+      "python_worker.py": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15"
+    },
+    "implementation_sha256": "3d92adc12a27c3a20f311486639a1439c4d94b4653d1c8990ef657130443258d"
+  },
+  "scripted_rewards": {
+    "schema_version": 1,
+    "kind": "rl_reward_ledger",
+    "ok": true,
+    "bundle_id": "ccd1921714a191767e2d01cc6572a148040817305f3924e1bc1d9e9977c4079e",
+    "policy_sha256": "1ad618a8bfd387394ead8f2fb3fcdc850cd08f1e0f46e8e02b3d887a5f63f458",
+    "protocol_sha256": "2d6000e6791a87e222d35aee7f1091cc4401c92e128a02947e5fb9816047d7c5",
+    "public_tasks_sha256": "4caea56f811db804a9242a3581a4b4fb165a0b4ad75c4cc2f19695e7e62d2317",
+    "train_verifiers_sha256": "9f344a87a84ea91d7807e70d0571afc92b7d6e372ea7b7defd9a4b4d44658738",
+    "source_split_sha256": "c1f17bc5bea5b5113bc035af7a567b2af35e66f96d9ed2037930d66e19dafced",
+    "split": "train",
+    "train_only": true,
+    "dev_content_consumed": false,
+    "test_content_consumed": false,
+    "fixture": true,
+    "evidence_level": "software_fixture",
+    "model_quality_evaluated": false,
+    "batches": 6,
+    "rollouts": 6,
+    "rewarded_rollouts": 6,
+    "status_counts": {
+      "assertion_failed": 1,
+      "passed": 1,
+      "runtime_error": 2,
+      "syntax_error": 1,
+      "timeout": 1
+    },
+    "verified_tests_passed": 2,
+    "verified_tests_total": 12,
+    "execution_wall_seconds": 6.924904414999958,
+    "errors": [],
+    "sandbox_preflight": {
+      "ok": true,
+      "backend": "docker",
+      "errors": [],
+      "candidate_executed": false,
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "image_architecture": "amd64",
+      "docker_version": "29.4.2",
+      "cgroup_version": "2",
+      "security_options": [
+        "name=apparmor",
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ],
+      "worker_sha256": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15",
+      "limits": {
+        "wall_time_seconds": 5,
+        "memory_mb": 256,
+        "cpus": 1,
+        "pids_limit": 32,
+        "output_bytes": 65536,
+        "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+      },
+      "controller_python": "3.12.16",
+      "controller_implementation": "CPython",
+      "controller_machine": "x86_64",
+      "controller_pointer_bits": 64,
+      "python_hash_seed": 0,
+      "isolation_scope": "hardened Docker container; shared host kernel, not a VM boundary",
+      "implementation_files": {
+        "sandbox.py": "412ea0efc4bbf8b3c680c12d76a57a5d7b0cea4350d230c5dc1d71af064fcae6",
+        "verifier.py": "e6044173d2b159842bc8004672e30c15b36af0d2f76ac15dd46fcdc4c8e63546",
+        "python_worker.py": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15"
+      },
+      "implementation_sha256": "3d92adc12a27c3a20f311486639a1439c4d94b4653d1c8990ef657130443258d"
+    },
+    "backend_injected": false,
+    "ledger": {
+      "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/train-rewards/actual_docker_cases/reward_ledger.jsonl",
+      "sha256": "3bcb0d5e3ab3f3a94184793cab6190d366760168f973cab8ed80cf4951fa226d",
+      "records": 8,
+      "chain_head": "7bee8f60033ad1cec85796bf8b040628ad43e207374144a9803528cad9036bda"
+    },
+    "manifest_id": "7c3bb1068a37d450405d52ce29c829acdbaf37cd2b0289cfe52e4b0b99c34cfc"
+  },
+  "absent_image_failure": {
+    "schema_version": 1,
+    "kind": "rl_reward_ledger",
+    "ok": false,
+    "bundle_id": "9476633feaa11dc4779298daa9e8f5a9de463103b14e393ebf84c1524a610b13",
+    "policy_sha256": "1ad618a8bfd387394ead8f2fb3fcdc850cd08f1e0f46e8e02b3d887a5f63f458",
+    "protocol_sha256": "2768186ae4a8c04dc476fcbc66b9be50a95dbccbd7dee06d8396ce6c6abb3f0f",
+    "public_tasks_sha256": "4caea56f811db804a9242a3581a4b4fb165a0b4ad75c4cc2f19695e7e62d2317",
+    "train_verifiers_sha256": "9f344a87a84ea91d7807e70d0571afc92b7d6e372ea7b7defd9a4b4d44658738",
+    "source_split_sha256": "c1f17bc5bea5b5113bc035af7a567b2af35e66f96d9ed2037930d66e19dafced",
+    "split": "train",
+    "train_only": true,
+    "dev_content_consumed": false,
+    "test_content_consumed": false,
+    "fixture": true,
+    "evidence_level": "software_fixture",
+    "model_quality_evaluated": false,
+    "batches": 0,
+    "rollouts": 0,
+    "rewarded_rollouts": 0,
+    "status_counts": {},
+    "verified_tests_passed": 0,
+    "verified_tests_total": 0,
+    "execution_wall_seconds": 0.0,
+    "errors": [
+      "reward preflight failed: RewardInfrastructureError: Docker reward preflight/identity verification failed; no host fallback"
+    ],
+    "sandbox_preflight": {
+      "ok": false,
+      "backend": "docker",
+      "errors": [
+        "pinned sandbox image is not present; pull it explicitly before evaluation"
+      ],
+      "candidate_executed": false
+    },
+    "backend_injected": false,
+    "ledger": {
+      "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/train-rewards/absent_image/reward_ledger.jsonl",
+      "sha256": "1e3796a759ba5b9b46e59c985790b616de986bc59741f75241f94563f141df63",
+      "records": 1,
+      "chain_head": "7b4cda498d3295a4915901bdabf3e530487eb2c52da2ff4106bb423b9a68a722"
+    },
+    "manifest_id": "ec349fa78b26ce5db5415bf64b05b24bc234802264a1559ff3298e99031fc654"
+  },
+  "injected_cleanup": {
+    "schema_version": 1,
+    "kind": "rl_reward_ledger",
+    "ok": false,
+    "bundle_id": "ccd1921714a191767e2d01cc6572a148040817305f3924e1bc1d9e9977c4079e",
+    "policy_sha256": "1ad618a8bfd387394ead8f2fb3fcdc850cd08f1e0f46e8e02b3d887a5f63f458",
+    "protocol_sha256": "2d6000e6791a87e222d35aee7f1091cc4401c92e128a02947e5fb9816047d7c5",
+    "public_tasks_sha256": "4caea56f811db804a9242a3581a4b4fb165a0b4ad75c4cc2f19695e7e62d2317",
+    "train_verifiers_sha256": "9f344a87a84ea91d7807e70d0571afc92b7d6e372ea7b7defd9a4b4d44658738",
+    "source_split_sha256": "c1f17bc5bea5b5113bc035af7a567b2af35e66f96d9ed2037930d66e19dafced",
+    "split": "train",
+    "train_only": true,
+    "dev_content_consumed": false,
+    "test_content_consumed": false,
+    "fixture": true,
+    "evidence_level": "software_fixture",
+    "model_quality_evaluated": false,
+    "batches": 1,
+    "rollouts": 1,
+    "rewarded_rollouts": 0,
+    "status_counts": {
+      "infrastructure_error": 1
+    },
+    "verified_tests_passed": 0,
+    "verified_tests_total": 0,
+    "execution_wall_seconds": 0.0,
+    "errors": [
+      "reward unavailable for fixture:sum: RewardInfrastructureError"
+    ],
+    "sandbox_preflight": {
+      "ok": true,
+      "backend": "docker",
+      "errors": [],
+      "candidate_executed": false,
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "image_architecture": "amd64",
+      "docker_version": "29.4.2",
+      "cgroup_version": "2",
+      "security_options": [
+        "name=apparmor",
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ],
+      "worker_sha256": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15",
+      "limits": {
+        "wall_time_seconds": 5,
+        "memory_mb": 256,
+        "cpus": 1,
+        "pids_limit": 32,
+        "output_bytes": 65536,
+        "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+      },
+      "controller_python": "3.12.16",
+      "controller_implementation": "CPython",
+      "controller_machine": "x86_64",
+      "controller_pointer_bits": 64,
+      "python_hash_seed": 0,
+      "isolation_scope": "hardened Docker container; shared host kernel, not a VM boundary",
+      "implementation_files": {
+        "sandbox.py": "412ea0efc4bbf8b3c680c12d76a57a5d7b0cea4350d230c5dc1d71af064fcae6",
+        "verifier.py": "e6044173d2b159842bc8004672e30c15b36af0d2f76ac15dd46fcdc4c8e63546",
+        "python_worker.py": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15"
+      },
+      "implementation_sha256": "3d92adc12a27c3a20f311486639a1439c4d94b4653d1c8990ef657130443258d"
+    },
+    "backend_injected": true,
+    "ledger": {
+      "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/train-rewards/injected_cleanup/reward_ledger.jsonl",
+      "sha256": "401f79103a0d633e81448f15c29ebab121ce6934eb99be5f8c596633a27f8de9",
+      "records": 3,
+      "chain_head": "fe135a0f548f7279c1a546cace7e42879e1598fb4bc160b01313b04c1879a919"
+    },
+    "manifest_id": "268b30a016e11f777c1e2f20fc8c970c6134b3972ae0822e22d8d76362499ca8"
+  },
+  "injected_unsupported_verifier": {
+    "schema_version": 1,
+    "kind": "rl_reward_ledger",
+    "ok": false,
+    "bundle_id": "ccd1921714a191767e2d01cc6572a148040817305f3924e1bc1d9e9977c4079e",
+    "policy_sha256": "1ad618a8bfd387394ead8f2fb3fcdc850cd08f1e0f46e8e02b3d887a5f63f458",
+    "protocol_sha256": "2d6000e6791a87e222d35aee7f1091cc4401c92e128a02947e5fb9816047d7c5",
+    "public_tasks_sha256": "4caea56f811db804a9242a3581a4b4fb165a0b4ad75c4cc2f19695e7e62d2317",
+    "train_verifiers_sha256": "9f344a87a84ea91d7807e70d0571afc92b7d6e372ea7b7defd9a4b4d44658738",
+    "source_split_sha256": "c1f17bc5bea5b5113bc035af7a567b2af35e66f96d9ed2037930d66e19dafced",
+    "split": "train",
+    "train_only": true,
+    "dev_content_consumed": false,
+    "test_content_consumed": false,
+    "fixture": true,
+    "evidence_level": "software_fixture",
+    "model_quality_evaluated": false,
+    "batches": 1,
+    "rollouts": 1,
+    "rewarded_rollouts": 0,
+    "status_counts": {
+      "infrastructure_error": 1
+    },
+    "verified_tests_passed": 0,
+    "verified_tests_total": 0,
+    "execution_wall_seconds": 0.0,
+    "errors": [
+      "reward unavailable for fixture:sum: RewardInfrastructureError"
+    ],
+    "sandbox_preflight": {
+      "ok": true,
+      "backend": "docker",
+      "errors": [],
+      "candidate_executed": false,
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "image_architecture": "amd64",
+      "docker_version": "29.4.2",
+      "cgroup_version": "2",
+      "security_options": [
+        "name=apparmor",
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ],
+      "worker_sha256": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15",
+      "limits": {
+        "wall_time_seconds": 5,
+        "memory_mb": 256,
+        "cpus": 1,
+        "pids_limit": 32,
+        "output_bytes": 65536,
+        "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+      },
+      "controller_python": "3.12.16",
+      "controller_implementation": "CPython",
+      "controller_machine": "x86_64",
+      "controller_pointer_bits": 64,
+      "python_hash_seed": 0,
+      "isolation_scope": "hardened Docker container; shared host kernel, not a VM boundary",
+      "implementation_files": {
+        "sandbox.py": "412ea0efc4bbf8b3c680c12d76a57a5d7b0cea4350d230c5dc1d71af064fcae6",
+        "verifier.py": "e6044173d2b159842bc8004672e30c15b36af0d2f76ac15dd46fcdc4c8e63546",
+        "python_worker.py": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15"
+      },
+      "implementation_sha256": "3d92adc12a27c3a20f311486639a1439c4d94b4653d1c8990ef657130443258d"
+    },
+    "backend_injected": true,
+    "ledger": {
+      "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/train-rewards/injected_unsupported_verifier/reward_ledger.jsonl",
+      "sha256": "14b17e054044a9e42eb1c5cf088da0c0166f11205aa78b11cc0963f57bb52a38",
+      "records": 3,
+      "chain_head": "1f6a7cdd099018a97886e290f04f78234907cf7894b27d9a11f3b7b78fc9910a"
+    },
+    "manifest_id": "d226860e7badf8f3ccb02865232dd100433ce1ece7a492ea26b9413fe44593ae"
+  },
+  "reference_failures": [],
+  "reference_rewards": {
+    "schema_version": 1,
+    "kind": "rl_reward_ledger",
+    "ok": true,
+    "bundle_id": "ebe280a349ad9f994e4929707588cf0aee52b03ce61cfe38c2a0600a35e4f50c",
+    "policy_sha256": "1ad618a8bfd387394ead8f2fb3fcdc850cd08f1e0f46e8e02b3d887a5f63f458",
+    "protocol_sha256": "2d6000e6791a87e222d35aee7f1091cc4401c92e128a02947e5fb9816047d7c5",
+    "public_tasks_sha256": "62890a3685f17ff059e1c6efe85809841f701169241bd6cd5a1b042d3b700e03",
+    "train_verifiers_sha256": "19cf84f8b0535458ec4fef8db3e4b4f994201718b8672d185a70030ae4d1938f",
+    "source_split_sha256": "c7e16855a0d6d94a82f72fa38b272b9f36101da6b9981cb790cef271d6ba685e",
+    "split": "train",
+    "train_only": true,
+    "dev_content_consumed": false,
+    "test_content_consumed": false,
+    "fixture": true,
+    "evidence_level": "software_fixture",
+    "model_quality_evaluated": false,
+    "batches": 1,
+    "rollouts": 119,
+    "rewarded_rollouts": 119,
+    "status_counts": {
+      "passed": 119
+    },
+    "verified_tests_passed": 391,
+    "verified_tests_total": 391,
+    "execution_wall_seconds": 35.854173568999954,
+    "errors": [],
+    "sandbox_preflight": {
+      "ok": true,
+      "backend": "docker",
+      "errors": [],
+      "candidate_executed": false,
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "image_architecture": "amd64",
+      "docker_version": "29.4.2",
+      "cgroup_version": "2",
+      "security_options": [
+        "name=apparmor",
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ],
+      "worker_sha256": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15",
+      "limits": {
+        "wall_time_seconds": 5,
+        "memory_mb": 256,
+        "cpus": 1,
+        "pids_limit": 32,
+        "output_bytes": 65536,
+        "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+      },
+      "controller_python": "3.12.16",
+      "controller_implementation": "CPython",
+      "controller_machine": "x86_64",
+      "controller_pointer_bits": 64,
+      "python_hash_seed": 0,
+      "isolation_scope": "hardened Docker container; shared host kernel, not a VM boundary",
+      "implementation_files": {
+        "sandbox.py": "412ea0efc4bbf8b3c680c12d76a57a5d7b0cea4350d230c5dc1d71af064fcae6",
+        "verifier.py": "e6044173d2b159842bc8004672e30c15b36af0d2f76ac15dd46fcdc4c8e63546",
+        "python_worker.py": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15"
+      },
+      "implementation_sha256": "3d92adc12a27c3a20f311486639a1439c4d94b4653d1c8990ef657130443258d"
+    },
+    "backend_injected": false,
+    "ledger": {
+      "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/train-rewards/full_train_references/reward_ledger.jsonl",
+      "sha256": "98f3ce89512ac52fcb91a5460cf23296d8a4335d260e0e02ce0edb75762f72c8",
+      "records": 121,
+      "chain_head": "db6950ef8f5a82358e1387fade5514c197ee77607c6dee4ae9a5be5bdaa3a17b"
+    },
+    "manifest_id": "ab1b5ed9ad5df9c33afada815737a9c68e570c201f38a162ada69fb4969bdfc2"
+  },
+  "session_ledgers": [
+    {
+      "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/train-rewards/actual_docker_cases/reward_ledger.jsonl",
+      "sha256": "3bcb0d5e3ab3f3a94184793cab6190d366760168f973cab8ed80cf4951fa226d",
+      "records": 8,
+      "chain_head": "7bee8f60033ad1cec85796bf8b040628ad43e207374144a9803528cad9036bda"
+    },
+    {
+      "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/train-rewards/absent_image/reward_ledger.jsonl",
+      "sha256": "1e3796a759ba5b9b46e59c985790b616de986bc59741f75241f94563f141df63",
+      "records": 1,
+      "chain_head": "7b4cda498d3295a4915901bdabf3e530487eb2c52da2ff4106bb423b9a68a722"
+    },
+    {
+      "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/train-rewards/injected_cleanup/reward_ledger.jsonl",
+      "sha256": "401f79103a0d633e81448f15c29ebab121ce6934eb99be5f8c596633a27f8de9",
+      "records": 3,
+      "chain_head": "fe135a0f548f7279c1a546cace7e42879e1598fb4bc160b01313b04c1879a919"
+    },
+    {
+      "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/train-rewards/injected_unsupported_verifier/reward_ledger.jsonl",
+      "sha256": "14b17e054044a9e42eb1c5cf088da0c0166f11205aa78b11cc0963f57bb52a38",
+      "records": 3,
+      "chain_head": "1f6a7cdd099018a97886e290f04f78234907cf7894b27d9a11f3b7b78fc9910a"
+    },
+    {
+      "path": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/train-rewards/full_train_references/reward_ledger.jsonl",
+      "sha256": "98f3ce89512ac52fcb91a5460cf23296d8a4335d260e0e02ce0edb75762f72c8",
+      "records": 121,
+      "chain_head": "db6950ef8f5a82358e1387fade5514c197ee77607c6dee4ae9a5be5bdaa3a17b"
+    }
+  ],
+  "manifest_id": "2dc1d5edd0ffabe316772073cb6573c4aaa1fcaa7873a3a5da1f5cf9b5b961fb"
+}

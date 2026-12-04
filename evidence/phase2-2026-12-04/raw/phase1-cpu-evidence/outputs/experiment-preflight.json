@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "kind": "base_sft_experiment",
+  "ok": true,
+  "status": "inputs_validated",
+  "check_only": true,
+  "fixture": false,
+  "experiment_executed": false,
+  "model_quality_comparison": false,
+  "gpu_execution_verified": false,
+  "hardware_preflight_executed": false,
+  "optimizer_resume_verified": false,
+  "stages": [],
+  "errors": [],
+  "created_at": "2026-12-04T05:58:22.188322+00:00",
+  "config": {
+    "schema_version": 1,
+    "name": "qwen35-2b-mbpp-base-sft-dev-pilot",
+    "admission": "../datasets/mbpp_sanitized_v1/admission_manifest.json",
+    "eval_protocol": "mbpp_code_eval_v1.json",
+    "sft_config": "qwen35_2b_sft_pilot.json",
+    "generation_config": "qwen35_2b_generation.json",
+    "split": "dev",
+    "stage_timeout_seconds": 7200
+  },
+  "code_revision": "39d378d278b96922f15893246ca87fd95901be56",
+  "code_dirty": false,
+  "inputs": {
+    "/home/runner/work/PostTrainLab/PostTrainLab/configs/qwen35_2b_sft_experiment.json": "176989a46ec56ebf725d6c644d7c6e8d0c1bc1f4b2e04443188a8e5447fe353d",
+    "/home/runner/work/PostTrainLab/PostTrainLab/datasets/mbpp_sanitized_v1/admission_manifest.json": "97c63e2fdcc6b480d8784bb4d4528931e4047316e2f172ade3de7f5a07a953c1",
+    "/home/runner/work/PostTrainLab/PostTrainLab/configs/mbpp_code_eval_v1.json": "14ac26b99153e8d56813aa231de770760d4ac715c93b4b5bf67403c425923ef4",
+    "/home/runner/work/PostTrainLab/PostTrainLab/configs/qwen35_2b_sft_pilot.json": "3314e32cfb9845eec10e831df19d9ce86c95ccaa2eac419ed7084f7ed66d39bf",
+    "/home/runner/work/PostTrainLab/PostTrainLab/configs/qwen35_2b_generation.json": "91c93fba17df500581c607d9ef7b032f9c72f5584686944979565022d6f9b057",
+    "/home/runner/work/PostTrainLab/PostTrainLab/datasets/mbpp_sanitized_v1/train.jsonl": "c7e16855a0d6d94a82f72fa38b272b9f36101da6b9981cb790cef271d6ba685e",
+    "/home/runner/work/PostTrainLab/PostTrainLab/datasets/mbpp_sanitized_v1/dev.jsonl": "e4cd1f6e010b90c16f3eb6753f2ed5aff063ee1286c721ac82539b9969bb81f7"
+  },
+  "admission_id": "e2a4fe59c9f13887020792b0ca41cde3b2bd719a537074fcf15159ea61592816",
+  "split": "dev",
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "trust_remote_code": false
+  },
+  "total_wall_seconds": 0.0827884919999633,
+  "completed_at": "2026-12-04T05:58:22.271111+00:00"
+}

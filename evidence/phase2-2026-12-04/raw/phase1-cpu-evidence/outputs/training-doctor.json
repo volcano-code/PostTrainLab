@@ -1,0 +1,24 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux",
+  "packages": {
+    "posttrainlab": "0.4.0",
+    "torch": "2.9.1+cpu",
+    "transformers": "5.25.1",
+    "trl": "1.19.0",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "datasets": "5.2.0",
+    "vllm": null
+  },
+  "training_checked": true,
+  "gpu": {
+    "checked": false
+  },
+  "training_executed": false,
+  "trl_api_imports": "passed",
+  "trl_api_scope": "sft_and_synchronous_grpo; asynchronous backends are separate checks",
+  "ok": true,
+  "errors": [],
+  "scope": "imports and device visibility only; no model load, gradient update, or memory-fit test"
+}

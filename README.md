@@ -12,7 +12,9 @@ MBPP sanitized 427 条原始任务经过固定规则准入后，得到 **119 tra
 
 本阶段将 SFT 数值重载升级为**新解释器与保存前探针对比**。GRPO 从训练集冻结公共任务与私有 verifier，真实采样代码并在隔离容器中打分；执行器故障使训练中止，错误程序得到 0 分。记录原始 completion token、奖励、advantage、梯度、参数变化、优化器状态与实际成本。微型模型的受限词表只用于软件验收；生产路径使用完整词表。
 
-**2026-12-03 云端验收通过：**Python 3.11/3.12 各 198 项契约测试、20 项隔离检查、全部 257 个参考实现通过（冻结 verifier 含 776 条断言），实际 CPU SFT 与生成集成通过。四个 CI job 的原始报告、失败定位过程和 SHA256 见 [Phase 1.5 验证归档](evidence/phase1_5-2026-12-03/README.md)。参考实现通过率仅用于验证评测软件。
+**2026-12-04 云端验收通过：**5 个 CI job；Python 3.11/3.12 各 **280 项**契约测试、**26 项**隔离检查、全部 **119 条 train 参考程序 / 391 条断言**和 **257 条 test 参考程序**通过。GRPO 实际采样 16 个程序、实际 Docker 判分并完成 2 次 Adam 更新，16 个 LoRA 张量变化；SFT 独立重载 logits 最大误差 0.0，改坏探针的负例正确拒绝。31 份原始报告、奖励/rollout 记录及 artifact SHA256 见 [Phase 2.0 验证归档](evidence/phase2-2026-12-04/README.md)。这些数值属于软件集成和参考程序验收，不是预训练模型成绩。
+
+此前 Phase 1.5 的四个 CI job、198 项契约测试及原始评测报告完整保留在 [2026-12-03 验证归档](evidence/phase1_5-2026-12-03/README.md)，没有用本轮结果覆盖历史记录。
 
 ## 快速验证（CPU，无需下载模型）
 
@@ -184,6 +186,7 @@ posttrainlab --output runs/experiment-plan.json plan \
 
 ## 文档
 
+- [2026-12-04 同步 GRPO、独立重载与训练奖励实测归档](evidence/phase2-2026-12-04/README.md)
 - [2026-12-03 隔离评测、生成与成本实测归档](evidence/phase1_5-2026-12-03/README.md)
 - [2026-12-03 云端实测报告归档](evidence/phase1-2026-12-03/README.md)
 - [SFT 实现、运行与验收](docs/sft.md)

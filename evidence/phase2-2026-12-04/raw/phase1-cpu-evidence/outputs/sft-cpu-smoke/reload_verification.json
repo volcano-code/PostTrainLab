@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "kind": "sft_reload_verification",
+  "ok": true,
+  "status": "passed",
+  "errors": [],
+  "evidence_level": "software_fixture",
+  "model_quality_evaluated": false,
+  "test_data_consumed": false,
+  "created_at": "2026-12-04T05:58:26.714466+00:00",
+  "training_report_sha256": "2c0f63cf48980d2d65f7a43daaff5a4e1e9cc1d184a50f09aa9e9dbd7320ad95",
+  "numerical_match": true,
+  "max_absolute_error": 0.0,
+  "max_relative_error": 0.0,
+  "tolerances": {
+    "rtol": 1e-05,
+    "atol": 1e-06
+  },
+  "comparison": [
+    {
+      "sample_id": "fixture-train-1",
+      "split": "train",
+      "input_tokens": 8,
+      "selected_logits": 14,
+      "max_absolute_error": 0.0,
+      "max_relative_error": 0.0,
+      "tolerance_violations": 0
+    },
+    {
+      "sample_id": "fixture-train-2",
+      "split": "train",
+      "input_tokens": 9,
+      "selected_logits": 14,
+      "max_absolute_error": 0.0,
+      "max_relative_error": 0.0,
+      "tolerance_violations": 0
+    }
+  ],
+  "trainable_parameter_bytes_match": true,
+  "trainable_parameter_tensor_count": 16,
+  "trainable_parameter_count": 1792,
+  "trainable_parameter_identity": "de378f090083bff766ad301868d65b08d26fa62990c1f3187bca9dc31f978fb7",
+  "model_artifact_identity": "a3c78234f8f3aeeb3d7864937efe8f3289d2b774355f0ea279164abd31596034",
+  "probe_binding_sha256": "b80bd35c23ba7a4646db6c0f3895c01600aab337b614e8da4addaad6effa57c1",
+  "model": {
+    "id": "posttrainlab/tiny-qwen2-fixture",
+    "revision": "0000000000000000000000000000000000000000",
+    "trust_remote_code": false
+  },
+  "runtime": {
+    "device": "cpu",
+    "dtype": "float32",
+    "attention_implementation": "sdpa",
+    "hub_kernels": false,
+    "use_cache": false,
+    "logits_to_keep": 1,
+    "autocast_bfloat16": false,
+    "float32_matmul_precision": "highest"
+  },
+  "environment_versions": {
+    "torch": "2.9.1+cpu",
+    "transformers": "5.25.1",
+    "trl": "1.19.0",
+    "peft": "0.22.0",
+    "datasets": "5.2.0",
+    "accelerate": "1.16.0"
+  },
+  "independent_process": true,
+  "capture_process_id": 2642,
+  "verification_process_id": 2652,
+  "capture_process_instance": "a91445e2a0e44577b830f0fece4f8544",
+  "verification_process_instance": "e8cafa357b26405bad32527dc9e86bce",
+  "wall_seconds": {
+    "loading_and_parameter_check": 0.13140888499998482,
+    "probe_comparison": 0.004928288999963115
+  },
+  "gpu_memory": {
+    "measured": false,
+    "peak_allocated_bytes": null,
+    "peak_reserved_bytes": null
+  },
+  "artifact_inputs_unchanged": true,
+  "total_wall_seconds": 3.463405984000019,
+  "completed_at": "2026-12-04T05:58:30.177873+00:00"
+}

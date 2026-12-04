@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "kind": "reference_verifier_check",
+  "ok": true,
+  "evidence_level": "reference_code",
+  "fixture": true,
+  "model_quality_evaluated": false,
+  "model_execution_verified": false,
+  "code_revision": "39d378d278b96922f15893246ca87fd95901be56",
+  "split": "test",
+  "errors": [],
+  "evaluation_status": "completed",
+  "evaluation_manifest": "/home/runner/work/PostTrainLab/PostTrainLab/outputs/reference-test/evaluation/evaluation_manifest.json",
+  "bundle_id": "ce6f821a5afb42757314abdb763ee6841b90de27ea198c09421ffbf1eae4feb7",
+  "task_count": 257,
+  "metrics": {
+    "task_count": 257,
+    "correct": 257,
+    "pass_at_1": 1.0,
+    "pass_at_1_ci95": [
+      0.9852728211302685,
+      1.0
+    ],
+    "split": "test",
+    "macro_task_family_pass_at_1": 1.0,
+    "family_metrics": {
+      "python_code": {
+        "task_count": 257,
+        "correct": 257,
+        "pass_at_1": 1.0
+      }
+    },
+    "status_counts": {
+      "passed": 257
+    },
+    "mean_completion_tokens": null,
+    "total_execution_wall_seconds": 101.98605827499989,
+    "uncertainty_scope": "task-level descriptive Wilson interval; task independence and training-seed variation are not established"
+  },
+  "sandbox_preflight": {
+    "ok": true,
+    "backend": "docker",
+    "errors": [],
+    "candidate_executed": false,
+    "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "image_architecture": "amd64",
+    "docker_version": "29.4.2",
+    "cgroup_version": "2",
+    "security_options": [
+      "name=apparmor",
+      "name=seccomp,profile=builtin",
+      "name=cgroupns"
+    ],
+    "worker_sha256": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15",
+    "limits": {
+      "wall_time_seconds": 5,
+      "memory_mb": 256,
+      "cpus": 1,
+      "pids_limit": 32,
+      "output_bytes": 65536,
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d"
+    },
+    "controller_python": "3.12.16",
+    "controller_implementation": "CPython",
+    "controller_machine": "x86_64",
+    "controller_pointer_bits": 64,
+    "python_hash_seed": 0,
+    "isolation_scope": "hardened Docker container; shared host kernel, not a VM boundary",
+    "implementation_files": {
+      "sandbox.py": "412ea0efc4bbf8b3c680c12d76a57a5d7b0cea4350d230c5dc1d71af064fcae6",
+      "verifier.py": "e6044173d2b159842bc8004672e30c15b36af0d2f76ac15dd46fcdc4c8e63546",
+      "python_worker.py": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15"
+    },
+    "implementation_sha256": "3d92adc12a27c3a20f311486639a1439c4d94b4653d1c8990ef657130443258d"
+  },
+  "reference_failures": []
+}
