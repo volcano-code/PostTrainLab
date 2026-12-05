@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "code_repair_protocol",
+  "environment": "full_program_revision_v1",
+  "public_test_policy": "first_assertion_v1",
+  "final_test_policy": "remaining_assertions_once_after_stop_v1",
+  "feedback_policy": "public_status_counts_v1",
+  "max_turns": 3,
+  "max_public_tool_calls": 3,
+  "max_new_tokens_per_turn": 512,
+  "max_generated_tokens": 1536,
+  "max_prompt_tokens": 4096,
+  "max_episode_seconds": 120
+}

@@ -277,3 +277,46 @@ jobs:
             outputs/qwen35-cpu/
           if-no-files-found: warn
 
+  repair-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      USE_HUB_KERNELS: 'NO'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements/train-cpu.lock
+      - name: Install hash-locked CPU model environment
+        run: |
+          python -m pip install --require-hashes -r requirements/train-cpu.lock
+          python -m pip install --no-build-isolation --no-deps -e .
+      - name: Verify real tokenizer supervision contracts
+        run: python -m unittest tests.test_repair_policy tests.test_repair_sft -v
+      - name: Pull immutable code execution image
+        run: docker pull python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
+      - name: Admit pinned corpus and verify baseline identity
+        run: |
+          posttrainlab fetch-data --source configs/datasets/mbpp_sanitized.json --destination datasets/raw/mbpp-sanitized.json
+          posttrainlab prepare-data --source configs/datasets/mbpp_sanitized.json --raw datasets/raw/mbpp-sanitized.json --destination datasets/mbpp_sanitized_v1
+          cmp datasets/mbpp_sanitized_v1/admission_manifest.json evidence/mbpp-admission-2026-12-03.json
+      - name: Run complete train reference repair and actual tiny-policy acceptance
+        run: python scripts/check_code_repair.py --admission datasets/mbpp_sanitized_v1/admission_manifest.json --output-dir outputs/code-repair
+      - name: Preserve raw execution, token, partition and supervision evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phase30-repair-cpu-evidence
+          retention-days: 30
+          path: outputs/code-repair/
+          if-no-files-found: warn
+

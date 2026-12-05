@@ -1,0 +1,588 @@
+"""Bounded full-program repair with public feedback and terminal-only grading.
+
+This is an execution protocol, not a GRPO rollout implementation. In particular,
+the sequential repairs are not independent samples in a GRPO group. Model token
+IDs are retained when available; behavior log probabilities are never invented.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import math
+import os
+import shutil
+import time
+import uuid
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from .code_eval import _jsonl, _self_hash, _write_json, _write_jsonl, extract_code
+from .provenance import canonical_sha256, file_sha256
+from .repair_data import load_repair_bundle, repair_bundle_files
+from .sandbox import DockerSandbox
+from .training_run import _input_changes, _read_hashed
+
+
+_SYSTEM = (
+    "Solve the Python task by returning one complete Python program, either raw Python "
+    "or one Python code fence, with no explanation. Each revision replaces the entire "
+    "previous program. The controller executes the public assertions and may provide "
+    "public status/count feedback for a further revision. Passing public assertions "
+    "ends interaction. Final grading is performed once afterwards and is not feedback."
+)
+_CANDIDATE_STATUSES = {"passed", "assertion_failed", "runtime_error", "timeout", "output_limit"}
+_STOP_REASONS = {
+    "public_passed", "max_turns", "max_public_tool_calls", "max_generated_tokens",
+    "max_episode_seconds", "max_prompt_tokens", "execution_error",
+}
+
+
+def initial_messages(task: dict) -> list[dict]:
+    """Only an explicitly public row is allowed across the policy boundary."""
+    assertions = "\n".join(task["public_tests"])
+    imports = "\n".join(task["public_imports"]) or "(none)"
+    return [{"role": "system", "content": _SYSTEM}, {"role": "user", "content": (
+        task["prompt"] + "\n\nPublic test imports:\n" + imports
+        + "\n\nPublic assertions:\n" + assertions
+    )}]
+
+
+def _finite(value: Any) -> bool:
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def _validate_policy_identity(identity: Any, fixture: bool) -> None:
+    if not isinstance(identity, dict):
+        raise ValueError("repair policy must have an immutable identity")
+    _self_hash(identity, "policy_sha256")
+    if type(identity.get("fixture")) is not bool or (identity["fixture"] and not fixture):
+        raise ValueError("fixture policies are not permitted in production repair runs")
+    if identity.get("token_accounting") not in {"model_token_ids", "unavailable"}:
+        raise ValueError("unknown repair policy token accounting")
+    if identity["token_accounting"] == "unavailable" and not fixture:
+        raise ValueError("production repair requires measured model token IDs")
+    if (identity.get("kind") not in {"huggingface", "scripted_fixture"}
+            or (identity["kind"] == "scripted_fixture" and identity["fixture"] is not True)
+            or (identity["kind"] == "huggingface" and identity["token_accounting"] != "model_token_ids")
+            or (identity["kind"] == "scripted_fixture" and identity["token_accounting"] != "unavailable")):
+        raise ValueError("repair policy kind and evidence boundary differ")
+
+
+def _policy_identity(policy: Any, fixture: bool) -> dict:
+    identity = copy.deepcopy(policy.identity)
+    _validate_policy_identity(identity, fixture)
+    return identity
+
+
+def _validate_action(action: Any, identity: dict, maximum: int, prompt_maximum: int) -> None:
+    fields = {"completion", "prompt_token_ids", "completion_token_ids", "prompt_tokens",
+              "completion_tokens", "finish_reason", "model_generate_calls", "generation_seconds"}
+    if not isinstance(action, dict) or not fields.issubset(action):
+        raise ValueError("policy returned an incomplete repair action")
+    if not isinstance(action["completion"], str) or len(action["completion"].encode()) > 131072:
+        raise ValueError("repair completion must be bounded text")
+    if not _finite(action["generation_seconds"]) or action["generation_seconds"] < 0:
+        raise ValueError("repair generation time must be finite and nonnegative")
+    if type(action["model_generate_calls"]) is not int:
+        raise ValueError("model generation call count must be an integer")
+    if action.get("behavior_logprobs") is not None or action.get("rl_training_ready", False) is not False:
+        raise ValueError("execution actions cannot claim behavior-logprob or online-RL readiness")
+    if identity["token_accounting"] == "unavailable":
+        if (any(action[key] is not None for key in
+                ("prompt_token_ids", "completion_token_ids", "prompt_tokens", "completion_tokens"))
+                or action["finish_reason"] != "scripted" or action["model_generate_calls"] != 0):
+            raise ValueError("scripted fixtures must not fabricate token or model-call evidence")
+        return
+    for ids_key, count_key, limit in (("prompt_token_ids", "prompt_tokens", prompt_maximum),
+                                      ("completion_token_ids", "completion_tokens", maximum)):
+        ids = action[ids_key]
+        if (not isinstance(ids, list) or not ids or any(type(x) is not int or x < 0 for x in ids)
+                or type(action[count_key]) is not int or action[count_key] != len(ids) or len(ids) > limit):
+            raise ValueError("measured token IDs disagree with repair counts or budgets")
+    if action["finish_reason"] not in {"eos", "length"} or action["model_generate_calls"] != 1:
+        raise ValueError("real repair actions require exactly one measured generation call")
+
+
+def _invalid_source(tests_total: int) -> dict:
+    return {"ok": True, "success": False, "status": "invalid_source", "tests_passed": 0,
+            "tests_total": tests_total, "candidate_calls": 0, "candidate_executed": False,
+            "execution_attempted": False, "wall_seconds": 0.0,
+            "errors": ["completion is not a single valid Python program"]}
+
+
+def _check_execution(result: Any, tests_total: int, *, invalid: bool = False) -> None:
+    if invalid:
+        if result != _invalid_source(tests_total):
+            raise RuntimeError("invalid Python must retain the exact nonexecuted rejection result")
+        return
+    statuses = _CANDIDATE_STATUSES
+    if (not isinstance(result, dict) or result.get("ok") is not True
+            or result.get("status") not in statuses):
+        # Never forward a Docker/control-plane exception string to the policy.
+        raise RuntimeError("isolated execution failed; this episode has no valid reward")
+    if (type(result.get("success")) is not bool
+            or result["success"] != (result["status"] == "passed")
+            or type(result.get("tests_total")) is not int or result["tests_total"] != tests_total
+            or type(result.get("tests_passed")) is not int
+            or not 0 <= result["tests_passed"] <= tests_total
+            or (result["success"] and result["tests_passed"] != tests_total)
+            or (result["status"] == "assertion_failed" and result["tests_passed"] >= tests_total)
+            or type(result.get("candidate_calls")) is not int or result["candidate_calls"] < 0):
+        raise RuntimeError("isolated execution returned inconsistent candidate evidence")
+    if result.get("cleanup_confirmed") is not True or result.get("candidate_executed") is not True:
+        raise RuntimeError("candidate execution/cleanup was not verified")
+    if not _finite(result.get("wall_seconds")) or result["wall_seconds"] < 0:
+        raise RuntimeError("candidate execution time must be finite and nonnegative")
+
+
+def public_feedback(result: dict) -> str:
+    """An allowlist: no stderr, host paths, traceback, RPC values or grader text."""
+    value = {key: result[key] for key in ("status", "tests_passed", "tests_total")}
+    value["first_failing_public_assertion"] = (
+        result["tests_passed"] + 1 if result["status"] == "assertion_failed" else None)
+    return "Public execution feedback (only the shown assertions):\n" + json.dumps(value, sort_keys=True)
+
+
+def _seal_episode(episode: dict, started: float, interaction_seconds: float) -> dict:
+    episode["budget"]["used"]["interaction_seconds"] = interaction_seconds
+    episode["budget"]["used"]["episode_seconds_including_final_grade"] = time.monotonic() - started
+    episode["episode_sha256"] = canonical_sha256(episode)
+    return episode
+
+
+def _run_episode(task: dict, verifier: dict, protocol: dict, policy: Any, sandbox: Any, *,
+                 identity: dict, bundle_id: str, run_nonce: str, fixture: bool) -> dict:
+    from .repair_policy import RepairContextLimit
+
+    started = time.monotonic()
+    messages = initial_messages(task)
+    measured = identity["token_accounting"] == "model_token_ids"
+    used = {"generation_turns": 0, "model_generate_calls": 0, "tool_call_requests": 0,
+            "public_tool_calls": 0, "final_grader_calls": 0, "public_candidate_rpc_calls": 0,
+            "final_candidate_rpc_calls": 0, "prompt_tokens": 0 if measured else None,
+            "generated_tokens": 0 if measured else None, "observation_characters": 0,
+            "generation_seconds": 0.0, "public_execution_seconds": 0.0,
+            "final_grading_seconds": 0.0}
+    episode = {
+        "schema_version": 1, "kind": "code_repair_episode", "ok": True,
+        "episode_id": canonical_sha256({"run_nonce": run_nonce, "task_id": task["task_id"]}),
+        "task_id": task["task_id"], "task_sha256": task["task_sha256"], "bundle_id": bundle_id,
+        "split": task["split"], "fixture": fixture, "policy_identity": copy.deepcopy(identity),
+        "protocol_sha256": canonical_sha256(protocol), "initial_messages": copy.deepcopy(messages),
+        "turns": [], "final_candidate_turn": None, "terminated": False, "truncated": False,
+        "stop_reason": None, "final_result": None, "success": None, "terminal_reward": None,
+        "budget": {"limits": copy.deepcopy(protocol), "used": used},
+        "token_accounting_verified": measured, "observation_tokens_separately_measured": False,
+        "wall_budget_semantics": "dispatch deadline; in-flight generation/cleanup may overrun; final grading is separate",
+        "rl_training_ready": False, "behavior_logprobs_available": False,
+        "model_quality_evaluated": False, "errors": [],
+    }
+    code = None
+    interaction_seconds = 0.0
+    try:
+        while True:
+            reason = None
+            if len(episode["turns"]) >= protocol["max_turns"]:
+                reason = "max_turns"
+            elif used["public_tool_calls"] >= protocol["max_public_tool_calls"]:
+                reason = "max_public_tool_calls"
+            elif measured and used["generated_tokens"] >= protocol["max_generated_tokens"]:
+                reason = "max_generated_tokens"
+            elif time.monotonic() - started >= protocol["max_episode_seconds"]:
+                reason = "max_episode_seconds"
+            if reason:
+                episode.update(truncated=True, stop_reason=reason)
+                break
+            remaining = (protocol["max_generated_tokens"] - used["generated_tokens"]
+                         if measured else protocol["max_new_tokens_per_turn"])
+            maximum = min(protocol["max_new_tokens_per_turn"], remaining)
+            try:
+                action = copy.deepcopy(policy.generate(copy.deepcopy(messages), max_new_tokens=maximum,
+                                                        max_prompt_tokens=protocol["max_prompt_tokens"]))
+            except RepairContextLimit as exc:
+                episode.update(truncated=True, stop_reason="max_prompt_tokens")
+                episode["rejected_prompt_tokens"] = exc.prompt_tokens
+                episode["rejected_prompt_limit"] = exc.effective_limit
+                episode["rejected_prompt_reason"] = exc.reason
+                break
+            _validate_action(action, identity, maximum, protocol["max_prompt_tokens"])
+            if episode["turns"]:
+                episode["turns"][-1]["feedback_consumed"] = True
+            used["generation_turns"] += 1
+            used["model_generate_calls"] += action["model_generate_calls"]
+            used["generation_seconds"] += action["generation_seconds"]
+            if measured:
+                used["prompt_tokens"] += action["prompt_tokens"]
+                used["generated_tokens"] += action["completion_tokens"]
+            turn = {"turn_index": len(episode["turns"]), "input_messages_sha256": canonical_sha256(messages),
+                    "action": action, "code_sha256": None, "public_result": None,
+                    "feedback_message": None, "feedback_consumed": False,
+                    "public_execution_attempted": False}
+            episode["turns"].append(turn)
+            episode["final_candidate_turn"] = turn["turn_index"]
+            messages.append({"role": "assistant", "content": action["completion"]})
+            try:
+                code = extract_code(action["completion"])
+            except (ValueError, SyntaxError, TypeError, RecursionError):
+                code = None
+            if code is not None:
+                turn["code_sha256"] = canonical_sha256(code)
+            # A generation can overrun the dispatch deadline. Keep its measured
+            # cost but never quietly launch an additional public execution.
+            if time.monotonic() - started >= protocol["max_episode_seconds"]:
+                episode.update(truncated=True, stop_reason="max_episode_seconds")
+                break
+            used["tool_call_requests"] += 1
+            if code is None:
+                result = _invalid_source(len(task["public_tests"]))
+            else:
+                turn["public_execution_attempted"] = True
+                used["public_tool_calls"] += 1
+                result = sandbox.run(code, task["public_tests"], task["public_imports"],
+                                     candidate_names=task["candidate_names"])
+            turn["public_result"] = result
+            _check_execution(result, len(task["public_tests"]), invalid=code is None)
+            used["public_candidate_rpc_calls"] += result["candidate_calls"]
+            used["public_execution_seconds"] += result["wall_seconds"]
+            turn["feedback_message"] = public_feedback(result)
+            used["observation_characters"] += len(turn["feedback_message"])
+            if result["success"]:
+                episode.update(terminated=True, stop_reason="public_passed")
+                break
+            messages.append({"role": "user", "content": turn["feedback_message"]})
+        interaction_seconds = time.monotonic() - started
+        # No policy operation is permitted below this boundary.
+        if episode["turns"]:
+            if code is None:
+                final = _invalid_source(len(verifier["final_tests"]))
+            else:
+                used["final_grader_calls"] += 1
+                final = sandbox.run(code, verifier["final_tests"], verifier["final_imports"],
+                                    candidate_names=verifier["candidate_names"])
+            episode["final_result"] = final
+            _check_execution(final, len(verifier["final_tests"]), invalid=code is None)
+            used["final_candidate_rpc_calls"] += final["candidate_calls"]
+            used["final_grading_seconds"] += final["wall_seconds"]
+            # Passing reserved assertions alone must not excuse a known public failure.
+            public_pass = bool(episode["turns"][-1]["public_result"]
+                               and episode["turns"][-1]["public_result"]["success"])
+            episode["success"] = bool(public_pass and final["success"])
+        else:
+            episode["success"] = False
+        if episode["terminated"]:
+            episode["terminal_reward"] = float(episode["success"])
+    except (OSError, ValueError, TypeError, KeyError, RuntimeError, ArithmeticError) as exc:
+        episode.update(ok=False, terminated=False, truncated=False, stop_reason="execution_error",
+                       success=None, terminal_reward=None)
+        episode["errors"] = [f"repair execution aborted ({type(exc).__name__}); no valid reward"]
+        interaction_seconds = time.monotonic() - started
+    return _seal_episode(episode, started, interaction_seconds)
+
+
+def public_trace(episode: dict) -> dict:
+    """Public interaction only; intentionally omits final scoring and raw results."""
+    return {"episode_id": episode["episode_id"], "task_id": episode["task_id"], "split": episode["split"],
+            "initial_messages": episode["initial_messages"],
+            "turns": [{"turn_index": turn["turn_index"], "input_messages_sha256": turn["input_messages_sha256"],
+                       "completion": turn["action"]["completion"], "feedback_message": turn["feedback_message"],
+                       "feedback_consumed": turn["feedback_consumed"]} for turn in episode["turns"]]}
+
+
+def _summary(episodes: list[dict]) -> dict:
+    return {
+        "successful_episodes": sum(x["success"] is True for x in episodes),
+        "public_passed_episodes": sum(x["stop_reason"] == "public_passed" for x in episodes),
+        "truncated_episodes": sum(x["truncated"] for x in episodes),
+        "stop_reasons": dict(Counter(x["stop_reason"] for x in episodes)),
+        "model_generate_calls": sum(x["budget"]["used"]["model_generate_calls"] for x in episodes),
+        "public_tool_calls": sum(x["budget"]["used"]["public_tool_calls"] for x in episodes),
+        "final_grader_calls": sum(x["budget"]["used"]["final_grader_calls"] for x in episodes),
+    }
+
+
+def _run_repair(bundle_path: Path, output_dir: Path, policy: Any, *, fixture: bool) -> dict:
+    from .cli import code_checkout
+
+    revision, dirty = code_checkout()
+    if dirty and not fixture:
+        raise ValueError("production repair requires a clean committed source checkout")
+    source = Path(bundle_path).resolve()
+    bundle, tasks, private = load_repair_bundle(source, allow_fixture=fixture, include_private=True)
+    tracked = repair_bundle_files(source, bundle)
+    identity = _policy_identity(policy, fixture)
+    output = Path(output_dir)
+    output.mkdir(parents=True, exist_ok=False, mode=0o700)
+    nonce = uuid.uuid4().hex
+    episodes = []
+    result = {"schema_version": 1, "kind": "code_repair_run", "ok": False, "run_nonce": nonce,
+              "created_at": datetime.now(timezone.utc).isoformat(), "code_revision": revision, "code_dirty": dirty,
+              "fixture": fixture, "evidence_level": "software_fixture" if fixture else "model_execution",
+              "split": bundle["split"], "train_only": bundle["split"] == "train",
+              "bundle_id": bundle["bundle_id"], "task_count": len(tasks),
+              "task_ids": [task["task_id"] for task in tasks], "policy_identity": identity,
+              "protocol": bundle["protocol"], "protocol_sha256": canonical_sha256(bundle["protocol"]),
+              "model_quality_evaluated": False, "rl_training_ready": False,
+              "behavior_logprobs_available": False, "training_executed": False,
+              "private_feedback_to_policy": False, "token_accounting_verified": identity["token_accounting"] == "model_token_ids",
+              "scope": "Derived repair protocol; historical public assertions are controller-held-out, not an uncontaminated official benchmark.",
+              "errors": []}
+    try:
+        # A portable frozen snapshot; loaders verify the source bundle recursively.
+        snapshot = output / "bundle"
+        snapshot.mkdir()
+        for path, digest in tracked.items():
+            relative = Path("repair_manifest.json") if path == source else path.relative_to(source.parent)
+            destination = snapshot / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, destination)
+            destination.chmod(0o600)
+            if file_sha256(destination) != digest:
+                raise ValueError("repair bundle changed during snapshot")
+        result["bundle_manifest"] = "bundle/repair_manifest.json"
+        result["bundle_manifest_sha256"] = file_sha256(snapshot / "repair_manifest.json")
+        sandbox = DockerSandbox(bundle["sandbox"])
+        result["sandbox_preflight"] = sandbox.preflight()
+        if not result["sandbox_preflight"]["ok"]:
+            raise RuntimeError("Docker repair preflight failed")
+        for task, verifier in zip(tasks, private, strict=True):
+            if _input_changes(tracked):
+                raise ValueError("frozen repair inputs changed during execution")
+            episode = _run_episode(task, verifier, bundle["protocol"], policy, sandbox,
+                                   identity=identity, bundle_id=bundle["bundle_id"], run_nonce=nonce, fixture=fixture)
+            episodes.append(episode)
+            # Flush each finished episode. Interrupted runs cannot produce a success manifest.
+            with (output / "episodes.partial.jsonl").open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(episode, ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n")
+                handle.flush()
+                os.fsync(handle.fileno())
+            if not episode["ok"]:
+                raise RuntimeError("repair episode aborted; no task-level reward substitution")
+        if _input_changes(tracked):
+            raise ValueError("frozen repair inputs changed during execution")
+        result["policy_postflight"] = policy.verify_unchanged()
+        if result["policy_postflight"].get("ok") is not True:
+            raise RuntimeError("repair policy postflight failed")
+        result["ok"] = True
+    except (OSError, ValueError, TypeError, KeyError, RuntimeError, ArithmeticError) as exc:
+        result["errors"] = [f"repair run aborted ({type(exc).__name__}); inspect controller evidence"]
+    finally:
+        result["episode_count"] = len(episodes)
+        result["complete_task_coverage"] = len(episodes) == len(tasks) and all(x["ok"] for x in episodes)
+        result["summary"] = _summary(episodes)
+        result["files"] = {}
+        for name, rows in (("episodes.jsonl", episodes), ("public_traces.jsonl", [public_trace(x) for x in episodes])):
+            digest = _write_jsonl(output / name, rows)
+            (output / name).chmod(0o600)
+            result["files"][name] = {"sha256": digest, "records": len(rows)}
+        (output / "episodes.partial.jsonl").unlink(missing_ok=True)
+        result["run_id"] = canonical_sha256(result)
+        _write_json(output / "repair_run.json", result)
+    return result
+
+
+def run_repair(config_path: Path, bundle_path: Path, output_dir: Path) -> dict:
+    """Production entry point: a pinned model and verified optional saved adapter."""
+    from .repair_policy import load_repair_policy
+
+    # Validate the complete controller input before downloading or loading a model.
+    bundle, _, _ = load_repair_bundle(bundle_path, allow_fixture=False, include_private=True)
+    config, _ = _read_hashed(Path(config_path))
+    from .generation import validate_generation_config
+    errors = validate_generation_config(config)
+    if errors:
+        raise ValueError("invalid repair generation config: " + "; ".join(errors))
+    if (config["generation"]["max_prompt_tokens"] < bundle["protocol"]["max_prompt_tokens"]
+            or config["generation"]["max_new_tokens"] < bundle["protocol"]["max_new_tokens_per_turn"]):
+        raise ValueError("generation config must admit the frozen repair prompt and per-turn budgets")
+    if Path(output_dir).exists():
+        raise FileExistsError("repair output directory already exists")
+    policy = load_repair_policy(config_path)
+    try:
+        return _run_repair(bundle_path, output_dir, policy, fixture=False)
+    finally:
+        policy.close()
+
+
+def run_fixture_repair(bundle_path: Path, output_dir: Path, policy: Any) -> dict:
+    """Explicit software acceptance, including scripted/reference diagnostics."""
+    return _run_repair(bundle_path, output_dir, policy, fixture=True)
+
+
+def _validate_episode(episode: dict, task: dict, private: dict, run: dict) -> None:
+    _self_hash(episode, "episode_sha256")
+    if (episode.get("kind") != "code_repair_episode" or episode.get("schema_version") != 1
+            or episode.get("ok") is not True or episode.get("task_id") != task["task_id"]
+            or episode.get("task_sha256") != task["task_sha256"] or episode.get("split") != run["split"]
+            or episode.get("bundle_id") != run["bundle_id"] or episode.get("fixture") != run["fixture"]
+            or episode.get("policy_identity") != run["policy_identity"]
+            or episode.get("protocol_sha256") != run["protocol_sha256"]
+            or episode.get("episode_id") != canonical_sha256({"run_nonce": run["run_nonce"], "task_id": task["task_id"]})
+            or episode.get("rl_training_ready") is not False or episode.get("behavior_logprobs_available") is not False
+            or episode.get("model_quality_evaluated") is not False):
+        raise ValueError("repair episode identity or evidence boundary differs")
+    messages = initial_messages(task)
+    if episode.get("initial_messages") != messages:
+        raise ValueError("repair initial context differs from frozen public task")
+    protocol, turns = run["protocol"], episode.get("turns")
+    if not isinstance(turns, list) or len(turns) > protocol["max_turns"]:
+        raise ValueError("repair turn budget differs")
+    measured = run["policy_identity"]["token_accounting"] == "model_token_ids"
+    generated = prompts = model_calls = public_calls = requests = public_rpcs = 0
+    for index, turn in enumerate(turns):
+        if (public_calls >= protocol["max_public_tool_calls"]
+                or (measured and generated >= protocol["max_generated_tokens"])):
+            raise ValueError("policy was called after a dispatch budget was exhausted")
+        if (turn.get("turn_index") != index or turn.get("input_messages_sha256") != canonical_sha256(messages)
+                or turn.get("feedback_consumed") is not (index < len(turns) - 1)):
+            raise ValueError("repair history continuity differs")
+        maximum = min(protocol["max_new_tokens_per_turn"], protocol["max_generated_tokens"] - generated)
+        _validate_action(turn["action"], run["policy_identity"], maximum, protocol["max_prompt_tokens"])
+        action = turn["action"]
+        model_calls += action["model_generate_calls"]
+        if measured:
+            generated += action["completion_tokens"]
+            prompts += action["prompt_tokens"]
+        try:
+            code = extract_code(action["completion"])
+        except (ValueError, SyntaxError, TypeError, RecursionError):
+            code = None
+        if turn.get("code_sha256") != (canonical_sha256(code) if code is not None else None):
+            raise ValueError("repair candidate hash differs")
+        messages.append({"role": "assistant", "content": action["completion"]})
+        outcome = turn["public_result"]
+        if outcome is None:
+            if index != len(turns) - 1 or episode["stop_reason"] != "max_episode_seconds":
+                raise ValueError("unexecuted action must be a terminal time-budget stop")
+            if turn.get("feedback_message") is not None or turn.get("public_execution_attempted") is not False:
+                raise ValueError("unexecuted action cannot claim public feedback or execution")
+        else:
+            _check_execution(outcome, len(task["public_tests"]), invalid=code is None)
+            if turn.get("feedback_message") != public_feedback(outcome):
+                raise ValueError("repair feedback contains non-public or altered fields")
+            requests += 1
+            public_rpcs += outcome["candidate_calls"]
+            if turn["public_execution_attempted"] is not (code is not None):
+                raise ValueError("repair execution-attempt accounting differs")
+            public_calls += int(turn["public_execution_attempted"])
+            if outcome["success"] and index != len(turns) - 1:
+                raise ValueError("policy was called after public success")
+        if index < len(turns) - 1:
+            messages.append({"role": "user", "content": turn["feedback_message"]})
+    if episode.get("final_candidate_turn") != (len(turns) - 1 if turns else None):
+        raise ValueError("final grading must use the final generated candidate")
+    if (type(episode.get("terminated")) is not bool or type(episode.get("truncated")) is not bool
+            or episode["terminated"] == episode["truncated"] or episode.get("stop_reason") not in _STOP_REASONS
+            or episode["stop_reason"] == "execution_error"
+            or episode["terminated"] != (episode["stop_reason"] == "public_passed")):
+        raise ValueError("invalid repair terminal/truncation semantics")
+    final = episode.get("final_result")
+    if turns:
+        _check_execution(final, len(private["final_tests"]), invalid=turns[-1]["code_sha256"] is None)
+        last = turns[-1]["public_result"]
+        success = bool(last and last["success"] and final["success"])
+        if episode["terminated"] != bool(last and last["success"]):
+            raise ValueError("repair termination differs from public execution")
+    else:
+        if final is not None:
+            raise ValueError("no-candidate episode cannot have a final grade")
+        success = False
+    expected_reward = float(success) if episode["terminated"] else None
+    if (episode.get("success") is not success or episode.get("terminal_reward") != expected_reward
+            or (expected_reward is not None and not _finite(episode.get("terminal_reward")))):
+        raise ValueError("repair reward differs from public/final outcome")
+    used = episode["budget"]["used"]
+    expected = {"generation_turns": len(turns), "model_generate_calls": model_calls,
+                "tool_call_requests": requests, "public_tool_calls": public_calls,
+                "public_candidate_rpc_calls": public_rpcs,
+                "final_grader_calls": int(bool(turns and turns[-1]["code_sha256"] is not None)),
+                "final_candidate_rpc_calls": final["candidate_calls"] if final else 0,
+                "prompt_tokens": prompts if measured else None,
+                "generated_tokens": generated if measured else None}
+    if (episode["budget"]["limits"] != protocol or any(used.get(k) != v for k, v in expected.items())
+            or public_calls > protocol["max_public_tool_calls"] or generated > protocol["max_generated_tokens"]
+            or episode.get("token_accounting_verified") is not measured):
+        raise ValueError("repair budget accounting differs from recorded actions")
+    for name, limit_key in (("max_turns", "generation_turns"), ("max_public_tool_calls", "public_tool_calls"),
+                            ("max_generated_tokens", "generated_tokens")):
+        if episode["stop_reason"] == name and (used[limit_key] is None or used[limit_key] < protocol[name]):
+            raise ValueError("repair claimed a budget stop before consuming its budget")
+    if episode["stop_reason"] == "max_prompt_tokens":
+        reason = episode.get("rejected_prompt_reason")
+        limit = protocol["max_prompt_tokens"]
+        if reason == "model_context_capacity":
+            capacity = run["policy_identity"].get("model_context_capacity")
+            if type(capacity) is not int or capacity <= 0:
+                raise ValueError("model context rejection requires actual policy capacity")
+            next_maximum = min(protocol["max_new_tokens_per_turn"], protocol["max_generated_tokens"] - generated)
+            limit = capacity - next_maximum
+        elif reason != "protocol_prompt_limit":
+            raise ValueError("unknown repair context limit reason")
+        if (type(episode.get("rejected_prompt_tokens")) is not int
+                or type(episode.get("rejected_prompt_limit")) is not int
+                or episode["rejected_prompt_limit"] != limit or episode["rejected_prompt_tokens"] <= limit):
+            raise ValueError("repair context-budget stop lacks measured overlength evidence")
+    for key in ("generation_seconds", "public_execution_seconds", "final_grading_seconds", "interaction_seconds",
+                "episode_seconds_including_final_grade"):
+        if not _finite(used.get(key)) or used[key] < 0:
+            raise ValueError("repair timing evidence must be finite and nonnegative")
+    if (used["episode_seconds_including_final_grade"] < used["interaction_seconds"]
+            or (episode["stop_reason"] == "max_episode_seconds"
+                and used["interaction_seconds"] < protocol["max_episode_seconds"])):
+        raise ValueError("repair wall-time stop lacks measured elapsed-time evidence")
+    totals = {"observation_characters": sum(len(x["feedback_message"] or "") for x in turns),
+              "generation_seconds": sum(x["action"]["generation_seconds"] for x in turns),
+              "public_execution_seconds": sum(x["public_result"]["wall_seconds"] for x in turns if x["public_result"]),
+              "final_grading_seconds": final["wall_seconds"] if final else 0.0}
+    if any(used.get(k) != v for k, v in totals.items()):
+        raise ValueError("repair detailed costs differ from the recorded actions")
+
+
+def load_repair_run(manifest_path: Path, *, allow_fixture: bool = False) -> tuple[dict, list[dict]]:
+    path = Path(manifest_path).resolve()
+    run, _ = _read_hashed(path)
+    _self_hash(run, "run_id")
+    if (run.get("schema_version") != 1 or run.get("kind") != "code_repair_run" or run.get("ok") is not True
+            or type(run.get("fixture")) is not bool or (run["fixture"] and not allow_fixture)
+            or run.get("rl_training_ready") is not False or run.get("behavior_logprobs_available") is not False
+            or run.get("private_feedback_to_policy") is not False or run.get("complete_task_coverage") is not True
+            or run.get("train_only") is not (run.get("split") == "train")
+            or run.get("model_quality_evaluated") is not False or run.get("training_executed") is not False
+            or run.get("evidence_level") != ("software_fixture" if run["fixture"] else "model_execution")):
+        raise ValueError("a complete valid repair execution run is required")
+    bundle_name = run.get("bundle_manifest")
+    if bundle_name != "bundle/repair_manifest.json":
+        raise ValueError("repair run bundle must be the contained frozen snapshot")
+    bundle_path = path.parent / bundle_name
+    if bundle_path.resolve() != bundle_path or file_sha256(bundle_path) != run["bundle_manifest_sha256"]:
+        raise ValueError("repair snapshot identity differs")
+    bundle, tasks, private = load_repair_bundle(bundle_path, allow_fixture=allow_fixture, include_private=True)
+    if (bundle["bundle_id"] != run["bundle_id"] or bundle["split"] != run["split"]
+            or run["protocol"] != bundle["protocol"] or run["protocol_sha256"] != canonical_sha256(run["protocol"])
+            or run["task_ids"] != [x["task_id"] for x in tasks]
+            or run["task_count"] != len(tasks) or run["episode_count"] != len(tasks)):
+        raise ValueError("repair run differs from its entire frozen task set")
+    _validate_policy_identity(run["policy_identity"], run["fixture"])
+    if run.get("token_accounting_verified") is not (run["policy_identity"]["token_accounting"] == "model_token_ids"):
+        raise ValueError("repair run token evidence differs from policy")
+    files = run.get("files")
+    if not isinstance(files, dict) or set(files) != {"episodes.jsonl", "public_traces.jsonl"}:
+        raise ValueError("repair run requires controller episodes and separate public traces")
+    loaded = {}
+    for name, info in files.items():
+        candidate = path.parent / name
+        if candidate.is_symlink() or info.get("records") != len(tasks):
+            raise ValueError("repair result file schema differs")
+        loaded[name], _ = _jsonl(candidate, info["sha256"])
+        if len(loaded[name]) != len(tasks):
+            raise ValueError("repair result coverage differs")
+    episodes = loaded["episodes.jsonl"]
+    for episode, task, verifier, trace in zip(episodes, tasks, private, loaded["public_traces.jsonl"], strict=True):
+        _validate_episode(episode, task, verifier, run)
+        if trace != public_trace(episode):
+            raise ValueError("public repair trace contains altered or private evidence")
+    if run.get("summary") != _summary(episodes):
+        raise ValueError("repair summary differs from complete episode evidence")
+    return run, episodes

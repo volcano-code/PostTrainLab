@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "name": "qwen35-2b-mbpp-bounded-repair",
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "trust_remote_code": false
+  },
+  "generation": {
+    "do_sample": false,
+    "max_new_tokens": 512,
+    "max_prompt_tokens": 4096,
+    "enable_thinking": false,
+    "seed": 20261205
+  },
+  "runtime": {"device": "cuda", "dtype": "bfloat16"}
+}

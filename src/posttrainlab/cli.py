@@ -147,6 +147,22 @@ def main(argv: list[str] | None = None) -> int:
     experiment.add_argument("--config", type=Path, required=True)
     experiment.add_argument("--run-dir", type=Path, required=True)
     experiment.add_argument("--check-only", action="store_true")
+    repair_prepare = commands.add_parser("prepare-code-repair", help="freeze public feedback and terminal-only assertions")
+    repair_prepare.add_argument("--source-bundle", type=Path, required=True)
+    repair_prepare.add_argument("--protocol", type=Path, required=True)
+    repair_prepare.add_argument("--output-dir", type=Path, required=True)
+    repair_prepare.add_argument("--allow-fixture", action="store_true")
+    repair_run = commands.add_parser("repair-code", help="run bounded full-program model repair with terminal-only grading")
+    repair_run.add_argument("--config", type=Path, required=True)
+    repair_run.add_argument("--bundle", type=Path, required=True)
+    repair_run.add_argument("--run-dir", type=Path, required=True)
+    repair_audit = commands.add_parser("audit-code-repair", help="recheck complete repair evidence and semantic accounting")
+    repair_audit.add_argument("--run", type=Path, required=True)
+    repair_audit.add_argument("--allow-fixture", action="store_true")
+    repair_export = commands.add_parser("export-repair-sft", help="export one successful final assistant target per TRAIN episode")
+    repair_export.add_argument("--run", type=Path, required=True)
+    repair_export.add_argument("--output-dir", type=Path, required=True)
+    repair_export.add_argument("--allow-fixture", action="store_true")
     args = parser.parse_args(argv)
     try:
         if args.command == "doctor":
@@ -243,6 +259,19 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "experiment":
             from .experiment import run_experiment
             result = run_experiment(args.config, args.run_dir, check_only=args.check_only)
+        elif args.command == "prepare-code-repair":
+            from .repair_data import prepare_repair_bundle
+            result = prepare_repair_bundle(args.source_bundle, args.protocol, args.output_dir,
+                                           allow_fixture=args.allow_fixture)
+        elif args.command == "repair-code":
+            from .repair import run_repair
+            result = run_repair(args.config, args.bundle, args.run_dir)
+        elif args.command == "audit-code-repair":
+            from .repair import load_repair_run
+            result, _ = load_repair_run(args.run, allow_fixture=args.allow_fixture)
+        elif args.command == "export-repair-sft":
+            from .repair_sft import export_repair_sft
+            result = export_repair_sft(args.run, args.output_dir, allow_fixture=args.allow_fixture)
         elif args.command == "plan":
             head, dirty = code_checkout()
             result = build_run_manifest(_read(args.config), args.data, _read(args.protocol),

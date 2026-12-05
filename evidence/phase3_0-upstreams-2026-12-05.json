@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "kind": "phase30_upstream_interface_review",
+  "checked_on": "2026-12-05",
+  "time_zone": "Asia/Shanghai",
+  "evidence_kind": "selected_fields_from_GitHub_API_and_pinned_official_documentation",
+  "repositories": [
+    {
+      "repository": "huggingface/trl",
+      "url": "https://github.com/huggingface/trl",
+      "stargazers_count": 19904,
+      "pushed_at": "2026-12-05T00:25:43Z",
+      "role": "actual_pinned_training_dependency"
+    },
+    {
+      "repository": "verl-project/verl",
+      "url": "https://github.com/verl-project/verl",
+      "stargazers_count": 24464,
+      "pushed_at": "2026-12-04T13:47:27Z",
+      "role": "reference_interface_not_an_integrated_dependency"
+    }
+  ],
+  "trl_release": {
+    "tag": "v1.19.0",
+    "published_at": "2026-11-25T17:28:02Z",
+    "url": "https://github.com/huggingface/trl/releases/tag/v1.19.0",
+    "pinned_commit": "39c749ed9ce139c594b4e8540fecd0b3cbcf19c9"
+  },
+  "sources": [
+    "https://huggingface.co/docs/trl/v1.19.0/grpo_trainer",
+    "https://huggingface.co/docs/trl/v1.19.0/openenv",
+    "https://github.com/huggingface/trl/blob/v1.19.0/trl/trainer/grpo_trainer.py",
+    "https://verl.readthedocs.io/en/latest/advance/agent_loop.html"
+  ],
+  "findings": [
+    "TRL v1.19.0 supports stateful environment_factory; reset and get_reward are reserved while other public methods are exposed as tools.",
+    "Pinned GRPO source permits datasets with environment_factory and reuses environment instances; each episode reset must clear prior state.",
+    "Custom rollouts require actual token IDs and behavior log probabilities; sequential revisions are not independent GRPO group members.",
+    "PostTrainLab v0.8.0 implements its own full-program text-feedback execution protocol. It does not yet implement the TRL environment_factory or verl AgentLoop adapters.",
+    "Actual HF generation tokens are preserved, but full-history chat serialization can retokenize earlier assistant text. This is explicitly not online-RL-ready."
+  ],
+  "model_quality_evaluated": false,
+  "online_multi_turn_rl_implemented": false
+}
