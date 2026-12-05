@@ -311,6 +311,8 @@ jobs:
           cmp datasets/mbpp_sanitized_v1/admission_manifest.json evidence/mbpp-admission-2026-12-03.json
       - name: Run complete train reference repair and actual tiny-policy acceptance
         run: python scripts/check_code_repair.py --admission datasets/mbpp_sanitized_v1/admission_manifest.json --output-dir outputs/code-repair
+      - name: Independently reconcile repair trajectories, budgets and supervision reports
+        run: python scripts/audit_phase30_artifacts.py --artifact-dir outputs/code-repair --output outputs/code-repair/independent_audit.json
       - name: Preserve raw execution, token, partition and supervision evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

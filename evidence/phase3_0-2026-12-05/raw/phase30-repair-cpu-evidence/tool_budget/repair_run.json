@@ -1,0 +1,119 @@
+{
+  "behavior_logprobs_available": false,
+  "bundle_id": "66c6695496ab8778441930d94b31573d3316b1e8a49f5588134d63325a2bd25d",
+  "bundle_manifest": "bundle/repair_manifest.json",
+  "bundle_manifest_sha256": "bc016c9d1279d8aee7640d62cdf9f6aa4c680fa307f75271d748aa5c89eefbd8",
+  "code_dirty": false,
+  "code_revision": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f",
+  "complete_task_coverage": true,
+  "created_at": "2026-12-05T07:37:43.473343+00:00",
+  "episode_count": 1,
+  "errors": [],
+  "evidence_level": "software_fixture",
+  "files": {
+    "episodes.jsonl": {
+      "records": 1,
+      "sha256": "99c302847e4e2c093e94e3bd20d1a99dd4a67238495200bb935e03bacc6fffb4"
+    },
+    "public_traces.jsonl": {
+      "records": 1,
+      "sha256": "fee089adad5e5632291eee6fb256126b5feb13a6fd94ebdc21583ee0c79a2c5b"
+    }
+  },
+  "fixture": true,
+  "kind": "code_repair_run",
+  "model_quality_evaluated": false,
+  "ok": true,
+  "policy_identity": {
+    "evidence_level": "software_fixture",
+    "fixture": true,
+    "kind": "scripted_fixture",
+    "model_quality_evaluated": false,
+    "name": "tool_budget",
+    "policy_sha256": "98fc092213b98703655c915a393fab4822d52b6f39c030e496b74d5615898aab",
+    "programs_sha256": "08222c4d4875fa1cf81b8b5f358bbf7a8a74e2493e29e70d613c18153ee1ad27",
+    "rl_training_ready": false,
+    "token_accounting": "unavailable"
+  },
+  "policy_postflight": {
+    "ok": true,
+    "policy_sha256": "98fc092213b98703655c915a393fab4822d52b6f39c030e496b74d5615898aab"
+  },
+  "private_feedback_to_policy": false,
+  "protocol": {
+    "environment": "full_program_revision_v1",
+    "feedback_policy": "public_status_counts_v1",
+    "final_test_policy": "remaining_assertions_once_after_stop_v1",
+    "kind": "code_repair_protocol",
+    "max_episode_seconds": 120,
+    "max_generated_tokens": 1536,
+    "max_new_tokens_per_turn": 512,
+    "max_prompt_tokens": 4096,
+    "max_public_tool_calls": 1,
+    "max_turns": 3,
+    "public_test_policy": "first_assertion_v1",
+    "schema_version": 1
+  },
+  "protocol_sha256": "03bae317a44a9d2630aa81f5d1fa1946b6e77f6e455389e042591344a600d2ec",
+  "rl_training_ready": false,
+  "run_id": "5dbe3b9642f2702729f8260950b60baa710e4f8bee3b538b3cca51dfc255f757",
+  "run_nonce": "ce5658855a6a4b2f9880b72b09aef763",
+  "sandbox_preflight": {
+    "backend": "docker",
+    "candidate_executed": false,
+    "cgroup_version": "2",
+    "controller_implementation": "CPython",
+    "controller_machine": "x86_64",
+    "controller_pointer_bits": 64,
+    "controller_python": "3.12.16",
+    "docker_version": "29.4.2",
+    "errors": [],
+    "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "image_architecture": "amd64",
+    "image_id": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "implementation_files": {
+      "python_worker.py": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15",
+      "sandbox.py": "412ea0efc4bbf8b3c680c12d76a57a5d7b0cea4350d230c5dc1d71af064fcae6",
+      "verifier.py": "e6044173d2b159842bc8004672e30c15b36af0d2f76ac15dd46fcdc4c8e63546"
+    },
+    "implementation_sha256": "3d92adc12a27c3a20f311486639a1439c4d94b4653d1c8990ef657130443258d",
+    "isolation_scope": "hardened Docker container; shared host kernel, not a VM boundary",
+    "limits": {
+      "cpus": 1,
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "memory_mb": 256,
+      "output_bytes": 65536,
+      "pids_limit": 32,
+      "wall_time_seconds": 5
+    },
+    "ok": true,
+    "python_hash_seed": 0,
+    "security_options": [
+      "name=apparmor",
+      "name=seccomp,profile=builtin",
+      "name=cgroupns"
+    ],
+    "worker_sha256": "6127d4248f7c0047ed83807a21b9140d26b53a7050c3da91acd51880a19ede15"
+  },
+  "schema_version": 1,
+  "scope": "Derived repair protocol; historical public assertions are controller-held-out, not an uncontaminated official benchmark.",
+  "split": "train",
+  "summary": {
+    "final_grader_calls": 1,
+    "model_generate_calls": 0,
+    "public_passed_episodes": 0,
+    "public_tool_calls": 1,
+    "stop_reasons": {
+      "max_public_tool_calls": 1
+    },
+    "successful_episodes": 0,
+    "truncated_episodes": 1
+  },
+  "task_count": 1,
+  "task_ids": [
+    "fixture:repair_add"
+  ],
+  "token_accounting_verified": false,
+  "train_only": true,
+  "training_executed": false
+}

@@ -1,0 +1,73 @@
+{
+  "admission_id": null,
+  "admission_protocol": null,
+  "admission_sha256": null,
+  "attribution": {},
+  "bundle_id": "a0fc82dc3756ee0f52219e42eaa2a3270a5e216b472fc6175211ee31ee0d672b",
+  "dev_content_consumed": false,
+  "evidence_level": "software_fixture",
+  "files": {
+    "public_tasks.jsonl": {
+      "records": 1,
+      "role": "public_tasks",
+      "sha256": "33d3a115315af393a1103f6f99d97b2698069c8234412231509a3524fc249cec"
+    },
+    "verifiers.jsonl": {
+      "records": 1,
+      "role": "train_verifiers",
+      "sha256": "aaa712993d111e16e7b4677893eae70c0b7aca17004bbf99d3e5c338a37ad893"
+    }
+  },
+  "fixture": true,
+  "kind": "frozen_rl_train_bundle",
+  "model_quality_evaluated": false,
+  "ok": true,
+  "prompt_template_sha256": "6b58371d3e8246df4591338aee4da0734ddaafa9b73dd31c5686ed9f98f8e14a",
+  "protocol": {
+    "attempts_per_task": 1,
+    "candidate_name_resolution": "frozen-public-signatures-first-v1",
+    "code_extraction": "one complete python fence or parseable raw Python; no repair or retries",
+    "dataset_protocol": "mbpp-sanitized-official-splits-dedup-v1",
+    "generation": {
+      "do_sample": false,
+      "enable_thinking": false,
+      "max_new_tokens": 512,
+      "max_prompt_tokens": 2048,
+      "seed": 20261203
+    },
+    "name": "mbpp-sanitized-signatures-v1",
+    "public_interface": "original prompt and top-level function signatures; no function bodies, reference answers or assertions",
+    "sandbox": {
+      "cpus": 1,
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "memory_mb": 256,
+      "output_bytes": 65536,
+      "pids_limit": 32,
+      "wall_time_seconds": 5
+    },
+    "schema_version": 1,
+    "scope": "Derived historical public coding protocol, not an unchanged official MBPP score. Task-level intervals do not measure training-seed variation or remove task dependence.",
+    "verifier": "restricted AST assertions on controller; candidate-only typed JSON RPC in a container"
+  },
+  "protocol_sha256": "2d6000e6791a87e222d35aee7f1091cc4401c92e128a02947e5fb9816047d7c5",
+  "public_interface_policy": "same signature-public interface as frozen code evaluation; no answer bodies, annotations, decorators, default values or assertions",
+  "schema_version": 1,
+  "scope": "train-only verified outcome rewards; no dev/test content consumed",
+  "source": {
+    "kind": "software_fixture",
+    "sha256": "86c2664dd1b05feaa22975ce91420d2d17dc869a1bb0c2fd4929c4e66a61c4da"
+  },
+  "source_split_sha256": "0490744a4e00d720d6a7c4f1d643f2177d828d4b2adbabf76abd27b015f7c4db",
+  "source_verifiers_sha256": "da88469daa535d7ba804ded989d5494187dc219cde2ab6a27e549145188d85be",
+  "split": "train",
+  "task_count": 1,
+  "task_ids": [
+    "fixture:repair_add"
+  ],
+  "test_content_consumed": false,
+  "train_only": true,
+  "unconsumed_splits": {},
+  "warnings": [
+    "Explicit software fixture; no admitted corpus, held-out performance or model-quality claim."
+  ]
+}

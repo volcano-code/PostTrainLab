@@ -1,0 +1,1014 @@
+{
+  "schema_version": 1,
+  "source_commit": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f",
+  "source_tree": "a6f847754d8f595d65e3c9092a95068f694fe2e1",
+  "workflow_run": {
+    "id": 47494832015,
+    "name": "PostTrainLab training and isolated evaluation",
+    "node_id": "WFR_kwLOWBeVJs8AAAALDumfjw",
+    "head_branch": "main",
+    "head_sha": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f",
+    "path": ".github/workflows/ci.yml",
+    "display_title": "feat: add bounded multi-turn code repair with isolated feedback and f…",
+    "run_number": 16,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "workflow_id": 436852658,
+    "check_suite_id": 128430629732,
+    "check_suite_node_id": "CS_kwDOWBeVJs8AAAAd5w_jZA",
+    "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/runs/47494832015",
+    "html_url": "https://github.com/volcano-code/PostTrainLab/actions/runs/47494832015",
+    "pull_requests": [],
+    "created_at": "2026-12-05T07:35:38Z",
+    "updated_at": "2026-12-05T07:38:03Z",
+    "actor": {
+      "login": "volcano-code",
+      "id": 218069880,
+      "node_id": "U_kgDODP97eA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/218069880?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/volcano-code",
+      "html_url": "https://github.com/volcano-code",
+      "followers_url": "https://api.github.com/users/volcano-code/followers",
+      "following_url": "https://api.github.com/users/volcano-code/following{/other_user}",
+      "gists_url": "https://api.github.com/users/volcano-code/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/volcano-code/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/volcano-code/subscriptions",
+      "organizations_url": "https://api.github.com/users/volcano-code/orgs",
+      "repos_url": "https://api.github.com/users/volcano-code/repos",
+      "events_url": "https://api.github.com/users/volcano-code/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/volcano-code/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "run_attempt": 1,
+    "referenced_workflows": [],
+    "run_started_at": "2026-12-05T07:35:38Z",
+    "triggering_actor": {
+      "login": "volcano-code",
+      "id": 218069880,
+      "node_id": "U_kgDODP97eA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/218069880?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/volcano-code",
+      "html_url": "https://github.com/volcano-code",
+      "followers_url": "https://api.github.com/users/volcano-code/followers",
+      "following_url": "https://api.github.com/users/volcano-code/following{/other_user}",
+      "gists_url": "https://api.github.com/users/volcano-code/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/volcano-code/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/volcano-code/subscriptions",
+      "organizations_url": "https://api.github.com/users/volcano-code/orgs",
+      "repos_url": "https://api.github.com/users/volcano-code/repos",
+      "events_url": "https://api.github.com/users/volcano-code/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/volcano-code/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "jobs_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/runs/47494832015/jobs",
+    "logs_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/runs/47494832015/logs",
+    "check_suite_url": "https://api.github.com/repos/volcano-code/PostTrainLab/check-suites/128430629732",
+    "artifacts_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/runs/47494832015/artifacts",
+    "cancel_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/runs/47494832015/cancel",
+    "rerun_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/runs/47494832015/rerun",
+    "previous_attempt_url": null,
+    "workflow_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/workflows/436852658",
+    "head_commit": {
+      "id": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f",
+      "tree_id": "a6f847754d8f595d65e3c9092a95068f694fe2e1",
+      "message": "feat: add bounded multi-turn code repair with isolated feedback and final-target supervision",
+      "timestamp": "2026-12-05T07:35:29Z",
+      "author": {
+        "name": "volcano-code",
+        "email": "xuxinyao307@gmail.com"
+      },
+      "committer": {
+        "name": "volcano-code",
+        "email": "xuxinyao307@gmail.com"
+      }
+    },
+    "repository": {
+      "id": 1477940518,
+      "node_id": "R_kgDOWBeVJg",
+      "name": "PostTrainLab",
+      "full_name": "volcano-code/PostTrainLab",
+      "private": false,
+      "owner": {
+        "login": "volcano-code",
+        "id": 218069880,
+        "node_id": "U_kgDODP97eA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/218069880?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/volcano-code",
+        "html_url": "https://github.com/volcano-code",
+        "followers_url": "https://api.github.com/users/volcano-code/followers",
+        "following_url": "https://api.github.com/users/volcano-code/following{/other_user}",
+        "gists_url": "https://api.github.com/users/volcano-code/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/volcano-code/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/volcano-code/subscriptions",
+        "organizations_url": "https://api.github.com/users/volcano-code/orgs",
+        "repos_url": "https://api.github.com/users/volcano-code/repos",
+        "events_url": "https://api.github.com/users/volcano-code/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/volcano-code/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/volcano-code/PostTrainLab",
+      "description": null,
+      "fork": false,
+      "url": "https://api.github.com/repos/volcano-code/PostTrainLab",
+      "forks_url": "https://api.github.com/repos/volcano-code/PostTrainLab/forks",
+      "keys_url": "https://api.github.com/repos/volcano-code/PostTrainLab/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/volcano-code/PostTrainLab/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/volcano-code/PostTrainLab/teams",
+      "hooks_url": "https://api.github.com/repos/volcano-code/PostTrainLab/hooks",
+      "issue_events_url": "https://api.github.com/repos/volcano-code/PostTrainLab/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/volcano-code/PostTrainLab/events",
+      "assignees_url": "https://api.github.com/repos/volcano-code/PostTrainLab/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/volcano-code/PostTrainLab/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/volcano-code/PostTrainLab/tags",
+      "blobs_url": "https://api.github.com/repos/volcano-code/PostTrainLab/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/volcano-code/PostTrainLab/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/volcano-code/PostTrainLab/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/volcano-code/PostTrainLab/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/volcano-code/PostTrainLab/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/volcano-code/PostTrainLab/languages",
+      "stargazers_url": "https://api.github.com/repos/volcano-code/PostTrainLab/stargazers",
+      "contributors_url": "https://api.github.com/repos/volcano-code/PostTrainLab/contributors",
+      "subscribers_url": "https://api.github.com/repos/volcano-code/PostTrainLab/subscribers",
+      "subscription_url": "https://api.github.com/repos/volcano-code/PostTrainLab/subscription",
+      "commits_url": "https://api.github.com/repos/volcano-code/PostTrainLab/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/volcano-code/PostTrainLab/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/volcano-code/PostTrainLab/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/volcano-code/PostTrainLab/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/volcano-code/PostTrainLab/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/volcano-code/PostTrainLab/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/volcano-code/PostTrainLab/merges",
+      "archive_url": "https://api.github.com/repos/volcano-code/PostTrainLab/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/volcano-code/PostTrainLab/downloads",
+      "issues_url": "https://api.github.com/repos/volcano-code/PostTrainLab/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/volcano-code/PostTrainLab/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/volcano-code/PostTrainLab/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/volcano-code/PostTrainLab/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/volcano-code/PostTrainLab/labels{/name}",
+      "releases_url": "https://api.github.com/repos/volcano-code/PostTrainLab/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/volcano-code/PostTrainLab/deployments"
+    },
+    "head_repository": {
+      "id": 1477940518,
+      "node_id": "R_kgDOWBeVJg",
+      "name": "PostTrainLab",
+      "full_name": "volcano-code/PostTrainLab",
+      "private": false,
+      "owner": {
+        "login": "volcano-code",
+        "id": 218069880,
+        "node_id": "U_kgDODP97eA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/218069880?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/volcano-code",
+        "html_url": "https://github.com/volcano-code",
+        "followers_url": "https://api.github.com/users/volcano-code/followers",
+        "following_url": "https://api.github.com/users/volcano-code/following{/other_user}",
+        "gists_url": "https://api.github.com/users/volcano-code/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/volcano-code/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/volcano-code/subscriptions",
+        "organizations_url": "https://api.github.com/users/volcano-code/orgs",
+        "repos_url": "https://api.github.com/users/volcano-code/repos",
+        "events_url": "https://api.github.com/users/volcano-code/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/volcano-code/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/volcano-code/PostTrainLab",
+      "description": null,
+      "fork": false,
+      "url": "https://api.github.com/repos/volcano-code/PostTrainLab",
+      "forks_url": "https://api.github.com/repos/volcano-code/PostTrainLab/forks",
+      "keys_url": "https://api.github.com/repos/volcano-code/PostTrainLab/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/volcano-code/PostTrainLab/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/volcano-code/PostTrainLab/teams",
+      "hooks_url": "https://api.github.com/repos/volcano-code/PostTrainLab/hooks",
+      "issue_events_url": "https://api.github.com/repos/volcano-code/PostTrainLab/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/volcano-code/PostTrainLab/events",
+      "assignees_url": "https://api.github.com/repos/volcano-code/PostTrainLab/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/volcano-code/PostTrainLab/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/volcano-code/PostTrainLab/tags",
+      "blobs_url": "https://api.github.com/repos/volcano-code/PostTrainLab/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/volcano-code/PostTrainLab/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/volcano-code/PostTrainLab/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/volcano-code/PostTrainLab/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/volcano-code/PostTrainLab/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/volcano-code/PostTrainLab/languages",
+      "stargazers_url": "https://api.github.com/repos/volcano-code/PostTrainLab/stargazers",
+      "contributors_url": "https://api.github.com/repos/volcano-code/PostTrainLab/contributors",
+      "subscribers_url": "https://api.github.com/repos/volcano-code/PostTrainLab/subscribers",
+      "subscription_url": "https://api.github.com/repos/volcano-code/PostTrainLab/subscription",
+      "commits_url": "https://api.github.com/repos/volcano-code/PostTrainLab/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/volcano-code/PostTrainLab/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/volcano-code/PostTrainLab/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/volcano-code/PostTrainLab/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/volcano-code/PostTrainLab/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/volcano-code/PostTrainLab/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/volcano-code/PostTrainLab/merges",
+      "archive_url": "https://api.github.com/repos/volcano-code/PostTrainLab/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/volcano-code/PostTrainLab/downloads",
+      "issues_url": "https://api.github.com/repos/volcano-code/PostTrainLab/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/volcano-code/PostTrainLab/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/volcano-code/PostTrainLab/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/volcano-code/PostTrainLab/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/volcano-code/PostTrainLab/labels{/name}",
+      "releases_url": "https://api.github.com/repos/volcano-code/PostTrainLab/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/volcano-code/PostTrainLab/deployments"
+    }
+  },
+  "jobs": {
+    "jobs": [
+      {
+        "id": 145595471927,
+        "name": "grpo-cpu",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47494832015,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install hash-locked CPU training environment",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Pull the immutable reward execution image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Verify actual sampling, Docker rewards, GRPO updates and saved adapter",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Generate and evaluate the independently reloaded GRPO adapter",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Upload actual GRPO software evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 145595472107,
+        "name": "qwen35-cpu",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47494832015,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install hash-locked CPU training environment",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify CUDA gate refuses CPU and audit the standalone loss diagnostic",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Pull the immutable preference execution image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Train actual Qwen3.5 hybrid architecture through SFT and DPO",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Preserve architecture, backward, cache and independent reload evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 145595472122,
+        "name": "repair-cpu",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47494832015,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install hash-locked CPU model environment",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify real tokenizer supervision contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Pull immutable code execution image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Admit pinned corpus and verify baseline identity",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Run complete train reference repair and actual tiny-policy acceptance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Preserve raw execution, token, partition and supervision evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          }
+        ]
+      },
+      {
+        "id": 145595472136,
+        "name": "code-eval",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47494832015,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install the dependency-free controller",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Pull the immutable Python sandbox image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Verify real isolation and adversarial failure handling",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Admit the complete pinned public corpus",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Execute every held-out reference solution in isolated containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Verify train-only rewards and every training reference solution",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Upload actual isolation and verifier evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          }
+        ]
+      },
+      {
+        "id": 145595472146,
+        "name": "sft-cpu",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47494832015,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install hash-locked CPU training environment",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify actual training API imports",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Admit pinned public data",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify real CPU updates and adapter reload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify real CPU generation and frozen budgets",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Verify pinned Qwen tokenizer against admitted train and dev",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Verify real Qwen generation metadata without loading weights",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Upload measured software and admission reports",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23
+          }
+        ]
+      },
+      {
+        "id": 145595472217,
+        "name": "dpo-cpu",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47494832015,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install hash-locked CPU training environment",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Pull the immutable preference execution image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Train SFT, collect real Docker preferences, continue DPO and independently reload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Generate and evaluate the independently reloaded SFT and DPO adapters",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Upload actual DPO continuation and preference evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 145595472245,
+        "name": "cpu (3.11)",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47494832015,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install CPU package",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify contracts and evidence snapshot",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Upload software report",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      },
+      {
+        "id": 145595472278,
+        "name": "cpu (3.12)",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47494832015,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install CPU package",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify contracts and evidence snapshot",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Upload software report",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "artifacts": [
+      {
+        "id": 15922390285,
+        "name": "phase2-grpo-cpu-evidence",
+        "size_in_bytes": 46973,
+        "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15922390285",
+        "archive_download_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15922390285/zip",
+        "expired": false,
+        "created_at": "2026-12-05T07:36:43Z",
+        "expires_at": "2027-01-04T07:36:42Z",
+        "updated_at": "2026-12-05T07:36:43Z",
+        "digest": "sha256:e03db26e30593b395ab2039552144da844b5ee1db06aecc736e1e3902747034b",
+        "workflow_run": {
+          "id": 47494832015,
+          "repository_id": 1477940518,
+          "head_repository_id": 1477940518,
+          "head_branch": "main",
+          "head_sha": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f"
+        }
+      },
+      {
+        "id": 15922325577,
+        "name": "phase30-repair-cpu-evidence",
+        "size_in_bytes": 632905,
+        "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15922325577",
+        "archive_download_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15922325577/zip",
+        "expired": false,
+        "created_at": "2026-12-05T07:37:54Z",
+        "expires_at": "2027-01-04T07:37:53Z",
+        "updated_at": "2026-12-05T07:37:54Z",
+        "digest": "sha256:3eba5d806a173f8550ad7c8ce5af1fdd42a6cff8929c955e7972474bc46cf9cc",
+        "workflow_run": {
+          "id": 47494832015,
+          "repository_id": 1477940518,
+          "head_repository_id": 1477940518,
+          "head_branch": "main",
+          "head_sha": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f"
+        }
+      },
+      {
+        "id": 15922290433,
+        "name": "phase0-python-3.11",
+        "size_in_bytes": 13059,
+        "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15922290433",
+        "archive_download_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15922290433/zip",
+        "expired": false,
+        "created_at": "2026-12-05T07:35:53Z",
+        "expires_at": "2027-03-05T07:35:38Z",
+        "updated_at": "2026-12-05T07:35:53Z",
+        "digest": "sha256:cac00a41e7b740696d7582e46602c0bf34db04468f11ce53f76b02fa8768d5b5",
+        "workflow_run": {
+          "id": 47494832015,
+          "repository_id": 1477940518,
+          "head_repository_id": 1477940518,
+          "head_branch": "main",
+          "head_sha": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f"
+        }
+      },
+      {
+        "id": 15922220709,
+        "name": "phase2-dpo-cpu-evidence",
+        "size_in_bytes": 105436,
+        "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15922220709",
+        "archive_download_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15922220709/zip",
+        "expired": false,
+        "created_at": "2026-12-05T07:37:00Z",
+        "expires_at": "2027-01-04T07:36:58Z",
+        "updated_at": "2026-12-05T07:37:00Z",
+        "digest": "sha256:d930d8b56d0a8c9281dc52dcc6758b144721ee1ff4fa0fd60d0b7f05e5763bdf",
+        "workflow_run": {
+          "id": 47494832015,
+          "repository_id": 1477940518,
+          "head_repository_id": 1477940518,
+          "head_branch": "main",
+          "head_sha": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f"
+        }
+      },
+      {
+        "id": 15921514686,
+        "name": "phase0-python-3.12",
+        "size_in_bytes": 13063,
+        "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15921514686",
+        "archive_download_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15921514686/zip",
+        "expired": false,
+        "created_at": "2026-12-05T07:35:48Z",
+        "expires_at": "2027-03-05T07:35:38Z",
+        "updated_at": "2026-12-05T07:35:48Z",
+        "digest": "sha256:821b3feb5c7ad53a6300f5f9b65fe3eaf2930127762540edbf751c16d207f39d",
+        "workflow_run": {
+          "id": 47494832015,
+          "repository_id": 1477940518,
+          "head_repository_id": 1477940518,
+          "head_branch": "main",
+          "head_sha": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f"
+        }
+      },
+      {
+        "id": 15921329239,
+        "name": "phase2-isolated-evaluation",
+        "size_in_bytes": 60931,
+        "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15921329239",
+        "archive_download_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15921329239/zip",
+        "expired": false,
+        "created_at": "2026-12-05T07:38:01Z",
+        "expires_at": "2027-01-04T07:38:00Z",
+        "updated_at": "2026-12-05T07:38:01Z",
+        "digest": "sha256:0e91ea33b80ba88851dde5f57410c290783962ffd93aff897c8d84d7f1e976ef",
+        "workflow_run": {
+          "id": 47494832015,
+          "repository_id": 1477940518,
+          "head_repository_id": 1477940518,
+          "head_branch": "main",
+          "head_sha": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f"
+        }
+      },
+      {
+        "id": 15921264574,
+        "name": "phase1-cpu-evidence",
+        "size_in_bytes": 25784,
+        "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15921264574",
+        "archive_download_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15921264574/zip",
+        "expired": false,
+        "created_at": "2026-12-05T07:37:25Z",
+        "expires_at": "2027-01-04T07:37:24Z",
+        "updated_at": "2026-12-05T07:37:25Z",
+        "digest": "sha256:a33ef82d23ed803a053a4645cead2a572ecd941c2c63602e1d4e7370d3dcbbc9",
+        "workflow_run": {
+          "id": 47494832015,
+          "repository_id": 1477940518,
+          "head_repository_id": 1477940518,
+          "head_branch": "main",
+          "head_sha": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f"
+        }
+      },
+      {
+        "id": 15921224770,
+        "name": "phase23-qwen35-cpu-evidence",
+        "size_in_bytes": 547435,
+        "url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15921224770",
+        "archive_download_url": "https://api.github.com/repos/volcano-code/PostTrainLab/actions/artifacts/15921224770/zip",
+        "expired": false,
+        "created_at": "2026-12-05T07:37:03Z",
+        "expires_at": "2027-01-04T07:37:01Z",
+        "updated_at": "2026-12-05T07:37:03Z",
+        "digest": "sha256:49a1fc931711e619004f362dc9c77330442330af46e38616fcb9561657ba2ca6",
+        "workflow_run": {
+          "id": 47494832015,
+          "repository_id": 1477940518,
+          "head_repository_id": 1477940518,
+          "head_branch": "main",
+          "head_sha": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f"
+        }
+      }
+    ]
+  },
+  "archived_artifact_names": [
+    "phase30-repair-cpu-evidence",
+    "phase0-python-3.11",
+    "phase0-python-3.12"
+  ]
+}

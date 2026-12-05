@@ -1,0 +1,27 @@
+name: Recover verified Phase 3.0 archive
+on:
+  push:
+    branches: ['archive/phase30-evidence-recovery']
+    paths: ['.github/workflows/archive-phase30-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  recover:
+    if: github.repository == 'volcano-code/PostTrainLab' && github.ref == 'refs/heads/archive/phase30-evidence-recovery'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '${{ github.ref_name }}'
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Recover original bytes and independently verify the exact complete tree
+        env:
+          GH_TOKEN: '${{ github.token }}'
+        run: python scripts/recover_phase30_archive.py
