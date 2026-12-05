@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "phase": "3.0",
+  "version": "0.8.0",
+  "date": "2026-12-05",
+  "time_zone": "Asia/Shanghai",
+  "evidence_level": "software_fixture",
+  "implementation_commit": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f",
+  "implementation_tree": "a6f847754d8f595d65e3c9092a95068f694fe2e1",
+  "workflow_run_id": 47494832015,
+  "workflow_url": "https://github.com/volcano-code/PostTrainLab/actions/runs/47494832015",
+  "jobs": [
+    {
+      "id": 145595471927,
+      "name": "grpo-cpu",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145595472107,
+      "name": "qwen35-cpu",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145595472122,
+      "name": "repair-cpu",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145595472136,
+      "name": "code-eval",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145595472146,
+      "name": "sft-cpu",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145595472217,
+      "name": "dpo-cpu",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145595472245,
+      "name": "cpu (3.11)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145595472278,
+      "name": "cpu (3.12)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "contract_tests": [
+    {
+      "artifact": "phase0-python-3.11",
+      "tests_collected": 450,
+      "dependency_guard_skips": 1,
+      "ok": true,
+      "code_revision": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f",
+      "dirty": false
+    },
+    {
+      "artifact": "phase0-python-3.12",
+      "tests_collected": 450,
+      "dependency_guard_skips": 1,
+      "ok": true,
+      "code_revision": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f",
+      "dirty": false
+    }
+  ],
+  "integration_checks": {
+    "total": 25,
+    "passed": 25
+  },
+  "partitions": {
+    "train": {
+      "final_assertion_count": 272,
+      "final_duplicate_assertions": 1,
+      "final_test_policy": "remaining_assertions_once_after_stop_v1",
+      "public_assertion_count": 119,
+      "public_test_policy": "first_assertion_v1"
+    },
+    "dev": {
+      "final_assertion_count": 84,
+      "final_duplicate_assertions": 0,
+      "final_test_policy": "remaining_assertions_once_after_stop_v1",
+      "public_assertion_count": 42,
+      "public_test_policy": "first_assertion_v1"
+    },
+    "test": {
+      "final_assertion_count": 519,
+      "final_duplicate_assertions": 0,
+      "final_test_policy": "remaining_assertions_once_after_stop_v1",
+      "public_assertion_count": 257,
+      "public_test_policy": "first_assertion_v1"
+    }
+  },
+  "reference_repair": {
+    "final_grader_calls": 119,
+    "model_generate_calls": 0,
+    "public_passed_episodes": 119,
+    "public_tool_calls": 238,
+    "stop_reasons": {
+      "public_passed": 119
+    },
+    "successful_episodes": 119,
+    "truncated_episodes": 0
+  },
+  "reference_export_examples": 119,
+  "tiny_model_execution": {
+    "completion_tokens": [
+      8,
+      8
+    ],
+    "docker_public_calls": 0,
+    "feedback_origin": "controller: static invalid_source or actual Docker status as recorded",
+    "model_generate_calls": 2,
+    "model_quality_evaluated": false,
+    "prompt_tokens": [
+      785,
+      963
+    ],
+    "public_statuses": [
+      "invalid_source",
+      "invalid_source"
+    ]
+  },
+  "supervision": {
+    "accepted_records": 1,
+    "actual_model_loss": 5.587625026702881,
+    "behavior_logprobs_available": false,
+    "chat_template_sha256": "4279a4567a4412cb346a7d69311f1e7937776560c83cdc70a43069cc6ff43d53",
+    "enable_thinking": false,
+    "errors": [],
+    "evidence_level": "software_fixture",
+    "fixture_records": 1,
+    "independently_recomputed_loss": 5.587625026702881,
+    "input_records": 1,
+    "kind": "repair_sft_preparation",
+    "loss_absolute_error": 0.0,
+    "masked_context_tokens": 976,
+    "max_length": 4096,
+    "max_observed_length": 1009,
+    "model_quality_evaluated": false,
+    "ok": true,
+    "online_rl_ready": false,
+    "optimizer_step_executed": false,
+    "overlength_records": 0,
+    "prefix_mismatch_records": 0,
+    "rejected_records": 0,
+    "rl_training_ready": false,
+    "rollout_token_alignment_verified": false,
+    "schema_version": 1,
+    "supervised_tokens": 33,
+    "token_supervision_verified": true,
+    "total_tokens": 1009,
+    "training_executed": false,
+    "truncation": "reject_entire_dataset_on_any_bad_record",
+    "zero_target_records": 0
+  },
+  "archive": {
+    "raw_json_jsonl_count": 126,
+    "raw_json_jsonl_bytes": 3297936,
+    "zip_digest_verified_count": 3,
+    "excluded_members": [
+      {
+        "artifact": "phase30-repair-cpu-evidence",
+        "member": "tiny_model/fixture_base/chat_template.jinja",
+        "bytes": 184,
+        "sha256": "4279a4567a4412cb346a7d69311f1e7937776560c83cdc70a43069cc6ff43d53",
+        "archived": false,
+        "archive_path": null
+      },
+      {
+        "artifact": "phase30-repair-cpu-evidence",
+        "member": "tiny_model/fixture_base/model.safetensors",
+        "bytes": 144920,
+        "sha256": "9d882051f2c3f511c23f90aba78549ef4273b918b96c20664b659b82042b6299",
+        "archived": false,
+        "archive_path": null
+      }
+    ]
+  },
+  "limitations": [
+    "Reference/scripted repair successes are software acceptance, not model scores.",
+    "The random tiny model generated invalid Python on both turns; it consumed static controller rejection feedback, not Docker feedback.",
+    "SFT export and real-tokenizer label preparation are implemented; no multi-turn SFT optimizer was run.",
+    "No online multi-turn GRPO or behavior-logprob rollout adapter is implemented.",
+    "No full pretrained Qwen3.5-2B CUDA run or capability improvement is established.",
+    "Controller-only final tests were publicly available upstream; this is not an uncontaminated benchmark."
+  ],
+  "model_quality_evaluated": false,
+  "gpu_compatibility_verified": false,
+  "online_multi_turn_rl_trained": false,
+  "independent_audit": {
+    "checks_total": 14,
+    "checks_passed": 14,
+    "production_modules_imported": false,
+    "source_files_fingerprint": "4f28323d58e367ad158194bc730db2c1fab1db5f99fe6a2804339630e6dbdfc2",
+    "model_loss_recomputed_by_this_audit": false
+  }
+}

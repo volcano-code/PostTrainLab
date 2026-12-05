@@ -1,0 +1,113 @@
+{
+  "admission_id": "e2a4fe59c9f13887020792b0ca41cde3b2bd719a537074fcf15159ea61592816",
+  "admission_sha256": "97c63e2fdcc6b480d8784bb4d4528931e4047316e2f172ade3de7f5a07a953c1",
+  "bundle_id": "482b1e5b1fbfdc0bea56afb8052772ffc0d1ed20d76b91f6448e5eb9763975f2",
+  "files": {
+    "public_tasks.jsonl": {
+      "records": 42,
+      "role": "public_tasks",
+      "sha256": "854a14e4f8eb6b7c581de04f2db12f79520b1560acb581c38953ccc8eb6c5d84"
+    },
+    "verifiers.jsonl": {
+      "records": 42,
+      "role": "verifiers",
+      "sha256": "26aa47e759a5f0c5819d096328c7a6635682ebb9bd1995dcbc41c42f8ef159c5"
+    }
+  },
+  "fixture": false,
+  "generation_config_sha256": "589658e2b0987ab7b29ce51a893db69cc0e618ed3178d6105770465ba38e2d61",
+  "kind": "frozen_code_eval_bundle",
+  "ok": true,
+  "prompt_template_sha256": "6b58371d3e8246df4591338aee4da0734ddaafa9b73dd31c5686ed9f98f8e14a",
+  "protocol": {
+    "attempts_per_task": 1,
+    "candidate_name_resolution": "frozen-public-signatures-first-v1",
+    "code_extraction": "one complete python fence or parseable raw Python; no repair or retries",
+    "dataset_protocol": "mbpp-sanitized-official-splits-dedup-v1",
+    "generation": {
+      "do_sample": false,
+      "enable_thinking": false,
+      "max_new_tokens": 512,
+      "max_prompt_tokens": 2048,
+      "seed": 20261203
+    },
+    "name": "mbpp-sanitized-signatures-v1",
+    "public_interface": "original prompt and top-level function signatures; no function bodies, reference answers or assertions",
+    "sandbox": {
+      "cpus": 1,
+      "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+      "memory_mb": 256,
+      "output_bytes": 65536,
+      "pids_limit": 32,
+      "wall_time_seconds": 5
+    },
+    "schema_version": 1,
+    "scope": "Derived historical public coding protocol, not an unchanged official MBPP score. Task-level intervals do not measure training-seed variation or remove task dependence.",
+    "verifier": "restricted AST assertions on controller; candidate-only typed JSON RPC in a container"
+  },
+  "protocol_sha256": "2d6000e6791a87e222d35aee7f1091cc4401c92e128a02947e5fb9816047d7c5",
+  "public_interface_policy": "top-level functions called by assertions; names and arguments only; no body/decorators/annotations; default values replaced by ellipses",
+  "schema_version": 1,
+  "source": {
+    "license": "CC-BY-4.0",
+    "path": "mbpp/sanitized-mbpp.json",
+    "repository": "google-research/google-research",
+    "revision": "f82046ba5aabbbb427dbfd38a254d26bff08b533",
+    "sha256": "ca95deaa9a01ef0a6f439f88bcf0dd3db3563d22f22aad6cae04ebb9a8d8c8e9",
+    "url": "https://raw.githubusercontent.com/google-research/google-research/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/sanitized-mbpp.json"
+  },
+  "source_split_sha256": "e4cd1f6e010b90c16f3eb6753f2ed5aff063ee1286c721ac82539b9969bb81f7",
+  "source_verifiers_sha256": "4f3bfb8749835c118ae0d46bc473641068567353a08119e762489f0c90793cc2",
+  "split": "dev",
+  "task_count": 42,
+  "task_ids": [
+    "mbpp:554",
+    "mbpp:555",
+    "mbpp:556",
+    "mbpp:557",
+    "mbpp:558",
+    "mbpp:559",
+    "mbpp:560",
+    "mbpp:562",
+    "mbpp:563",
+    "mbpp:564",
+    "mbpp:565",
+    "mbpp:566",
+    "mbpp:567",
+    "mbpp:568",
+    "mbpp:572",
+    "mbpp:573",
+    "mbpp:574",
+    "mbpp:576",
+    "mbpp:577",
+    "mbpp:578",
+    "mbpp:579",
+    "mbpp:580",
+    "mbpp:581",
+    "mbpp:582",
+    "mbpp:583",
+    "mbpp:584",
+    "mbpp:585",
+    "mbpp:586",
+    "mbpp:587",
+    "mbpp:588",
+    "mbpp:589",
+    "mbpp:590",
+    "mbpp:591",
+    "mbpp:592",
+    "mbpp:593",
+    "mbpp:594",
+    "mbpp:595",
+    "mbpp:596",
+    "mbpp:597",
+    "mbpp:598",
+    "mbpp:599",
+    "mbpp:600"
+  ],
+  "warnings": [
+    "same-split ast_code duplicate IDs retained: [758, 779]",
+    "same-split normalized_prompt duplicate IDs retained: [71, 141]",
+    "Derived signature-public protocol; not an unmodified official MBPP score.",
+    "Public historical tasks may occur in pretraining; task independence is not established."
+  ]
+}

@@ -10,6 +10,8 @@
 
 环境分别计量生成回合、真实模型 token、实际 Docker 调用、verifier RPC 与时间。正常终止、预算截断和基础设施失败各自保留语义。成功 train episode 可以导出一条最终 assistant 目标；历史错误答案和公开反馈只作上下文，实际 tokenizer 检查所有历史标签为 `-100`。**已实现执行、导出和 token mask 准备；尚未接通生产多轮 SFT 优化器或在线多轮 GRPO，也没有完整 2B GPU 能力增益结果。** 命令、协议和证据边界见 [多轮代码修复](docs/code_repair.md)。
 
+**2026-12-05 云端验收：8/8 jobs、25/25 多轮集成检查通过。** 完整 119 题参考程序各经历两轮修复，实际执行 238 次公开 Docker 检查和 119 次终态评分。随机 tiny Qwen2 完成两次真实生成，输入 785→963 tokens、输出各 8 tokens，两轮均为无效 Python，未进入 Docker。最终目标标签检查得到 1009 总 tokens / 976 屏蔽 / 33 监督；真实模型 loss 与独立交叉熵差为 0。Python 3.11/3.12 各收集 450 项契约，依赖保护跳过的真实 tokenizer 项在 repair job 的 27 项训练依赖测试中通过。**126 份原始 JSON/JSONL、三个 ZIP digest 和 14 项独立复核**见 [Phase 3.0 归档](evidence/phase3_0-2026-12-05/README.md)。参考程序和随机模型均为软件证据。
+
 此前 v0.7.0 在 **TRL v1.19.0 的 SFT / DPO / 同步 GRPO** 链路上增加 **Qwen3.5 混合架构验证、CUDA 哈希锁与真实模型单步执行检查**。固定的已验证 SFT 在完整 train 上真实采样，Docker 执行结果决定 chosen/rejected；DPO 与 GRPO 都从同一个 SFT checkpoint 开始。DPO 参考策略使用该版本 TRL 复制的冻结 SFT adapter，实测 completion-only mask、实际 loss、参考参数稳定性、梯度与 Adam 更新。训练产物通过保存前探针和新进程数值重载后，才能进入同任务评测。
 
 统一入口支持 base、SFT、SFT→DPO、SFT→GRPO **25 个阶段、6 组配对报告**。四策略共用完整 dev 与固定推理预算；偏好采集和两种算法的训练计算成本分别记录，**不声明训练成本相同或算法已提升模型能力**。DPO 是必要的经典偏好基线，不以版本新旧冒充算法新颖性。多轮训练接口、新鲜保留集和多训练种子研究继续按路线图推进。

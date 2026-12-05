@@ -1,0 +1,120 @@
+{
+  "bundle_id": "27e09967be467f7e653b68ad9bf3e5b1d02c1aef13ef1d0d9d49658d48e52f67",
+  "dev_content_consumed": true,
+  "evidence_level": "admitted_heldout_data",
+  "files": {
+    "final_verifiers.jsonl": {
+      "records": 42,
+      "role": "terminal_verifiers",
+      "sha256": "0a6deb4f3714dc74396a7f51645c0ba68512d74006f2796ce5c7920878ae4923"
+    },
+    "public_tasks.jsonl": {
+      "records": 42,
+      "role": "public_tasks",
+      "sha256": "7f38cd838c6f90a1d97ebc8e87023eb7b48ca213d6dead74f235dbea1dba970c"
+    }
+  },
+  "fixture": false,
+  "kind": "frozen_code_repair_bundle",
+  "model_quality_evaluated": false,
+  "ok": true,
+  "partition": {
+    "final_assertion_count": 84,
+    "final_duplicate_assertions": 0,
+    "final_test_policy": "remaining_assertions_once_after_stop_v1",
+    "public_assertion_count": 42,
+    "public_test_policy": "first_assertion_v1"
+  },
+  "protocol": {
+    "environment": "full_program_revision_v1",
+    "feedback_policy": "public_status_counts_v1",
+    "final_test_policy": "remaining_assertions_once_after_stop_v1",
+    "kind": "code_repair_protocol",
+    "max_episode_seconds": 120,
+    "max_generated_tokens": 1536,
+    "max_new_tokens_per_turn": 512,
+    "max_prompt_tokens": 4096,
+    "max_public_tool_calls": 3,
+    "max_turns": 3,
+    "public_test_policy": "first_assertion_v1",
+    "schema_version": 1
+  },
+  "protocol_sha256": "b4521a51a3d0c19be5bd50665fa8856ce240974d467463f6b9483046c3c84e04",
+  "rl_training_ready": false,
+  "sandbox": {
+    "cpus": 1,
+    "image": "python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "memory_mb": 256,
+    "output_bytes": 65536,
+    "pids_limit": 32,
+    "wall_time_seconds": 5
+  },
+  "sandbox_sha256": "37962bff2b84eb64c100430eb0bf2f7e02453c8e844afc8e210bcf477f20cb8f",
+  "schema_version": 1,
+  "scope": "derived multi-turn full-program repair protocol; historical public assertions partitioned into public feedback and controller-only terminal scoring",
+  "source_bundle": {
+    "bundle_id": "482b1e5b1fbfdc0bea56afb8052772ffc0d1ed20d76b91f6448e5eb9763975f2",
+    "kind": "frozen_code_eval_bundle",
+    "path": "source/bundle_manifest.json",
+    "sha256": "3b6672324a4de2f21f3f9f845dc684f2830dd1d2b56843123287e1f7310b0b81"
+  },
+  "source_files": {
+    "source/bundle_manifest.json": "3b6672324a4de2f21f3f9f845dc684f2830dd1d2b56843123287e1f7310b0b81",
+    "source/public_tasks.jsonl": "854a14e4f8eb6b7c581de04f2db12f79520b1560acb581c38953ccc8eb6c5d84",
+    "source/verifiers.jsonl": "26aa47e759a5f0c5819d096328c7a6635682ebb9bd1995dcbc41c42f8ef159c5"
+  },
+  "split": "dev",
+  "task_count": 42,
+  "task_ids": [
+    "mbpp:554",
+    "mbpp:555",
+    "mbpp:556",
+    "mbpp:557",
+    "mbpp:558",
+    "mbpp:559",
+    "mbpp:560",
+    "mbpp:562",
+    "mbpp:563",
+    "mbpp:564",
+    "mbpp:565",
+    "mbpp:566",
+    "mbpp:567",
+    "mbpp:568",
+    "mbpp:572",
+    "mbpp:573",
+    "mbpp:574",
+    "mbpp:576",
+    "mbpp:577",
+    "mbpp:578",
+    "mbpp:579",
+    "mbpp:580",
+    "mbpp:581",
+    "mbpp:582",
+    "mbpp:583",
+    "mbpp:584",
+    "mbpp:585",
+    "mbpp:586",
+    "mbpp:587",
+    "mbpp:588",
+    "mbpp:589",
+    "mbpp:590",
+    "mbpp:591",
+    "mbpp:592",
+    "mbpp:593",
+    "mbpp:594",
+    "mbpp:595",
+    "mbpp:596",
+    "mbpp:597",
+    "mbpp:598",
+    "mbpp:599",
+    "mbpp:600"
+  ],
+  "test_content_consumed": false,
+  "train_only": false,
+  "warnings": [
+    "Controller-only assertions were public upstream; this is not a private or contamination-free benchmark.",
+    "Duplicate assertions within the terminal partition are retained and counted; assertion counts do not imply independent tests.",
+    "Public-only loading does not verify the assertion partition against controller-only source bytes.",
+    "An environment bundle supplies neither model-quality evidence nor behavior log probabilities for RL."
+  ]
+}

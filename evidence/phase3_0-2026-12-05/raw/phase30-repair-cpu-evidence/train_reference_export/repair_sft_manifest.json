@@ -1,0 +1,874 @@
+{
+  "behavior_logprobs_available": false,
+  "episode_weight": 1,
+  "errors": [],
+  "evidence_level": "software_fixture",
+  "example_count": 119,
+  "excluded_episode_count": 0,
+  "excluded_reasons": {},
+  "export_id": "f29792c15dac3d8f2f5269d13d89d93214b909b0c53395ec20554a62f728b2e5",
+  "files": {
+    "repair_sft_examples.jsonl": {
+      "records": 119,
+      "role": "public_final_success_sft_examples",
+      "sha256": "e0eda941725919241968861c68f6fca82796eb329a91b397b7e92259d209f13a"
+    }
+  },
+  "fixture": true,
+  "kind": "repair_sft_examples",
+  "model_quality_evaluated": false,
+  "ok": true,
+  "online_rl_ready": false,
+  "rl_training_ready": false,
+  "rollout_token_alignment_verified": false,
+  "schema_version": 1,
+  "selected_episode_count": 119,
+  "selection": [
+    {
+      "episode_id": "5eb4d1ba020ff1e7018c8cacba3fd609a6a2aa3f0f0e0130f52eb0c5e9601a4a",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:602"
+    },
+    {
+      "episode_id": "8df4fcc1926b1693f13317e321827803b3b1746e6a46857d47c2777012eddfdf",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:603"
+    },
+    {
+      "episode_id": "ec6543574137b2aa8870a4b72a3914381de9c2571b460b9fc9d38ffa3e730473",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:604"
+    },
+    {
+      "episode_id": "14d2b2c42605cf824140ab2bc3e0ff9edca5d24754ec240498d1bd213f2d72cd",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:605"
+    },
+    {
+      "episode_id": "a06a0bffd340dde29f1db0360d1578987658fe61bc7de5862de98062de0cf3f1",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:606"
+    },
+    {
+      "episode_id": "fb0571d67c84f60f3082ee875e48eb9e8089cef67b1bca24e2bab917dedb95c8",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:607"
+    },
+    {
+      "episode_id": "c3f66435d9dee306316bd31eb25cf8c462a23f77c31a3eb07407f79f62d02981",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:608"
+    },
+    {
+      "episode_id": "2f1bba320fc4c6702a0c4cfeba1db88d54850671d287e738ed2a72a653aab14a",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:610"
+    },
+    {
+      "episode_id": "4378dd3d4d5e58d171676603368f4a6574277c469fbac5ed29ec80f3ff339d07",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:611"
+    },
+    {
+      "episode_id": "022db65cd6a6e6db69b839f8ba62191836a7f034b956850e63c13e4541839706",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:612"
+    },
+    {
+      "episode_id": "1ad6401fa1d7c2bbe3b7adc796cf45eb16980444f5e101ae74dad15f52198e82",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:614"
+    },
+    {
+      "episode_id": "34f333d6669eb7ddc5435d64984b617c323f8284b5d36967a0546d0aa601c310",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:615"
+    },
+    {
+      "episode_id": "aabd0a18085ddd39fb1bb7e793855202618a6f99762ba659861c8057e1e1797f",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:616"
+    },
+    {
+      "episode_id": "c281d061ec4c3855f0954013d91878450943e9feb73051150a05c0b6212f7df3",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:617"
+    },
+    {
+      "episode_id": "fae4fd5a49320cb64e3c3f5732392f8638b23b99a696c1683da9033fa0314a87",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:618"
+    },
+    {
+      "episode_id": "df664fbf82f16ba55292678a9a5c67793c68eff2e51cc47e231b2c3b7849b463",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:619"
+    },
+    {
+      "episode_id": "bdb02494efdf2d8e24016ac01838b4888c7c84ba0d3512c82bb8db877e41edc3",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:620"
+    },
+    {
+      "episode_id": "30b84d944fca00430b5aea4a3efe4153403c3bb77c3c2077c69da6c99a936ae0",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:622"
+    },
+    {
+      "episode_id": "3155eeecce5ef7ca9141b11997bde8508c6a98942aba4acf5801d39395bdc824",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:623"
+    },
+    {
+      "episode_id": "c1a22d627f0f308eacb8b3d13c043c20e76731c8f6550796c8f524c7a96aa91b",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:624"
+    },
+    {
+      "episode_id": "a50dbb9b6093c84668ca94930932652c6b24308ea17460ab2947f61bef470d8c",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:626"
+    },
+    {
+      "episode_id": "29258fc34a6902bde3350db99babd0b35f7a59fff02554a3b8d8ee9dab49d3e5",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:627"
+    },
+    {
+      "episode_id": "4e97303bf1abb2543be7e1ea5765b9e262566dce58aeec164a331793b8102f8a",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:628"
+    },
+    {
+      "episode_id": "a54e4c8699181643879c762ad1f7b083a19e4d3badfdffe51b712e1401c9540d",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:629"
+    },
+    {
+      "episode_id": "22f607cac92f79f87c011e2814acab5e6d9eea33a77d941f3e02b96c30feafbf",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:630"
+    },
+    {
+      "episode_id": "7b1617e97291eb4c3dc63429a90a6a3e3272933f7bc7e0cced2a05f74abb7009",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:631"
+    },
+    {
+      "episode_id": "7feec74ec5a98ea16788139e4a68f4e56bb95466b30fb60632bbdbbb9778ac9f",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:632"
+    },
+    {
+      "episode_id": "641fa728f70156e73addeae7c300f76ebd98eccfe715e22b38cfed9242f886c0",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:633"
+    },
+    {
+      "episode_id": "108b6d2737d32e158d177ea5548106d60950b8e15316b46dd256fef2b90ea0fe",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:635"
+    },
+    {
+      "episode_id": "ac4de9de95e891cc80c8a46bb8a93d17d1a42c7ac7ff557bd7b9108eb35107ca",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:637"
+    },
+    {
+      "episode_id": "adbb1c73430f5decb20b276f2ba7c618f3b72e9e9d427351485d10a77afaf469",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:638"
+    },
+    {
+      "episode_id": "e93931e3496c79f6d9197ab48e713273759195defbfb7e29c086008645863289",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:639"
+    },
+    {
+      "episode_id": "f03e619030987fe5d8d149776f7789f352a3291dfeb0d149388f30e09cab7ad5",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:640"
+    },
+    {
+      "episode_id": "f731ff4c4fe9745c512d656e81b85c43d92be4c8a8513b43b23704b91603db86",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:641"
+    },
+    {
+      "episode_id": "87c87a1b71e4f68d2fb899c5fe83dc98f110f48aa937f24565af826edc65071a",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:643"
+    },
+    {
+      "episode_id": "2a3c39f5a0f2f8ae5cafa399855a564862bfea8b964fd349bbfdf0888c58bbc2",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:644"
+    },
+    {
+      "episode_id": "8a7abb99786540605b9b8dd17f1c47ecd089dee7e2ef6b41f3aabfb8bb24de34",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:720"
+    },
+    {
+      "episode_id": "3788cf0bbfa6ebc57f62b2b33457fadbb072abd418e752d11ba7944efb72f8fa",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:721"
+    },
+    {
+      "episode_id": "b46121db624e21e2e68fc88eec172a1fbc3353ca0e4f17468d6510eeed4613a9",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:722"
+    },
+    {
+      "episode_id": "d79afd03fd035aa0d24ffa0bdcef54408e9abeaa59d7a5084da1755568f4eabe",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:723"
+    },
+    {
+      "episode_id": "ba9b0d7715e4f35245851c7b3c9b680a1e0ae92018366fe24aea56d5a38d7089",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:724"
+    },
+    {
+      "episode_id": "8ed119e9a70c0fd4f944ef35b5a6dbb7a04136b40c44dacf7fa72af16a7d1879",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:725"
+    },
+    {
+      "episode_id": "f6e3274367f2f8906867a23989e2bdef9b0b69f519735c93e7a91b768eca4784",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:726"
+    },
+    {
+      "episode_id": "a7e307f6ccaecc5a392360b9055e6c8fdafc72bebb43c877fd822921a3739ce4",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:728"
+    },
+    {
+      "episode_id": "773ade956588c43b79c5e1613cd647b86fafd4a1845e668f77a000c671fec602",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:730"
+    },
+    {
+      "episode_id": "7fbe55ba02b3ad8e2ee118a0624f9d3553f6a4a62909c44477852b350d7bf75e",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:731"
+    },
+    {
+      "episode_id": "9a0bd1eae98a0b5b2af1c180a372053ff39377b26d86e4c7fe823f4ae5991b76",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:732"
+    },
+    {
+      "episode_id": "6d13e28311ceeab720c6cb7a9f20cb36a9627fb8da8b6699076afa0b47aadd6b",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:733"
+    },
+    {
+      "episode_id": "8507623e14e15dbc5d99ddf69c133dc3046ce0b9cb5093bd6d3bda074de291a7",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:734"
+    },
+    {
+      "episode_id": "4f519216e103890693a30380d89aad572c524b3f5255169e2b91a0e75108f134",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:735"
+    },
+    {
+      "episode_id": "33980164de3a2bf27761deb67f9126137c1977fe4f32f860fecb346110fc6860",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:736"
+    },
+    {
+      "episode_id": "ccc925584f847838c4ef1e69582db2ffe3d3f1feaa7cabca37774fd8a8e90c50",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:737"
+    },
+    {
+      "episode_id": "84c001b4191a0470caf5a9b1a76c899d36beb9f69fb072eda356f106c7641702",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:738"
+    },
+    {
+      "episode_id": "d5e76ffbdf72766ddd4526bf8a9c586c7d2fe7e7b83c55124009ea10f23f4558",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:739"
+    },
+    {
+      "episode_id": "d3a72c5326f8619d457aae6a466e9500220b1b07e96fc65e8cc5834fe7705b05",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:740"
+    },
+    {
+      "episode_id": "20e4ce677c8a76c1b4b76efbed77eaaecf8b576d3e931f9b11e079aceabb0efd",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:741"
+    },
+    {
+      "episode_id": "e11620e9e848074a5e9fed2f109d04da2c6709b36d9ccea98cacd7793582be3b",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:742"
+    },
+    {
+      "episode_id": "6ba7b2d406587cdfdf30d6044440e6aad5edbedc98fd99dddbf686382f9b7f99",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:743"
+    },
+    {
+      "episode_id": "e9beb71a8dab0a8ca28d8569adbd402e247ac3e78298694cc05e10bfc635b8e0",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:744"
+    },
+    {
+      "episode_id": "065a2eba17e19e498adfb892b6e8b4ef74b93d0d025e814d3291a88e530268a3",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:745"
+    },
+    {
+      "episode_id": "0b3d12a9d2aa1cff27189f7574c2e3f5c40d81c51be8f5b530f530c633e4e056",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:746"
+    },
+    {
+      "episode_id": "48c59eaf9626ff5b49d7fa9580e0c01fd01f58c351dbfda7f848d316b502dd0c",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:747"
+    },
+    {
+      "episode_id": "ebf6bb62c7f52244f605bcfab0d83cc9b8b75ceae4425611e889e7b4b60f3f36",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:748"
+    },
+    {
+      "episode_id": "eebc9bbdf1dae10fefd185d24fb60cc51803fa70e9afaf8ad7f65ebcb64e911f",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:749"
+    },
+    {
+      "episode_id": "3e716cab18906552a8c96a155d608087dd52378b5059a1d9b7d250654bb84aa3",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:750"
+    },
+    {
+      "episode_id": "971488351d7371a43e760f48b16acf7e3df798f9c1c47689f19b02adcc9fa0e0",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:751"
+    },
+    {
+      "episode_id": "aa14e551a545e2c7a71a372558ea4e91a06fcce3e417f68224d9712b98d31014",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:752"
+    },
+    {
+      "episode_id": "57694c42f2738266a9314f26fbd5985852d63358c053d2b9a17b9a8b4af44761",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:753"
+    },
+    {
+      "episode_id": "da65290ed083da40417c75ebd17623768fed6ed406a53466b799485c46788a00",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:754"
+    },
+    {
+      "episode_id": "a44141dc6cbecfe8ea06c7ba42f597a73cfd17043a3f095e7469037dd2420d86",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:755"
+    },
+    {
+      "episode_id": "1663373e703c16a82ab344b5b794ae5753b309dec7d7731a2256f609ef8a946d",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:756"
+    },
+    {
+      "episode_id": "8e64dec74f0cee41383b0832579f5e221d782eb71176d2e8c34303890d252614",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:757"
+    },
+    {
+      "episode_id": "3908148207b18560b326f1089d079e10e998469e3f3bb898229395343d04819d",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:758"
+    },
+    {
+      "episode_id": "12043fb0cd854a5e11d2d540d640a3cb30c1981732602b1c24e6ecb2ab770d4b",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:759"
+    },
+    {
+      "episode_id": "4e52810785739f4759f1b2d33be0adadb0f10fd735e556cfe5067b29b06f25ea",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:760"
+    },
+    {
+      "episode_id": "03b4da1c35ba3d04e129f99eaae0d4e716060d4107bfc066b857ff6c7c6af871",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:762"
+    },
+    {
+      "episode_id": "a3d7c10032a928821b7de736cfc6c8bcee78d8255662af948ab60d66d85eec91",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:763"
+    },
+    {
+      "episode_id": "8f26eb41ddb656ce4f56a7e388677a44c452704883c3a0619fd658f6f2e6e130",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:764"
+    },
+    {
+      "episode_id": "7f5b45b9430b01f7c49633b52fc636f61e3e21b46ea7859757d0d682f7a2f39b",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:765"
+    },
+    {
+      "episode_id": "eb398a91c2f60c921792d642f27f45332da058d299c39c1ffe1d7a679867ff78",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:766"
+    },
+    {
+      "episode_id": "9b0fa2c2cfcfd0d5f327a13493b040e527e9751949826f308330fcbb81f3a5ba",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:767"
+    },
+    {
+      "episode_id": "98e78ebd8cb6e2f0b99f116ddbf4b26a55941de83dd2bb157d5d2702ae44758f",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:769"
+    },
+    {
+      "episode_id": "2fa7dea5d0a4095649fc8b7681c9e95d9c4a168c765c6cc74840ec16ea9c7c1d",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:770"
+    },
+    {
+      "episode_id": "f559c86afd31c01906d91fef63ef6e64abafd127d7c14989ece06ba2904046c6",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:771"
+    },
+    {
+      "episode_id": "13943064c9c605d593020b16eb1c228935af5be7876283e85fc7dd63c2f463ee",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:772"
+    },
+    {
+      "episode_id": "57ee4c1fbc3cbe2469cdc035a610a3c386627405b94f37eb46c407ecef85428c",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:773"
+    },
+    {
+      "episode_id": "58a46c8d67ccea2714f1611fd72354ab409a4217c72a6865f1cb743793dc3488",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:775"
+    },
+    {
+      "episode_id": "924531ea67a27fa7ccee23aeaf8c329b494b5fff0d4e6f3e3f4ee4f50c32a9cd",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:776"
+    },
+    {
+      "episode_id": "82d69db06d2fe8d1a6fea36d68082c99a4648a78fc9417328ae375b36a4a8538",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:777"
+    },
+    {
+      "episode_id": "e9f92a0828650678aeb58d161431d9464f7da3f319169d5b39c04a7a68ed4778",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:778"
+    },
+    {
+      "episode_id": "6cc10b4c18488a3cf65e18ac5532067e3fd2dca89cb9879e1d8cef00bb31b23c",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:779"
+    },
+    {
+      "episode_id": "a0c174516441ad7f6e69c6c39836d5efbfd14ce56e730dc593fa31ca4135d03f",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:780"
+    },
+    {
+      "episode_id": "f497330fae419757c58515b71ed5968c4fd74b4689b31c782d7fca3c05a2c3c2",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:781"
+    },
+    {
+      "episode_id": "80704ba1f9b6843c1a875d863c6ba1e9aaa6525c69a70f1fd769841b6abbf037",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:782"
+    },
+    {
+      "episode_id": "0e74d4742d12901996bc9b09dbe1de9136411c81afa675d0a0010e19e49b5e4e",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:783"
+    },
+    {
+      "episode_id": "ea541612c01ae954e10c52312e1876dd424408dc6dade1700bb7a767c880ec07",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:784"
+    },
+    {
+      "episode_id": "83ed67c935ab7ab19d5e352aca9a4c8732b70464c835c25ead61dc9e3b8153ed",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:785"
+    },
+    {
+      "episode_id": "88d8d20f30b15185cec7a1745169f94fafaa697210c9a6f7c28e6cba1d71e9e1",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:786"
+    },
+    {
+      "episode_id": "32a8666fb6b1f6af5d452cc10739837fe618ca1843d51aaccc8dbe5897e284d6",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:787"
+    },
+    {
+      "episode_id": "6d93e5d1cc9854bc3a05ef6a6e8a08b4b771c0e3929710926193d4c3f9512fa2",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:788"
+    },
+    {
+      "episode_id": "fdf722c445167cd418202eba20b9b4e3b4356f6232a8a2edc78c9e31dde8c290",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:790"
+    },
+    {
+      "episode_id": "8e3cadccdf8d83ba0ed2fb689234a22708240af46840034f5be4dfe2a3f1b35f",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:791"
+    },
+    {
+      "episode_id": "321a94bddc2938c0a544293bfdb87108a459286bd9e81108453ef21ce7f7f74c",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:792"
+    },
+    {
+      "episode_id": "86ae76dc7f107b499a64699120160d9a60ebdbcd98478f2a762a06880f70de93",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:793"
+    },
+    {
+      "episode_id": "0f7fc5ba8f12debe1c0e38713ff40d2e4c6adcf05ea270d05f23fb973cf0027c",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:794"
+    },
+    {
+      "episode_id": "0fe3787990b066403e2cf99f26f2d05d1fa0113760ec65554198af5861f3cda0",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:796"
+    },
+    {
+      "episode_id": "730aa929470b361d3970b4a7ff4a12b828ab2abab512ddc196f55d1100de3433",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:797"
+    },
+    {
+      "episode_id": "d18ebb63fc8bfcadaf69e7476c9f0a868f428002226cd7092bb03cce844d8fe0",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:798"
+    },
+    {
+      "episode_id": "1098e65c2dba8b731cd76aa544682879e23c5178a52507aff15c824f3bbfd715",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:799"
+    },
+    {
+      "episode_id": "4aff243a9b497e740ddc71a5ac542ccc8b3a71ef506c72ea911b9346014342ed",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:800"
+    },
+    {
+      "episode_id": "78e3f0b7ea94a2a7811a115c7c96837c7eddf1e5f9d29466df0e9d869cce7fff",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:801"
+    },
+    {
+      "episode_id": "4d0ea675acb3058a1d23c2b53bd8077be6cb2056b0f76fa571c091f41602d570",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:802"
+    },
+    {
+      "episode_id": "d6d61fda1b2b65de132d0076266af1be79728c79ab2a532af1fa7ec8257ff667",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:803"
+    },
+    {
+      "episode_id": "3a446de813bf38dc2fa6656d0ce9f56c97c1087ae78cc325fcfda4642120fd23",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:804"
+    },
+    {
+      "episode_id": "ee8a30212fb05376b309ad4e7cabda9d4a8727e1b852f84bd4b222ccf128de59",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:805"
+    },
+    {
+      "episode_id": "75d0fb821868a3a57fb27987c80aef5c8193bb662ae1564d2e63201d236f1f08",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:806"
+    },
+    {
+      "episode_id": "1934d483697210aca5f17e48b6fddd5f6e3913b12954e06983f8f19872ece88a",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:807"
+    },
+    {
+      "episode_id": "498bf384e650a42a4d6db9b4fc8a45371c5e43e3f3f4f15b5fffab5aa90ecb46",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:808"
+    },
+    {
+      "episode_id": "46be3a4c6db0fdb6d8ab4edde3db4356d0df05e7ef6ec127355ceb4acb2ad0b6",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "mbpp:809"
+    }
+  ],
+  "source": {
+    "code_revision": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f",
+    "evidence_level": "software_fixture",
+    "run_id": "1d1cf78ac94fb0ae4456f34e0620cbc9847c093b23151dcb13048a81ad1d0080",
+    "run_manifest_sha256": "e48c5bb439996b0d5ab671664c6b8b76641d945bcb6c1ab85298a6ff46308e0b"
+  },
+  "source_episode_count": 119,
+  "split": "train",
+  "status": "examples_exported",
+  "supervision_policy": "final_successful_assistant_only; prior turns and public feedback are context",
+  "token_supervision_verified": false,
+  "train_only": true,
+  "training_executed": false
+}

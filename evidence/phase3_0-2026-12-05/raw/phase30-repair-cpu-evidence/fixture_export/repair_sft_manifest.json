@@ -1,0 +1,48 @@
+{
+  "behavior_logprobs_available": false,
+  "episode_weight": 1,
+  "errors": [],
+  "evidence_level": "software_fixture",
+  "example_count": 1,
+  "excluded_episode_count": 0,
+  "excluded_reasons": {},
+  "export_id": "a02b1385f1678a3b984a555f063806d86aa48a832aff19450858b787c268af9a",
+  "files": {
+    "repair_sft_examples.jsonl": {
+      "records": 1,
+      "role": "public_final_success_sft_examples",
+      "sha256": "80f29e3c75ff08f0b14fc8d64dfcbdc39ac9a788010af97daa5b02beaa272615"
+    }
+  },
+  "fixture": true,
+  "kind": "repair_sft_examples",
+  "model_quality_evaluated": false,
+  "ok": true,
+  "online_rl_ready": false,
+  "rl_training_ready": false,
+  "rollout_token_alignment_verified": false,
+  "schema_version": 1,
+  "selected_episode_count": 1,
+  "selection": [
+    {
+      "episode_id": "e61ca892950f3763a77faf7d5b0d4761afca8aff36dedc49c17a2233306b88b6",
+      "reason": "selected_final_success",
+      "selected": true,
+      "target_turn": 1,
+      "task_id": "fixture:repair_add"
+    }
+  ],
+  "source": {
+    "code_revision": "0a3a09d320eaf8dfc33c290c4b315e1351289d8f",
+    "evidence_level": "software_fixture",
+    "run_id": "9cb52de328394fcaf70ad8f41add6a2527056756b2195beffa14664118c0268b",
+    "run_manifest_sha256": "a58d0a7ef0a92cdcd9a0202fa44309fa02fec4d2e920c669dcd5986adfa55d8a"
+  },
+  "source_episode_count": 1,
+  "split": "train",
+  "status": "examples_exported",
+  "supervision_policy": "final_successful_assistant_only; prior turns and public feedback are context",
+  "token_supervision_verified": false,
+  "train_only": true,
+  "training_executed": false
+}

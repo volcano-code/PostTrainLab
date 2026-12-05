@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "model": {
+    "id": "posttrainlab/tiny-qwen2-repair-fixture",
+    "revision": "0000000000000000000000000000000000000000",
+    "trust_remote_code": false
+  },
+  "generation": {
+    "do_sample": false,
+    "max_new_tokens": 8,
+    "max_prompt_tokens": 4096,
+    "enable_thinking": false,
+    "seed": 17
+  },
+  "runtime": {
+    "device": "cpu",
+    "dtype": "float32"
+  }
+}

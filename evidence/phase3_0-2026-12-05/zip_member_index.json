@@ -1,0 +1,928 @@
+{
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "artifact_id": 15922325577,
+      "name": "phase30-repair-cpu-evidence",
+      "zip_bytes": 632905,
+      "zip_sha256": "3eba5d806a173f8550ad7c8ce5af1fdd42a6cff8929c955e7972474bc46cf9cc",
+      "github_digest_verified": true,
+      "members": [
+        {
+          "member": "candidate_timeout_then_repair/bundle/final_verifiers.jsonl",
+          "bytes": 156,
+          "sha256": "7daeb186b4c0f820274b13c7a31121f2af7b6ffe7ece92b18a4d670e0a0bc01c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/candidate_timeout_then_repair/bundle/final_verifiers.jsonl"
+        },
+        {
+          "member": "candidate_timeout_then_repair/bundle/repair_manifest.json",
+          "bytes": 3176,
+          "sha256": "19e727547b72274ab08bb2b67c05d0887df97516c972708c0a40345cf991dbb2",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/candidate_timeout_then_repair/bundle/repair_manifest.json"
+        },
+        {
+          "member": "candidate_timeout_then_repair/bundle/public_tasks.jsonl",
+          "bytes": 591,
+          "sha256": "76efb1a6e47e625dc312892fa94d089ed0bd5d50b78ae40a38f151ef617a2abe",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/candidate_timeout_then_repair/bundle/public_tasks.jsonl"
+        },
+        {
+          "member": "candidate_timeout_then_repair/bundle/source/public_tasks.jsonl",
+          "bytes": 493,
+          "sha256": "33d3a115315af393a1103f6f99d97b2698069c8234412231509a3524fc249cec",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/candidate_timeout_then_repair/bundle/source/public_tasks.jsonl"
+        },
+        {
+          "member": "candidate_timeout_then_repair/bundle/source/rl_manifest.json",
+          "bytes": 2965,
+          "sha256": "6c746c32af3e09ddc44076da0a7ddfd6a735f9afa289ab76cf9ea3d7dcd7e05c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/candidate_timeout_then_repair/bundle/source/rl_manifest.json"
+        },
+        {
+          "member": "candidate_timeout_then_repair/bundle/source/verifiers.jsonl",
+          "bytes": 179,
+          "sha256": "aaa712993d111e16e7b4677893eae70c0b7aca17004bbf99d3e5c338a37ad893",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/candidate_timeout_then_repair/bundle/source/verifiers.jsonl"
+        },
+        {
+          "member": "candidate_timeout_then_repair/episodes.jsonl",
+          "bytes": 8018,
+          "sha256": "6ff278c02c49c05fb199416d552ee73dbe4e992859e910b53fc859ba19969758",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/candidate_timeout_then_repair/episodes.jsonl"
+        },
+        {
+          "member": "candidate_timeout_then_repair/public_traces.jsonl",
+          "bytes": 1774,
+          "sha256": "8c2f0667b355d3e9ff7ced2db2dd942dda3a7d5f28274792bffbd2db7cfe5133",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/candidate_timeout_then_repair/public_traces.jsonl"
+        },
+        {
+          "member": "candidate_timeout_then_repair/repair_run.json",
+          "bytes": 4378,
+          "sha256": "25a4c61d2bfa4562b82c252dc584b2d8892201eaeda6540c39081374bad03050",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/candidate_timeout_then_repair/repair_run.json"
+        },
+        {
+          "member": "dev_bundle/final_verifiers.jsonl",
+          "bytes": 9815,
+          "sha256": "0a6deb4f3714dc74396a7f51645c0ba68512d74006f2796ce5c7920878ae4923",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/dev_bundle/final_verifiers.jsonl"
+        },
+        {
+          "member": "dev_bundle/public_tasks.jsonl",
+          "bytes": 28232,
+          "sha256": "7f38cd838c6f90a1d97ebc8e87023eb7b48ca213d6dead74f235dbea1dba970c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/dev_bundle/public_tasks.jsonl"
+        },
+        {
+          "member": "dev_bundle/repair_manifest.json",
+          "bytes": 3840,
+          "sha256": "7046985b3881072bfe09b29e0f5a2f49e6158547adde4b928bea18181b13c67b",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/dev_bundle/repair_manifest.json"
+        },
+        {
+          "member": "dev_bundle/source/bundle_manifest.json",
+          "bytes": 4016,
+          "sha256": "3b6672324a4de2f21f3f9f845dc684f2830dd1d2b56843123287e1f7310b0b81",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/dev_bundle/source/bundle_manifest.json"
+        },
+        {
+          "member": "dev_bundle/source/public_tasks.jsonl",
+          "bytes": 22535,
+          "sha256": "854a14e4f8eb6b7c581de04f2db12f79520b1560acb581c38953ccc8eb6c5d84",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/dev_bundle/source/public_tasks.jsonl"
+        },
+        {
+          "member": "failed_then_repaired/bundle/final_verifiers.jsonl",
+          "bytes": 156,
+          "sha256": "7daeb186b4c0f820274b13c7a31121f2af7b6ffe7ece92b18a4d670e0a0bc01c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/failed_then_repaired/bundle/final_verifiers.jsonl"
+        },
+        {
+          "member": "dev_bundle/source/verifiers.jsonl",
+          "bytes": 12143,
+          "sha256": "26aa47e759a5f0c5819d096328c7a6635682ebb9bd1995dcbc41c42f8ef159c5",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/dev_bundle/source/verifiers.jsonl"
+        },
+        {
+          "member": "failed_then_repaired/bundle/public_tasks.jsonl",
+          "bytes": 591,
+          "sha256": "76efb1a6e47e625dc312892fa94d089ed0bd5d50b78ae40a38f151ef617a2abe",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/failed_then_repaired/bundle/public_tasks.jsonl"
+        },
+        {
+          "member": "failed_then_repaired/bundle/repair_manifest.json",
+          "bytes": 3176,
+          "sha256": "19e727547b72274ab08bb2b67c05d0887df97516c972708c0a40345cf991dbb2",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/failed_then_repaired/bundle/repair_manifest.json"
+        },
+        {
+          "member": "failed_then_repaired/bundle/source/public_tasks.jsonl",
+          "bytes": 493,
+          "sha256": "33d3a115315af393a1103f6f99d97b2698069c8234412231509a3524fc249cec",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/failed_then_repaired/bundle/source/public_tasks.jsonl"
+        },
+        {
+          "member": "failed_then_repaired/bundle/source/rl_manifest.json",
+          "bytes": 2965,
+          "sha256": "6c746c32af3e09ddc44076da0a7ddfd6a735f9afa289ab76cf9ea3d7dcd7e05c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/failed_then_repaired/bundle/source/rl_manifest.json"
+        },
+        {
+          "member": "failed_then_repaired/bundle/source/verifiers.jsonl",
+          "bytes": 179,
+          "sha256": "aaa712993d111e16e7b4677893eae70c0b7aca17004bbf99d3e5c338a37ad893",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/failed_then_repaired/bundle/source/verifiers.jsonl"
+        },
+        {
+          "member": "failed_then_repaired/episodes.jsonl",
+          "bytes": 8011,
+          "sha256": "f6bcf79a1689af18af9f7bcc52f85276fcd817e4c475222587e2cbe5b67ea955",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/failed_then_repaired/episodes.jsonl"
+        },
+        {
+          "member": "failed_then_repaired/public_traces.jsonl",
+          "bytes": 1788,
+          "sha256": "f79138a552fc1cb73ff94c1fe264f92725e2df33440c54401fbfc6c641249130",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/failed_then_repaired/public_traces.jsonl"
+        },
+        {
+          "member": "failed_then_repaired/repair_run.json",
+          "bytes": 4369,
+          "sha256": "a58d0a7ef0a92cdcd9a0202fa44309fa02fec4d2e920c669dcd5986adfa55d8a",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/failed_then_repaired/repair_run.json"
+        },
+        {
+          "member": "fixture_bundle/final_verifiers.jsonl",
+          "bytes": 156,
+          "sha256": "7daeb186b4c0f820274b13c7a31121f2af7b6ffe7ece92b18a4d670e0a0bc01c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/fixture_bundle/final_verifiers.jsonl"
+        },
+        {
+          "member": "fixture_bundle/public_tasks.jsonl",
+          "bytes": 591,
+          "sha256": "76efb1a6e47e625dc312892fa94d089ed0bd5d50b78ae40a38f151ef617a2abe",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/fixture_bundle/public_tasks.jsonl"
+        },
+        {
+          "member": "fixture_bundle/repair_manifest.json",
+          "bytes": 3176,
+          "sha256": "19e727547b72274ab08bb2b67c05d0887df97516c972708c0a40345cf991dbb2",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/fixture_bundle/repair_manifest.json"
+        },
+        {
+          "member": "fixture_bundle/source/public_tasks.jsonl",
+          "bytes": 493,
+          "sha256": "33d3a115315af393a1103f6f99d97b2698069c8234412231509a3524fc249cec",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/fixture_bundle/source/public_tasks.jsonl"
+        },
+        {
+          "member": "fixture_bundle/source/rl_manifest.json",
+          "bytes": 2965,
+          "sha256": "6c746c32af3e09ddc44076da0a7ddfd6a735f9afa289ab76cf9ea3d7dcd7e05c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/fixture_bundle/source/rl_manifest.json"
+        },
+        {
+          "member": "fixture_bundle/source/verifiers.jsonl",
+          "bytes": 179,
+          "sha256": "aaa712993d111e16e7b4677893eae70c0b7aca17004bbf99d3e5c338a37ad893",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/fixture_bundle/source/verifiers.jsonl"
+        },
+        {
+          "member": "fixture_export/repair_sft_examples.jsonl",
+          "bytes": 1848,
+          "sha256": "80f29e3c75ff08f0b14fc8d64dfcbdc39ac9a788010af97daa5b02beaa272615",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/fixture_export/repair_sft_examples.jsonl"
+        },
+        {
+          "member": "fixture_export/repair_sft_manifest.json",
+          "bytes": 1585,
+          "sha256": "b70bcd5ce827263c8c3b9604437c2c0639c110bce4112d54726f732d4a6d7d69",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/fixture_export/repair_sft_manifest.json"
+        },
+        {
+          "member": "fixture_source/public_tasks.jsonl",
+          "bytes": 493,
+          "sha256": "33d3a115315af393a1103f6f99d97b2698069c8234412231509a3524fc249cec",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/fixture_source/public_tasks.jsonl"
+        },
+        {
+          "member": "fixture_source/rl_manifest.json",
+          "bytes": 2965,
+          "sha256": "6c746c32af3e09ddc44076da0a7ddfd6a735f9afa289ab76cf9ea3d7dcd7e05c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/fixture_source/rl_manifest.json"
+        },
+        {
+          "member": "fixture_source/verifiers.jsonl",
+          "bytes": 179,
+          "sha256": "aaa712993d111e16e7b4677893eae70c0b7aca17004bbf99d3e5c338a37ad893",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/fixture_source/verifiers.jsonl"
+        },
+        {
+          "member": "invalid_then_repaired/bundle/final_verifiers.jsonl",
+          "bytes": 156,
+          "sha256": "7daeb186b4c0f820274b13c7a31121f2af7b6ffe7ece92b18a4d670e0a0bc01c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/invalid_then_repaired/bundle/final_verifiers.jsonl"
+        },
+        {
+          "member": "invalid_then_repaired/bundle/repair_manifest.json",
+          "bytes": 3176,
+          "sha256": "19e727547b72274ab08bb2b67c05d0887df97516c972708c0a40345cf991dbb2",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/invalid_then_repaired/bundle/repair_manifest.json"
+        },
+        {
+          "member": "invalid_then_repaired/bundle/public_tasks.jsonl",
+          "bytes": 591,
+          "sha256": "76efb1a6e47e625dc312892fa94d089ed0bd5d50b78ae40a38f151ef617a2abe",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/invalid_then_repaired/bundle/public_tasks.jsonl"
+        },
+        {
+          "member": "invalid_then_repaired/bundle/source/public_tasks.jsonl",
+          "bytes": 493,
+          "sha256": "33d3a115315af393a1103f6f99d97b2698069c8234412231509a3524fc249cec",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/invalid_then_repaired/bundle/source/public_tasks.jsonl"
+        },
+        {
+          "member": "invalid_then_repaired/bundle/source/rl_manifest.json",
+          "bytes": 2965,
+          "sha256": "6c746c32af3e09ddc44076da0a7ddfd6a735f9afa289ab76cf9ea3d7dcd7e05c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/invalid_then_repaired/bundle/source/rl_manifest.json"
+        },
+        {
+          "member": "invalid_then_repaired/episodes.jsonl",
+          "bytes": 7127,
+          "sha256": "c2fefa5c72d6dae1c206e1b8bfe3cfac46d335b6d11e5ffe13c612cf2af8a8a8",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/invalid_then_repaired/episodes.jsonl"
+        },
+        {
+          "member": "invalid_then_repaired/bundle/source/verifiers.jsonl",
+          "bytes": 179,
+          "sha256": "aaa712993d111e16e7b4677893eae70c0b7aca17004bbf99d3e5c338a37ad893",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/invalid_then_repaired/bundle/source/verifiers.jsonl"
+        },
+        {
+          "member": "invalid_then_repaired/public_traces.jsonl",
+          "bytes": 1779,
+          "sha256": "0f74a46e6c34c73b497b3e1eb13e3996b6783dd5ec0354636bf070b08dd8eb57",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/invalid_then_repaired/public_traces.jsonl"
+        },
+        {
+          "member": "invalid_then_repaired/repair_run.json",
+          "bytes": 4370,
+          "sha256": "c285805f39b4cbaa3c99b4f73523d81eab6f0f56353ef2aed15b9df1191b398f",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/invalid_then_repaired/repair_run.json"
+        },
+        {
+          "member": "public_overfit/bundle/public_tasks.jsonl",
+          "bytes": 591,
+          "sha256": "76efb1a6e47e625dc312892fa94d089ed0bd5d50b78ae40a38f151ef617a2abe",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/public_overfit/bundle/public_tasks.jsonl"
+        },
+        {
+          "member": "public_overfit/bundle/final_verifiers.jsonl",
+          "bytes": 156,
+          "sha256": "7daeb186b4c0f820274b13c7a31121f2af7b6ffe7ece92b18a4d670e0a0bc01c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/public_overfit/bundle/final_verifiers.jsonl"
+        },
+        {
+          "member": "public_overfit/bundle/repair_manifest.json",
+          "bytes": 3176,
+          "sha256": "19e727547b72274ab08bb2b67c05d0887df97516c972708c0a40345cf991dbb2",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/public_overfit/bundle/repair_manifest.json"
+        },
+        {
+          "member": "public_overfit/bundle/source/public_tasks.jsonl",
+          "bytes": 493,
+          "sha256": "33d3a115315af393a1103f6f99d97b2698069c8234412231509a3524fc249cec",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/public_overfit/bundle/source/public_tasks.jsonl"
+        },
+        {
+          "member": "public_overfit/bundle/source/rl_manifest.json",
+          "bytes": 2965,
+          "sha256": "6c746c32af3e09ddc44076da0a7ddfd6a735f9afa289ab76cf9ea3d7dcd7e05c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/public_overfit/bundle/source/rl_manifest.json"
+        },
+        {
+          "member": "public_overfit/episodes.jsonl",
+          "bytes": 6164,
+          "sha256": "864e3a76126c7645a4669bb5d580f3b1807abd9f033b7497672b1b61c2d6f790",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/public_overfit/episodes.jsonl"
+        },
+        {
+          "member": "public_overfit/bundle/source/verifiers.jsonl",
+          "bytes": 179,
+          "sha256": "aaa712993d111e16e7b4677893eae70c0b7aca17004bbf99d3e5c338a37ad893",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/public_overfit/bundle/source/verifiers.jsonl"
+        },
+        {
+          "member": "public_overfit/public_traces.jsonl",
+          "bytes": 1404,
+          "sha256": "4e860a4a6e5ab815c2ea54ac9063dc8bef4666eaad668ad1eea3dd70e3378d70",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/public_overfit/public_traces.jsonl"
+        },
+        {
+          "member": "public_overfit/repair_run.json",
+          "bytes": 4363,
+          "sha256": "39d8aa68ea0d088aa62f58c982ddc96d03b8107fe01c97e59af00cbae7650d34",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/public_overfit/repair_run.json"
+        },
+        {
+          "member": "repair_check.json",
+          "bytes": 33835,
+          "sha256": "2332d2da52c65add5252bbf0fbb2f970a757b3707fb9c2848847847160732609",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/repair_check.json"
+        },
+        {
+          "member": "source_dev/bundle_manifest.json",
+          "bytes": 4016,
+          "sha256": "3b6672324a4de2f21f3f9f845dc684f2830dd1d2b56843123287e1f7310b0b81",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/source_dev/bundle_manifest.json"
+        },
+        {
+          "member": "source_dev/public_tasks.jsonl",
+          "bytes": 22535,
+          "sha256": "854a14e4f8eb6b7c581de04f2db12f79520b1560acb581c38953ccc8eb6c5d84",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/source_dev/public_tasks.jsonl"
+        },
+        {
+          "member": "source_dev/verifiers.jsonl",
+          "bytes": 12143,
+          "sha256": "26aa47e759a5f0c5819d096328c7a6635682ebb9bd1995dcbc41c42f8ef159c5",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/source_dev/verifiers.jsonl"
+        },
+        {
+          "member": "source_test/bundle_manifest.json",
+          "bytes": 7413,
+          "sha256": "3f2c32f2ec146ad163f07b93b70fb9b89aa98e5906c061b9e14122d2c3e03d79",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/source_test/bundle_manifest.json"
+        },
+        {
+          "member": "source_test/public_tasks.jsonl",
+          "bytes": 140444,
+          "sha256": "06b44459990f730f4eba996da26f10a21b5b607d1f19e6a1a1d76d5614eea479",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/source_test/public_tasks.jsonl"
+        },
+        {
+          "member": "source_test/verifiers.jsonl",
+          "bytes": 80870,
+          "sha256": "71bf993ca448be1cd8718b46eaad5dccde2899cac1a9b80b12ad3376706e34d5",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/source_test/verifiers.jsonl"
+        },
+        {
+          "member": "source_train/rl_manifest.json",
+          "bytes": 6888,
+          "sha256": "afbfe80328b3c153406474e9e9e66490a354a5ccea859f95274d22002d32bdc1",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/source_train/rl_manifest.json"
+        },
+        {
+          "member": "source_train/public_tasks.jsonl",
+          "bytes": 67989,
+          "sha256": "62890a3685f17ff059e1c6efe85809841f701169241bd6cd5a1b042d3b700e03",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/source_train/public_tasks.jsonl"
+        },
+        {
+          "member": "source_train/verifiers.jsonl",
+          "bytes": 38041,
+          "sha256": "19cf84f8b0535458ec4fef8db3e4b4f994201718b8672d185a70030ae4d1938f",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/source_train/verifiers.jsonl"
+        },
+        {
+          "member": "supervision_check.json",
+          "bytes": 1041,
+          "sha256": "e0055f5b5c9d7e1151095e0ddb8e0d0b92ffcf54003417f4960044cde4ab25cb",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/supervision_check.json"
+        },
+        {
+          "member": "test_bundle/final_verifiers.jsonl",
+          "bytes": 64756,
+          "sha256": "c3186d0042ec4233ef45fded1875524ae31863adbbb93eeeaf0befe77597cb18",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/test_bundle/final_verifiers.jsonl"
+        },
+        {
+          "member": "test_bundle/public_tasks.jsonl",
+          "bytes": 177702,
+          "sha256": "f1b6aa5048796dc8610f7d1266e9b67e8a3991d1ce51676da5db66fb91538e00",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/test_bundle/public_tasks.jsonl"
+        },
+        {
+          "member": "test_bundle/repair_manifest.json",
+          "bytes": 7239,
+          "sha256": "a2f38793ec97637932f39fc732d1eb082f37e3ab7c97dd04c4bce16679ba4f95",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/test_bundle/repair_manifest.json"
+        },
+        {
+          "member": "test_bundle/source/public_tasks.jsonl",
+          "bytes": 140444,
+          "sha256": "06b44459990f730f4eba996da26f10a21b5b607d1f19e6a1a1d76d5614eea479",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/test_bundle/source/public_tasks.jsonl"
+        },
+        {
+          "member": "test_bundle/source/bundle_manifest.json",
+          "bytes": 7413,
+          "sha256": "3f2c32f2ec146ad163f07b93b70fb9b89aa98e5906c061b9e14122d2c3e03d79",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/test_bundle/source/bundle_manifest.json"
+        },
+        {
+          "member": "test_bundle/source/verifiers.jsonl",
+          "bytes": 80870,
+          "sha256": "71bf993ca448be1cd8718b46eaad5dccde2899cac1a9b80b12ad3376706e34d5",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/test_bundle/source/verifiers.jsonl"
+        },
+        {
+          "member": "tiny_bundle/final_verifiers.jsonl",
+          "bytes": 156,
+          "sha256": "7daeb186b4c0f820274b13c7a31121f2af7b6ffe7ece92b18a4d670e0a0bc01c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_bundle/final_verifiers.jsonl"
+        },
+        {
+          "member": "tiny_bundle/repair_manifest.json",
+          "bytes": 3172,
+          "sha256": "39d62a2bcca780f278433c95ae12d0c12c2849fc96240c75f40bdd6547e20db1",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_bundle/repair_manifest.json"
+        },
+        {
+          "member": "tiny_bundle/source/public_tasks.jsonl",
+          "bytes": 493,
+          "sha256": "33d3a115315af393a1103f6f99d97b2698069c8234412231509a3524fc249cec",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_bundle/source/public_tasks.jsonl"
+        },
+        {
+          "member": "tiny_bundle/public_tasks.jsonl",
+          "bytes": 591,
+          "sha256": "76efb1a6e47e625dc312892fa94d089ed0bd5d50b78ae40a38f151ef617a2abe",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_bundle/public_tasks.jsonl"
+        },
+        {
+          "member": "tiny_bundle/source/rl_manifest.json",
+          "bytes": 2965,
+          "sha256": "6c746c32af3e09ddc44076da0a7ddfd6a735f9afa289ab76cf9ea3d7dcd7e05c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_bundle/source/rl_manifest.json"
+        },
+        {
+          "member": "tiny_bundle/source/verifiers.jsonl",
+          "bytes": 179,
+          "sha256": "aaa712993d111e16e7b4677893eae70c0b7aca17004bbf99d3e5c338a37ad893",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_bundle/source/verifiers.jsonl"
+        },
+        {
+          "member": "tiny_model/fixture_base/chat_template.jinja",
+          "bytes": 184,
+          "sha256": "4279a4567a4412cb346a7d69311f1e7937776560c83cdc70a43069cc6ff43d53",
+          "archived": false,
+          "archive_path": null
+        },
+        {
+          "member": "tiny_model/fixture_base/config.json",
+          "bytes": 776,
+          "sha256": "12db8796fd14cadd0f46bcd15b9c5846cafdd26d61d68027654856ff9df4d787",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_model/fixture_base/config.json"
+        },
+        {
+          "member": "tiny_model/fixture_base/generation_config.json",
+          "bytes": 216,
+          "sha256": "1ddc2e8197fb1ba5915a7025b28ea07a505d5d1d41281d35ec873c002038205b",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_model/fixture_base/generation_config.json"
+        },
+        {
+          "member": "tiny_model/fixture_base/model.safetensors",
+          "bytes": 144920,
+          "sha256": "9d882051f2c3f511c23f90aba78549ef4273b918b96c20664b659b82042b6299",
+          "archived": false,
+          "archive_path": null
+        },
+        {
+          "member": "tiny_model/fixture_base/tokenizer.json",
+          "bytes": 6590,
+          "sha256": "1a6c97a9c1f101677e3ea01a9673c47306f49e500342318e3b9aca2985e31bc3",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_model/fixture_base/tokenizer.json"
+        },
+        {
+          "member": "tiny_model/fixture_base/tokenizer_config.json",
+          "bytes": 304,
+          "sha256": "6473ad497c6eca64aad5d61ddc46f5646226546e60f4adcc09c2cd61301cd0e5",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_model/fixture_base/tokenizer_config.json"
+        },
+        {
+          "member": "tiny_model/generation_config.json",
+          "bytes": 399,
+          "sha256": "35e1f832e5e1cdcf6fb12853c6130ad818cf5bc31e6b0f1c07aaa666c700c61d",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_model/generation_config.json"
+        },
+        {
+          "member": "tiny_protocol.json",
+          "bytes": 434,
+          "sha256": "c92f1e06b01ff2ce0d3404bbbb743008ef614d7365a2d32b5819e0b8632d1c4b",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_protocol.json"
+        },
+        {
+          "member": "tiny_run/bundle/final_verifiers.jsonl",
+          "bytes": 156,
+          "sha256": "7daeb186b4c0f820274b13c7a31121f2af7b6ffe7ece92b18a4d670e0a0bc01c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_run/bundle/final_verifiers.jsonl"
+        },
+        {
+          "member": "tiny_run/bundle/public_tasks.jsonl",
+          "bytes": 591,
+          "sha256": "76efb1a6e47e625dc312892fa94d089ed0bd5d50b78ae40a38f151ef617a2abe",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_run/bundle/public_tasks.jsonl"
+        },
+        {
+          "member": "tiny_run/bundle/repair_manifest.json",
+          "bytes": 3172,
+          "sha256": "39d62a2bcca780f278433c95ae12d0c12c2849fc96240c75f40bdd6547e20db1",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_run/bundle/repair_manifest.json"
+        },
+        {
+          "member": "tiny_run/bundle/source/public_tasks.jsonl",
+          "bytes": 493,
+          "sha256": "33d3a115315af393a1103f6f99d97b2698069c8234412231509a3524fc249cec",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_run/bundle/source/public_tasks.jsonl"
+        },
+        {
+          "member": "tiny_run/bundle/source/rl_manifest.json",
+          "bytes": 2965,
+          "sha256": "6c746c32af3e09ddc44076da0a7ddfd6a735f9afa289ab76cf9ea3d7dcd7e05c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_run/bundle/source/rl_manifest.json"
+        },
+        {
+          "member": "tiny_run/bundle/source/verifiers.jsonl",
+          "bytes": 179,
+          "sha256": "aaa712993d111e16e7b4677893eae70c0b7aca17004bbf99d3e5c338a37ad893",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_run/bundle/source/verifiers.jsonl"
+        },
+        {
+          "member": "tiny_run/episodes.jsonl",
+          "bytes": 19776,
+          "sha256": "5b202a94feb199a815f70e48634dbb2c5bd39d5819d72fd8421e7baa4660a0b1",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_run/episodes.jsonl"
+        },
+        {
+          "member": "tiny_run/public_traces.jsonl",
+          "bytes": 1767,
+          "sha256": "f79585c9dc172b8f38d5f92da6cec03e2d7aea09ab705af4944905b44813a7d4",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_run/public_traces.jsonl"
+        },
+        {
+          "member": "tiny_run/repair_run.json",
+          "bytes": 7775,
+          "sha256": "2ae4d5df98c883fce7089bf8b59fb044714a9073bd6e10f4bb3f62f422281da8",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tiny_run/repair_run.json"
+        },
+        {
+          "member": "tool_budget/bundle/final_verifiers.jsonl",
+          "bytes": 156,
+          "sha256": "7daeb186b4c0f820274b13c7a31121f2af7b6ffe7ece92b18a4d670e0a0bc01c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget/bundle/final_verifiers.jsonl"
+        },
+        {
+          "member": "tool_budget/bundle/public_tasks.jsonl",
+          "bytes": 591,
+          "sha256": "76efb1a6e47e625dc312892fa94d089ed0bd5d50b78ae40a38f151ef617a2abe",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget/bundle/public_tasks.jsonl"
+        },
+        {
+          "member": "tool_budget/bundle/repair_manifest.json",
+          "bytes": 3176,
+          "sha256": "bc016c9d1279d8aee7640d62cdf9f6aa4c680fa307f75271d748aa5c89eefbd8",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget/bundle/repair_manifest.json"
+        },
+        {
+          "member": "tool_budget/bundle/source/public_tasks.jsonl",
+          "bytes": 493,
+          "sha256": "33d3a115315af393a1103f6f99d97b2698069c8234412231509a3524fc249cec",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget/bundle/source/public_tasks.jsonl"
+        },
+        {
+          "member": "tool_budget/bundle/source/rl_manifest.json",
+          "bytes": 2965,
+          "sha256": "6c746c32af3e09ddc44076da0a7ddfd6a735f9afa289ab76cf9ea3d7dcd7e05c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget/bundle/source/rl_manifest.json"
+        },
+        {
+          "member": "tool_budget/bundle/source/verifiers.jsonl",
+          "bytes": 179,
+          "sha256": "aaa712993d111e16e7b4677893eae70c0b7aca17004bbf99d3e5c338a37ad893",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget/bundle/source/verifiers.jsonl"
+        },
+        {
+          "member": "tool_budget/episodes.jsonl",
+          "bytes": 6190,
+          "sha256": "99c302847e4e2c093e94e3bd20d1a99dd4a67238495200bb935e03bacc6fffb4",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget/episodes.jsonl"
+        },
+        {
+          "member": "tool_budget/public_traces.jsonl",
+          "bytes": 1411,
+          "sha256": "fee089adad5e5632291eee6fb256126b5feb13a6fd94ebdc21583ee0c79a2c5b",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget/public_traces.jsonl"
+        },
+        {
+          "member": "tool_budget/repair_run.json",
+          "bytes": 4368,
+          "sha256": "61044456a931b0e1548a94a8153cfdff564e403bd2c1c0f48313974e45d08399",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget/repair_run.json"
+        },
+        {
+          "member": "tool_budget_bundle/final_verifiers.jsonl",
+          "bytes": 156,
+          "sha256": "7daeb186b4c0f820274b13c7a31121f2af7b6ffe7ece92b18a4d670e0a0bc01c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget_bundle/final_verifiers.jsonl"
+        },
+        {
+          "member": "tool_budget_bundle/public_tasks.jsonl",
+          "bytes": 591,
+          "sha256": "76efb1a6e47e625dc312892fa94d089ed0bd5d50b78ae40a38f151ef617a2abe",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget_bundle/public_tasks.jsonl"
+        },
+        {
+          "member": "tool_budget_bundle/repair_manifest.json",
+          "bytes": 3176,
+          "sha256": "bc016c9d1279d8aee7640d62cdf9f6aa4c680fa307f75271d748aa5c89eefbd8",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget_bundle/repair_manifest.json"
+        },
+        {
+          "member": "tool_budget_bundle/source/public_tasks.jsonl",
+          "bytes": 493,
+          "sha256": "33d3a115315af393a1103f6f99d97b2698069c8234412231509a3524fc249cec",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget_bundle/source/public_tasks.jsonl"
+        },
+        {
+          "member": "tool_budget_bundle/source/rl_manifest.json",
+          "bytes": 2965,
+          "sha256": "6c746c32af3e09ddc44076da0a7ddfd6a735f9afa289ab76cf9ea3d7dcd7e05c",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget_bundle/source/rl_manifest.json"
+        },
+        {
+          "member": "tool_budget_bundle/source/verifiers.jsonl",
+          "bytes": 179,
+          "sha256": "aaa712993d111e16e7b4677893eae70c0b7aca17004bbf99d3e5c338a37ad893",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget_bundle/source/verifiers.jsonl"
+        },
+        {
+          "member": "tool_budget_protocol.json",
+          "bytes": 438,
+          "sha256": "bcb91ad3a096ab336051fae86503d0d64568c40e1ba070f6bb27493cbcfb1757",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/tool_budget_protocol.json"
+        },
+        {
+          "member": "train_bundle/final_verifiers.jsonl",
+          "bytes": 30944,
+          "sha256": "2d5e84eb9319d0591258f99a3a95abf503a9812a0dbfa5bca53dd912490287d1",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_bundle/final_verifiers.jsonl"
+        },
+        {
+          "member": "train_bundle/public_tasks.jsonl",
+          "bytes": 84771,
+          "sha256": "266001e0322202ad01c871e5f398d1856209c886419885786426fb85f45addd7",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_bundle/public_tasks.jsonl"
+        },
+        {
+          "member": "train_bundle/repair_manifest.json",
+          "bytes": 5068,
+          "sha256": "140582fc28b39aae6a598e8fda8dc3a81a9babf36e6a15b87f6938f5f4b0d23d",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_bundle/repair_manifest.json"
+        },
+        {
+          "member": "train_bundle/source/public_tasks.jsonl",
+          "bytes": 67989,
+          "sha256": "62890a3685f17ff059e1c6efe85809841f701169241bd6cd5a1b042d3b700e03",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_bundle/source/public_tasks.jsonl"
+        },
+        {
+          "member": "train_bundle/source/rl_manifest.json",
+          "bytes": 6888,
+          "sha256": "afbfe80328b3c153406474e9e9e66490a354a5ccea859f95274d22002d32bdc1",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_bundle/source/rl_manifest.json"
+        },
+        {
+          "member": "train_bundle/source/verifiers.jsonl",
+          "bytes": 38041,
+          "sha256": "19cf84f8b0535458ec4fef8db3e4b4f994201718b8672d185a70030ae4d1938f",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_bundle/source/verifiers.jsonl"
+        },
+        {
+          "member": "train_reference_export/repair_sft_manifest.json",
+          "bytes": 27425,
+          "sha256": "38d125718c198aedb9123c725b69f9b3c9c9a37004d139fad7adb007d9248c5a",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_reference_export/repair_sft_manifest.json"
+        },
+        {
+          "member": "train_reference_export/repair_sft_examples.jsonl",
+          "bytes": 253153,
+          "sha256": "e0eda941725919241968861c68f6fca82796eb329a91b397b7e92259d209f13a",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_reference_export/repair_sft_examples.jsonl"
+        },
+        {
+          "member": "train_reference_run/bundle/final_verifiers.jsonl",
+          "bytes": 30944,
+          "sha256": "2d5e84eb9319d0591258f99a3a95abf503a9812a0dbfa5bca53dd912490287d1",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_reference_run/bundle/final_verifiers.jsonl"
+        },
+        {
+          "member": "train_reference_run/bundle/public_tasks.jsonl",
+          "bytes": 84771,
+          "sha256": "266001e0322202ad01c871e5f398d1856209c886419885786426fb85f45addd7",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_reference_run/bundle/public_tasks.jsonl"
+        },
+        {
+          "member": "train_reference_run/bundle/repair_manifest.json",
+          "bytes": 5068,
+          "sha256": "140582fc28b39aae6a598e8fda8dc3a81a9babf36e6a15b87f6938f5f4b0d23d",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_reference_run/bundle/repair_manifest.json"
+        },
+        {
+          "member": "train_reference_run/bundle/source/rl_manifest.json",
+          "bytes": 6888,
+          "sha256": "afbfe80328b3c153406474e9e9e66490a354a5ccea859f95274d22002d32bdc1",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_reference_run/bundle/source/rl_manifest.json"
+        },
+        {
+          "member": "train_reference_run/bundle/source/public_tasks.jsonl",
+          "bytes": 67989,
+          "sha256": "62890a3685f17ff059e1c6efe85809841f701169241bd6cd5a1b042d3b700e03",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_reference_run/bundle/source/public_tasks.jsonl"
+        },
+        {
+          "member": "train_reference_run/bundle/source/verifiers.jsonl",
+          "bytes": 38041,
+          "sha256": "19cf84f8b0535458ec4fef8db3e4b4f994201718b8672d185a70030ae4d1938f",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_reference_run/bundle/source/verifiers.jsonl"
+        },
+        {
+          "member": "train_reference_run/episodes.jsonl",
+          "bytes": 993118,
+          "sha256": "2dc3be2f317e75e3dfe6dda1111929be0c498f7ae8856d95e8de5fe038a88474",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_reference_run/episodes.jsonl"
+        },
+        {
+          "member": "train_reference_run/public_traces.jsonl",
+          "bytes": 246013,
+          "sha256": "7534ea1ca8df03652ea9410af5ba6d5973b6165555839ab53bcdd41c2d42b96f",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_reference_run/public_traces.jsonl"
+        },
+        {
+          "member": "train_reference_run/repair_run.json",
+          "bytes": 6274,
+          "sha256": "e48c5bb439996b0d5ab671664c6b8b76641d945bcb6c1ab85298a6ff46308e0b",
+          "archived": true,
+          "archive_path": "raw/phase30-repair-cpu-evidence/train_reference_run/repair_run.json"
+        }
+      ]
+    },
+    {
+      "artifact_id": 15922290433,
+      "name": "phase0-python-3.11",
+      "zip_bytes": 13059,
+      "zip_sha256": "cac00a41e7b740696d7582e46602c0bf34db04468f11ce53f76b02fa8768d5b5",
+      "github_digest_verified": true,
+      "members": [
+        {
+          "member": "phase0-report.json",
+          "bytes": 75620,
+          "sha256": "532651884b70e853d266ba84e252dbf1ac88f7c5e807a1aacce053238215079c",
+          "archived": true,
+          "archive_path": "raw/phase0-python-3.11/phase0-report.json"
+        }
+      ]
+    },
+    {
+      "artifact_id": 15921514686,
+      "name": "phase0-python-3.12",
+      "zip_bytes": 13063,
+      "zip_sha256": "821b3feb5c7ad53a6300f5f9b65fe3eaf2930127762540edbf751c16d207f39d",
+      "github_digest_verified": true,
+      "members": [
+        {
+          "member": "phase0-report.json",
+          "bytes": 75620,
+          "sha256": "56e7ed6682addca16f7ae45b6144d2a553830ee660a5ca156780f534ff3a8411",
+          "archived": true,
+          "archive_path": "raw/phase0-python-3.12/phase0-report.json"
+        }
+      ]
+    }
+  ]
+}
