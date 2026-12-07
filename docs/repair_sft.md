@@ -68,6 +68,8 @@ posttrainlab repair-code \
 
 ## CPU / CI 验收
 
+2026-12-07 源码云端 CI 8/8 jobs 通过，16/16 训练集成检查通过；完整原始产物、具体数值及独立字节复核见 [Phase 3.1 归档](../evidence/phase3_1-2026-12-07/README.md)。
+
 [check_repair_sft.py](../scripts/check_repair_sft.py) 在前一阶段完整 119 题参考修复之后执行，使用真实 byte-level tokenizer 和保存后重新加载的 tiny Qwen2。它检查全量标签、两步 LoRA 更新、42 条单轮 dev loss、Adam moments、独立重载、variant 伪装负例，以及从已验证 adapter 的两次真实生成。
 
 ```bash

@@ -1,0 +1,569 @@
+{
+  "schema_version": 1,
+  "kind": "original_ci_artifact_index",
+  "archive": "ci_artifacts.tar.xz",
+  "archive_bytes": 477180,
+  "archive_sha256": "3e5f3f087bd074eaf651ec4621b3c4e5985e717ea11dc00d54aec2f2eb596830",
+  "zip_count": 3,
+  "member_count": 91,
+  "original_member_bytes": 4619765,
+  "readable_copy_count": 10,
+  "members": [
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/README.md",
+      "bytes": 1396,
+      "sha256": "7417784f16b34771d3cdb522ef2040de21f4ec7248c0157c4d3a3b8bf35a5d5d"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/checkpoint-2/README.md",
+      "bytes": 5346,
+      "sha256": "715add4aef6537d18a0063aab2aed5267f61d1fe9ad4ce28f79b7f46118d5899"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_reload_verification.json",
+      "bytes": 475,
+      "sha256": "500ac8aed19ad02720cb0b9810e3f728660f10ed035877efc2fac9bbd2b2441f",
+      "readable_copy": "reports/phase31-repair-sft-cpu-evidence/negative_reload_verification.json"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/checkpoint-2/adapter_config.json",
+      "bytes": 1218,
+      "sha256": "aaa1d3bf6de3399905d0bc32d4f3294b2112903ddf27011dee991666efb8b13e"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/checkpoint-2/adapter_model.safetensors",
+      "bytes": 9176,
+      "sha256": "52ea3f582e6f3b936402e04c69d14937b553ac4b66a56c402aeb9c10bb98f233"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/checkpoint-2/optimizer.pt",
+      "bytes": 28287,
+      "sha256": "2e2590406747a95bb899aff845b875fa787710bc7aac80230d573ae013fb4e2f"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/checkpoint-2/rng_state.pth",
+      "bytes": 14455,
+      "sha256": "4ac7cc35dcced4f34db5e2ab39c22b21008825a50d1861ef10cf5ded6fb6243b"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/checkpoint-2/chat_template.jinja",
+      "bytes": 184,
+      "sha256": "4279a4567a4412cb346a7d69311f1e7937776560c83cdc70a43069cc6ff43d53"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/checkpoint-2/scheduler.pt",
+      "bytes": 1465,
+      "sha256": "4e2f8dacfa8dac72da35fd01f49d90802a708047db06e9dd2627ded767d51be3"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/checkpoint-2/tokenizer.json",
+      "bytes": 6590,
+      "sha256": "1a6c97a9c1f101677e3ea01a9673c47306f49e500342318e3b9aca2985e31bc3"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/checkpoint-2/tokenizer_config.json",
+      "bytes": 352,
+      "sha256": "d0979628396f2368dfec8a46b4e1b9ef5689a3fb559c2504ef5f19dff5492f51"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/checkpoint-2/trainer_state.json",
+      "bytes": 1305,
+      "sha256": "65856b8fb9953ed7810ac663499002fdf35502f9d36a27fe32e2fe2767a802b5"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/checkpoint-2/training_args.bin",
+      "bytes": 5905,
+      "sha256": "3c13f4f42abac1c5b3a235e91ae38bb52bb4efe68eb18f521a00b723cbb62c02"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/model/README.md",
+      "bytes": 5346,
+      "sha256": "715add4aef6537d18a0063aab2aed5267f61d1fe9ad4ce28f79b7f46118d5899"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/model/adapter_config.json",
+      "bytes": 1218,
+      "sha256": "aaa1d3bf6de3399905d0bc32d4f3294b2112903ddf27011dee991666efb8b13e"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/model/adapter_model.safetensors",
+      "bytes": 9176,
+      "sha256": "52ea3f582e6f3b936402e04c69d14937b553ac4b66a56c402aeb9c10bb98f233"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/model/chat_template.jinja",
+      "bytes": 184,
+      "sha256": "4279a4567a4412cb346a7d69311f1e7937776560c83cdc70a43069cc6ff43d53"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/model/tokenizer.json",
+      "bytes": 6590,
+      "sha256": "1a6c97a9c1f101677e3ea01a9673c47306f49e500342318e3b9aca2985e31bc3"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/model/tokenizer_config.json",
+      "bytes": 352,
+      "sha256": "d0979628396f2368dfec8a46b4e1b9ef5689a3fb559c2504ef5f19dff5492f51"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/model/training_args.bin",
+      "bytes": 5905,
+      "sha256": "3c13f4f42abac1c5b3a235e91ae38bb52bb4efe68eb18f521a00b723cbb62c02"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/reload_probe/inputs.json",
+      "bytes": 20622,
+      "sha256": "f2e58a0d568ab1b0fe2eaf86ccc352c3dabbae82146f6eb2b3b8ed421f33eb27"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/reload_probe/logits.safetensors",
+      "bytes": 536,
+      "sha256": "846b2a2738a16549a04106fc93289f31488ec77715f894c774d160a273205a8d"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/admission/admission_manifest.json",
+      "bytes": 4976,
+      "sha256": "97c63e2fdcc6b480d8784bb4d4528931e4047316e2f172ade3de7f5a07a953c1"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/admission/dev.jsonl",
+      "bytes": 29873,
+      "sha256": "e4cd1f6e010b90c16f3eb6753f2ed5aff063ee1286c721ac82539b9969bb81f7"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/admission/verifiers/train.jsonl",
+      "bytes": 34782,
+      "sha256": "c79005cacb656310777a8ca1c87d57998f835df438671b3bb2355a09dd8108ec"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/admission/train.jsonl",
+      "bytes": 89569,
+      "sha256": "c7e16855a0d6d94a82f72fa38b272b9f36101da6b9981cb790cef271d6ba685e"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/export/repair_sft_examples.jsonl",
+      "bytes": 253153,
+      "sha256": "ea63e5f450ddb478861e528b91cbdfb929cc16beaf4275e7a16543f4b384b392"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/export/repair_sft_manifest.json",
+      "bytes": 27425,
+      "sha256": "79349dc67094cec0d18bb79c70e62116556aa2aa7f416c42e6d036ad92cf0cf4"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/source_run/bundle/final_verifiers.jsonl",
+      "bytes": 30944,
+      "sha256": "2d5e84eb9319d0591258f99a3a95abf503a9812a0dbfa5bca53dd912490287d1"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/source_run/bundle/public_tasks.jsonl",
+      "bytes": 84771,
+      "sha256": "266001e0322202ad01c871e5f398d1856209c886419885786426fb85f45addd7"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/source_run/bundle/repair_manifest.json",
+      "bytes": 5068,
+      "sha256": "140582fc28b39aae6a598e8fda8dc3a81a9babf36e6a15b87f6938f5f4b0d23d"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/source_run/bundle/source/public_tasks.jsonl",
+      "bytes": 67989,
+      "sha256": "62890a3685f17ff059e1c6efe85809841f701169241bd6cd5a1b042d3b700e03"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/source_run/bundle/source/rl_manifest.json",
+      "bytes": 6888,
+      "sha256": "afbfe80328b3c153406474e9e9e66490a354a5ccea859f95274d22002d32bdc1"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/source_run/bundle/source/verifiers.jsonl",
+      "bytes": 38041,
+      "sha256": "19cf84f8b0535458ec4fef8db3e4b4f994201718b8672d185a70030ae4d1938f"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/source_run/episodes.jsonl",
+      "bytes": 993000,
+      "sha256": "714d6372fecd0c31086859f123ff8828cf7be3fe38a030f1cb4fe75d7d3b46f3"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/source_run/public_traces.jsonl",
+      "bytes": 246013,
+      "sha256": "bed4c4639ce5ff4f1e9b790f1733839366b6cc306a9c7865591556e2f7f997e3"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/repair_inputs/source_run/repair_run.json",
+      "bytes": 6274,
+      "sha256": "461d84218f0ea22f88c0abb492f57ca2e3dc2edc26df2df6fbbaa67954b36284"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/sft_result.json",
+      "bytes": 48997,
+      "sha256": "e9f58c00e55c971f8b75c0141126345a5cd38c9d813a0b678e05cd3e91d3c2f3"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "negative_variant_training/trainer_state.json",
+      "bytes": 1901,
+      "sha256": "5ad1d5092774643d86028df2bc62116e5a1ceaa9cf6dc65cc1224dfe329ebbb6"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "reload_verification.json",
+      "bytes": 2805,
+      "sha256": "5628c141df4da713a4f117bd379cf602cc3b2a00da4da8feb748e66c3f557770",
+      "readable_copy": "reports/phase31-repair-sft-cpu-evidence/reload_verification.json"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "saved_policy_generation.json",
+      "bytes": 37908,
+      "sha256": "532bad5f04fb9fa55ab8edf9042bdb998866b04c24d68f25c7d4f10c6424664a",
+      "readable_copy": "reports/phase31-repair-sft-cpu-evidence/saved_policy_generation.json"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "smoke_result.json",
+      "bytes": 8353,
+      "sha256": "fbdcde9f6f52ca27fc90c5e748d738a839515b6cdd59e5d235402ccc7d29db69",
+      "readable_copy": "reports/phase31-repair-sft-cpu-evidence/smoke_result.json"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "tiny_model/fixture_base/chat_template.jinja",
+      "bytes": 184,
+      "sha256": "4279a4567a4412cb346a7d69311f1e7937776560c83cdc70a43069cc6ff43d53"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "tiny_model/fixture_base/config.json",
+      "bytes": 777,
+      "sha256": "932d021aaa95834e3aab0001ecf25efb4f9ecc33f98f4ba38587772e648e02dc"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "tiny_model/fixture_base/generation_config.json",
+      "bytes": 216,
+      "sha256": "1ddc2e8197fb1ba5915a7025b28ea07a505d5d1d41281d35ec873c002038205b"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "tiny_model/fixture_base/tokenizer.json",
+      "bytes": 6590,
+      "sha256": "1a6c97a9c1f101677e3ea01a9673c47306f49e500342318e3b9aca2985e31bc3"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "tiny_model/fixture_base/model.safetensors",
+      "bytes": 144920,
+      "sha256": "9d882051f2c3f511c23f90aba78549ef4273b918b96c20664b659b82042b6299"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "tiny_model/fixture_base/tokenizer_config.json",
+      "bytes": 304,
+      "sha256": "6473ad497c6eca64aad5d61ddc46f5646226546e60f4adcc09c2cd61301cd0e5"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "tiny_model/generation_config.json",
+      "bytes": 400,
+      "sha256": "71ac2ba40285a3abce83ae9c54ec555978e432ff05d6f84e78e9fe8d996b1f2a"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "token_supervision_audit.json",
+      "bytes": 58422,
+      "sha256": "ad95293fa043ee5103bfe87619ba3e39a6b8565f6ac6a8d6288171a09604039d",
+      "readable_copy": "reports/phase31-repair-sft-cpu-evidence/token_supervision_audit.json"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/README.md",
+      "bytes": 1396,
+      "sha256": "7417784f16b34771d3cdb522ef2040de21f4ec7248c0157c4d3a3b8bf35a5d5d"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/checkpoint-2/README.md",
+      "bytes": 5346,
+      "sha256": "715add4aef6537d18a0063aab2aed5267f61d1fe9ad4ce28f79b7f46118d5899"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/checkpoint-2/adapter_config.json",
+      "bytes": 1218,
+      "sha256": "aaa1d3bf6de3399905d0bc32d4f3294b2112903ddf27011dee991666efb8b13e"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/checkpoint-2/adapter_model.safetensors",
+      "bytes": 9176,
+      "sha256": "52ea3f582e6f3b936402e04c69d14937b553ac4b66a56c402aeb9c10bb98f233"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/checkpoint-2/chat_template.jinja",
+      "bytes": 184,
+      "sha256": "4279a4567a4412cb346a7d69311f1e7937776560c83cdc70a43069cc6ff43d53"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/checkpoint-2/optimizer.pt",
+      "bytes": 28287,
+      "sha256": "2e2590406747a95bb899aff845b875fa787710bc7aac80230d573ae013fb4e2f"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/checkpoint-2/rng_state.pth",
+      "bytes": 14455,
+      "sha256": "4ac7cc35dcced4f34db5e2ab39c22b21008825a50d1861ef10cf5ded6fb6243b"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/checkpoint-2/scheduler.pt",
+      "bytes": 1465,
+      "sha256": "4e2f8dacfa8dac72da35fd01f49d90802a708047db06e9dd2627ded767d51be3"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/checkpoint-2/tokenizer.json",
+      "bytes": 6590,
+      "sha256": "1a6c97a9c1f101677e3ea01a9673c47306f49e500342318e3b9aca2985e31bc3"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/checkpoint-2/tokenizer_config.json",
+      "bytes": 352,
+      "sha256": "d0979628396f2368dfec8a46b4e1b9ef5689a3fb559c2504ef5f19dff5492f51"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/checkpoint-2/trainer_state.json",
+      "bytes": 1305,
+      "sha256": "65856b8fb9953ed7810ac663499002fdf35502f9d36a27fe32e2fe2767a802b5"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/checkpoint-2/training_args.bin",
+      "bytes": 5905,
+      "sha256": "3c13f4f42abac1c5b3a235e91ae38bb52bb4efe68eb18f521a00b723cbb62c02"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/model/README.md",
+      "bytes": 5346,
+      "sha256": "715add4aef6537d18a0063aab2aed5267f61d1fe9ad4ce28f79b7f46118d5899"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/model/adapter_config.json",
+      "bytes": 1218,
+      "sha256": "aaa1d3bf6de3399905d0bc32d4f3294b2112903ddf27011dee991666efb8b13e"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/model/adapter_model.safetensors",
+      "bytes": 9176,
+      "sha256": "52ea3f582e6f3b936402e04c69d14937b553ac4b66a56c402aeb9c10bb98f233"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/model/chat_template.jinja",
+      "bytes": 184,
+      "sha256": "4279a4567a4412cb346a7d69311f1e7937776560c83cdc70a43069cc6ff43d53"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/model/tokenizer.json",
+      "bytes": 6590,
+      "sha256": "1a6c97a9c1f101677e3ea01a9673c47306f49e500342318e3b9aca2985e31bc3"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/model/tokenizer_config.json",
+      "bytes": 352,
+      "sha256": "d0979628396f2368dfec8a46b4e1b9ef5689a3fb559c2504ef5f19dff5492f51"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/model/training_args.bin",
+      "bytes": 5905,
+      "sha256": "3c13f4f42abac1c5b3a235e91ae38bb52bb4efe68eb18f521a00b723cbb62c02"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/reload_probe/inputs.json",
+      "bytes": 20624,
+      "sha256": "b818ca92e8e5630d928838a70a06b6a3e2a3a35373ee2050a1f56d0c784fa2e8",
+      "readable_copy": "reports/phase31-repair-sft-cpu-evidence/training/reload_probe/inputs.json"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/reload_probe/logits.safetensors",
+      "bytes": 536,
+      "sha256": "846b2a2738a16549a04106fc93289f31488ec77715f894c774d160a273205a8d"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/admission/admission_manifest.json",
+      "bytes": 4976,
+      "sha256": "97c63e2fdcc6b480d8784bb4d4528931e4047316e2f172ade3de7f5a07a953c1"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/admission/dev.jsonl",
+      "bytes": 29873,
+      "sha256": "e4cd1f6e010b90c16f3eb6753f2ed5aff063ee1286c721ac82539b9969bb81f7"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/admission/train.jsonl",
+      "bytes": 89569,
+      "sha256": "c7e16855a0d6d94a82f72fa38b272b9f36101da6b9981cb790cef271d6ba685e"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/admission/verifiers/train.jsonl",
+      "bytes": 34782,
+      "sha256": "c79005cacb656310777a8ca1c87d57998f835df438671b3bb2355a09dd8108ec"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/export/repair_sft_examples.jsonl",
+      "bytes": 253153,
+      "sha256": "ea63e5f450ddb478861e528b91cbdfb929cc16beaf4275e7a16543f4b384b392"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/export/repair_sft_manifest.json",
+      "bytes": 27425,
+      "sha256": "79349dc67094cec0d18bb79c70e62116556aa2aa7f416c42e6d036ad92cf0cf4"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/source_run/bundle/final_verifiers.jsonl",
+      "bytes": 30944,
+      "sha256": "2d5e84eb9319d0591258f99a3a95abf503a9812a0dbfa5bca53dd912490287d1"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/source_run/bundle/public_tasks.jsonl",
+      "bytes": 84771,
+      "sha256": "266001e0322202ad01c871e5f398d1856209c886419885786426fb85f45addd7"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/source_run/bundle/repair_manifest.json",
+      "bytes": 5068,
+      "sha256": "140582fc28b39aae6a598e8fda8dc3a81a9babf36e6a15b87f6938f5f4b0d23d"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/source_run/bundle/source/public_tasks.jsonl",
+      "bytes": 67989,
+      "sha256": "62890a3685f17ff059e1c6efe85809841f701169241bd6cd5a1b042d3b700e03"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/source_run/bundle/source/rl_manifest.json",
+      "bytes": 6888,
+      "sha256": "afbfe80328b3c153406474e9e9e66490a354a5ccea859f95274d22002d32bdc1"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/source_run/bundle/source/verifiers.jsonl",
+      "bytes": 38041,
+      "sha256": "19cf84f8b0535458ec4fef8db3e4b4f994201718b8672d185a70030ae4d1938f"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/source_run/episodes.jsonl",
+      "bytes": 993000,
+      "sha256": "714d6372fecd0c31086859f123ff8828cf7be3fe38a030f1cb4fe75d7d3b46f3"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/source_run/public_traces.jsonl",
+      "bytes": 246013,
+      "sha256": "bed4c4639ce5ff4f1e9b790f1733839366b6cc306a9c7865591556e2f7f997e3"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/repair_inputs/source_run/repair_run.json",
+      "bytes": 6274,
+      "sha256": "461d84218f0ea22f88c0abb492f57ca2e3dc2edc26df2df6fbbaa67954b36284"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/sft_result.json",
+      "bytes": 49003,
+      "sha256": "d0a5393041aa7a83765e55612784d89dfe3232a5e1ec41fa4b760a1fa4087c3a",
+      "readable_copy": "reports/phase31-repair-sft-cpu-evidence/training/sft_result.json"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training/trainer_state.json",
+      "bytes": 1901,
+      "sha256": "5ad1d5092774643d86028df2bc62116e5a1ceaa9cf6dc65cc1224dfe329ebbb6"
+    },
+    {
+      "artifact": "phase31-repair-sft-cpu-evidence",
+      "path": "training_config.json",
+      "bytes": 691,
+      "sha256": "05c627b52cb07c7341c30b48edaee6cbb0add514a9c10e5c28a497ed9c609292",
+      "readable_copy": "reports/phase31-repair-sft-cpu-evidence/training_config.json"
+    },
+    {
+      "artifact": "phase0-python-3.12",
+      "path": "phase0-report.json",
+      "bytes": 83584,
+      "sha256": "89aeb5a0c30160b31dc16ab13510baa01f7a9a4e2395888f07af527747d72d0f",
+      "readable_copy": "reports/phase0-python-3.12/phase0-report.json"
+    },
+    {
+      "artifact": "phase0-python-3.11",
+      "path": "phase0-report.json",
+      "bytes": 83584,
+      "sha256": "7eb664299fb3ad95df4ef13809569eb01f7e8c9ad5a3bd2f4626b3f2df693484",
+      "readable_copy": "reports/phase0-python-3.11/phase0-report.json"
+    }
+  ]
+}

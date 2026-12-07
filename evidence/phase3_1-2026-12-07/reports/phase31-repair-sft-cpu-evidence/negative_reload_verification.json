@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "sft_reload_verification",
+  "ok": false,
+  "status": "validation_failed",
+  "errors": [
+    "ValueError: repair SFT lineage cannot be downgraded to the single-turn variant"
+  ],
+  "evidence_level": "software_fixture",
+  "model_quality_evaluated": false,
+  "test_data_consumed": false,
+  "created_at": "2026-12-07T08:29:34.344218+00:00",
+  "total_wall_seconds": 0.0017082359997857566,
+  "completed_at": "2026-12-07T08:29:34.345923+00:00"
+}

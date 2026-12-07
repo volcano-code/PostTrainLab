@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "kind": "sft_reload_verification",
+  "ok": true,
+  "status": "passed",
+  "errors": [],
+  "evidence_level": "software_fixture",
+  "model_quality_evaluated": false,
+  "test_data_consumed": false,
+  "created_at": "2026-12-07T08:29:29.752075+00:00",
+  "training_report_sha256": "d0a5393041aa7a83765e55612784d89dfe3232a5e1ec41fa4b760a1fa4087c3a",
+  "sft_variant": "repair_final_assistant",
+  "numerical_match": true,
+  "max_absolute_error": 0.0,
+  "max_relative_error": 0.0,
+  "tolerances": {
+    "rtol": 1e-05,
+    "atol": 1e-06
+  },
+  "comparison": [
+    {
+      "sample_id": "1382625095500c3857bf9e7896fae92c226d62c1ccd58e52ba75bf15fd0e8af5",
+      "split": "train",
+      "input_tokens": 256,
+      "selected_logits": 41,
+      "max_absolute_error": 0.0,
+      "max_relative_error": 0.0,
+      "tolerance_violations": 0
+    },
+    {
+      "sample_id": "6b9d9460405ca04aaa8ff71fd9c3dcb23273481cc96c6c37c35c5954ee7f2ab0",
+      "split": "train",
+      "input_tokens": 256,
+      "selected_logits": 41,
+      "max_absolute_error": 0.0,
+      "max_relative_error": 0.0,
+      "tolerance_violations": 0
+    }
+  ],
+  "trainable_parameter_bytes_match": true,
+  "trainable_parameter_tensor_count": 16,
+  "trainable_parameter_count": 1792,
+  "trainable_parameter_identity": "a178b6903af6f12802495c5a4c00549775ac113da24a82d3e3e61eb54e07ff1d",
+  "model_artifact_identity": "bda3ab79f482bdd2666a009c432e78e86e309ef36d7eb1510ec9acc664cd1733",
+  "probe_binding_sha256": "133b4a699800c2c84851c2a515eb228145b62097e62e860ebe87efa82e5470d3",
+  "model": {
+    "id": "posttrainlab/tiny-qwen2-repair-fixture",
+    "revision": "0000000000000000000000000000000000000000",
+    "trust_remote_code": false
+  },
+  "runtime": {
+    "device": "cpu",
+    "dtype": "float32",
+    "attention_implementation": "sdpa",
+    "hub_kernels": false,
+    "use_cache": false,
+    "logits_to_keep": 1,
+    "autocast_bfloat16": false,
+    "float32_matmul_precision": "highest"
+  },
+  "environment_versions": {
+    "torch": "2.9.1+cpu",
+    "transformers": "5.25.1",
+    "trl": "1.19.0",
+    "peft": "0.22.0",
+    "datasets": "5.2.0",
+    "accelerate": "1.16.0"
+  },
+  "independent_process": true,
+  "capture_process_id": 41882,
+  "verification_process_id": 41902,
+  "capture_process_instance": "31d04da24fb94c41871fb077be065f16",
+  "verification_process_instance": "bace96588be04b1aa96197f748673cfe",
+  "wall_seconds": {
+    "loading_and_parameter_check": 0.24119991099996696,
+    "probe_comparison": 0.005866624999953274
+  },
+  "gpu_memory": {
+    "measured": false,
+    "peak_allocated_bytes": null,
+    "peak_reserved_bytes": null
+  },
+  "repair_token_reconstruction_verified": true,
+  "artifact_inputs_unchanged": true,
+  "total_wall_seconds": 3.893294105999985,
+  "completed_at": "2026-12-07T08:29:33.645372+00:00"
+}

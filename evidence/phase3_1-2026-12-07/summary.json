@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "kind": "phase31_cloud_acceptance_summary",
+  "date": "2026-12-07",
+  "version": "0.9.0",
+  "source_commit": "79a036826d027d3c840d33efb57ee1781519d122",
+  "workflow_run_id": 47780324909,
+  "all_jobs_passed": true,
+  "jobs": 8,
+  "contracts": [
+    {
+      "python": "3.12.16",
+      "collected": 492,
+      "passed": 491,
+      "skipped": 1,
+      "ok": true
+    },
+    {
+      "python": "3.11.18",
+      "collected": 492,
+      "passed": 491,
+      "skipped": 1,
+      "ok": true
+    }
+  ],
+  "repair_dependency_tests": {
+    "collected": 69,
+    "passed": 69,
+    "skipped": 0,
+    "source": "completed repair-cpu job log"
+  },
+  "repair_sft_checks": {
+    "passed": 16,
+    "total": 16
+  },
+  "data": {
+    "train_admitted": 119,
+    "dev_admitted": 42,
+    "test_declared": 257,
+    "test_contents_opened": false,
+    "source_policy_kind": "scripted_fixture"
+  },
+  "train_preparation": {
+    "schema_version": 1,
+    "kind": "repair_sft_preparation",
+    "ok": true,
+    "input_records": 119,
+    "accepted_records": 119,
+    "rejected_records": 0,
+    "fixture_records": 119,
+    "overlength_records": 0,
+    "prefix_mismatch_records": 0,
+    "zero_target_records": 0,
+    "total_tokens": 154011,
+    "masked_context_tokens": 135829,
+    "supervised_tokens": 18182,
+    "max_observed_length": 1876,
+    "max_length": 16384,
+    "enable_thinking": false,
+    "truncation": "reject_entire_dataset_on_any_bad_record",
+    "token_supervision_verified": true,
+    "rollout_token_alignment_verified": false,
+    "behavior_logprobs_available": false,
+    "online_rl_ready": false,
+    "rl_training_ready": false,
+    "training_executed": false,
+    "model_quality_evaluated": false,
+    "errors": [],
+    "chat_template_sha256": "4279a4567a4412cb346a7d69311f1e7937776560c83cdc70a43069cc6ff43d53",
+    "evidence_level": "software_fixture"
+  },
+  "actual_training": {
+    "global_step": 2,
+    "exposures": {
+      "1382625095500c3857bf9e7896fae92c226d62c1ccd58e52ba75bf15fd0e8af5": 1,
+      "6b9d9460405ca04aaa8ff71fd9c3dcb23273481cc96c6c37c35c5954ee7f2ab0": 1
+    },
+    "cost": {
+      "scope": "successful loss forwards; optimizer training wall time includes trainer checkpoint/logging overhead",
+      "forwards": {
+        "train": {
+          "batches": 2,
+          "examples": 2,
+          "input_tokens": 2680,
+          "supervised_tokens": 341
+        },
+        "dev": {
+          "batches": 42,
+          "examples": 42,
+          "input_tokens": 9535,
+          "supervised_tokens": 6037
+        }
+      },
+      "example_exposures": {
+        "train": {
+          "1382625095500c3857bf9e7896fae92c226d62c1ccd58e52ba75bf15fd0e8af5": 1,
+          "6b9d9460405ca04aaa8ff71fd9c3dcb23273481cc96c6c37c35c5954ee7f2ab0": 1
+        },
+        "dev": {
+          "mbpp:554": 1,
+          "mbpp:555": 1,
+          "mbpp:556": 1,
+          "mbpp:557": 1,
+          "mbpp:558": 1,
+          "mbpp:559": 1,
+          "mbpp:560": 1,
+          "mbpp:562": 1,
+          "mbpp:563": 1,
+          "mbpp:564": 1,
+          "mbpp:565": 1,
+          "mbpp:566": 1,
+          "mbpp:567": 1,
+          "mbpp:568": 1,
+          "mbpp:572": 1,
+          "mbpp:573": 1,
+          "mbpp:574": 1,
+          "mbpp:576": 1,
+          "mbpp:577": 1,
+          "mbpp:578": 1,
+          "mbpp:579": 1,
+          "mbpp:580": 1,
+          "mbpp:581": 1,
+          "mbpp:582": 1,
+          "mbpp:583": 1,
+          "mbpp:584": 1,
+          "mbpp:585": 1,
+          "mbpp:586": 1,
+          "mbpp:587": 1,
+          "mbpp:588": 1,
+          "mbpp:589": 1,
+          "mbpp:590": 1,
+          "mbpp:591": 1,
+          "mbpp:592": 1,
+          "mbpp:593": 1,
+          "mbpp:594": 1,
+          "mbpp:595": 1,
+          "mbpp:596": 1,
+          "mbpp:597": 1,
+          "mbpp:598": 1,
+          "mbpp:599": 1,
+          "mbpp:600": 1
+        }
+      },
+      "wall_seconds": {
+        "model_and_tokenizer_loading": 0.00011095400009253353,
+        "optimizer_training": 0.29841328499992414,
+        "dev_evaluation": 0.15086809500007803,
+        "reload_probe_capture": 0.011993858000096225,
+        "total": 1.3197590820000187
+      },
+      "gpu_memory": {
+        "measured": false,
+        "peak_allocated_bytes": null,
+        "peak_reserved_bytes": null
+      }
+    },
+    "metrics": {
+      "train": {
+        "train_runtime": 0.1398,
+        "train_samples_per_second": 14.306,
+        "train_steps_per_second": 14.306,
+        "train_loss": 5.568857431411743,
+        "epoch": 0.01680672268907563
+      },
+      "dev": {
+        "eval_loss": 5.559882164001465,
+        "eval_runtime": 0.1505,
+        "eval_samples_per_second": 279.085,
+        "eval_steps_per_second": 279.085,
+        "eval_entropy": 5.565775848570324,
+        "eval_mean_token_accuracy": 0.0006915576245990538,
+        "eval_num_tokens": 2680.0,
+        "epoch": 0.01680672268907563
+      }
+    },
+    "gradient_steps": [
+      {
+        "optimizer_step": 1,
+        "gradient_l2_norm": 0.12464484572410583
+      },
+      {
+        "optimizer_step": 2,
+        "gradient_l2_norm": 0.15450172126293182
+      }
+    ],
+    "changed_parameter_tensor_count": 16
+  },
+  "reload": {
+    "ok": true,
+    "independent_process": true,
+    "capture_process_id": 41882,
+    "verification_process_id": 41902,
+    "numerical_match": true,
+    "max_absolute_error": 0.0,
+    "max_relative_error": 0.0,
+    "trainable_parameter_bytes_match": true,
+    "trainable_parameter_tensor_count": 16,
+    "repair_token_reconstruction_verified": true,
+    "artifact_inputs_unchanged": true
+  },
+  "negative": {
+    "ok": false,
+    "status": "validation_failed",
+    "errors": [
+      "ValueError: repair SFT lineage cannot be downgraded to the single-turn variant"
+    ]
+  },
+  "generation": {
+    "model_generate_calls": 2,
+    "prompt_tokens": [
+      866,
+      1025
+    ],
+    "completion_tokens": [
+      8,
+      8
+    ],
+    "feedback_source": "explicit_synthetic_message_no_docker_in_this_stage",
+    "public_docker_calls": 0,
+    "final_grader_calls": 0,
+    "autonomous_repair_success_evaluated": false
+  },
+  "archive": {
+    "schema_version": 1,
+    "kind": "original_ci_artifact_index",
+    "archive": "ci_artifacts.tar.xz",
+    "archive_bytes": 477180,
+    "archive_sha256": "3e5f3f087bd074eaf651ec4621b3c4e5985e717ea11dc00d54aec2f2eb596830",
+    "zip_count": 3,
+    "member_count": 91,
+    "original_member_bytes": 4619765,
+    "readable_copy_count": 10
+  },
+  "evidence_level": "software_fixture",
+  "model_quality_evaluated": false,
+  "pretrained_qwen35_validated": false,
+  "gpu_compatibility_verified": false,
+  "online_multi_turn_grpo_executed": false
+}

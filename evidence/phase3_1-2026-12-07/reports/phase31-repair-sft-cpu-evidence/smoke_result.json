@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "kind": "repair_sft_cpu_acceptance",
+  "ok": true,
+  "status": "passed",
+  "fixture": true,
+  "evidence_level": "software_fixture",
+  "sft_variant": "repair_final_assistant",
+  "training_executed": true,
+  "train_objective": "repair_final_assistant",
+  "dev_objective": "admitted_single_turn_teacher_forced",
+  "model_quality_evaluated": false,
+  "pretrained_qwen35_validated": false,
+  "gpu_compatibility_verified": false,
+  "online_rl_training_executed": false,
+  "rl_training_ready": false,
+  "behavior_logprobs_available": false,
+  "test_contents_opened": false,
+  "checks": [
+    {
+      "name": "complete_frozen_train_and_dev_admission",
+      "passed": true,
+      "train_examples": 119,
+      "dev_examples": 42,
+      "test_contents_opened": false
+    },
+    {
+      "name": "reference_trajectories_remain_software_fixtures",
+      "passed": true
+    },
+    {
+      "name": "all_119_final_targets_mask_prior_answers_and_feedback",
+      "passed": true,
+      "total_tokens": 154011,
+      "masked_context_tokens": 135829,
+      "supervised_tokens": 18182,
+      "max_observed_length": 1876
+    },
+    {
+      "name": "two_actual_optimizer_steps_with_nonzero_gradients",
+      "passed": true,
+      "changed_parameter_tensor_count": 16
+    },
+    {
+      "name": "training_and_dev_objectives_stay_distinct",
+      "passed": true
+    },
+    {
+      "name": "train_measured_exposures_match_actual_tokens",
+      "passed": true,
+      "examples": 2,
+      "input_tokens": 2680,
+      "supervised_tokens": 341,
+      "unique_consumed_examples": 2
+    },
+    {
+      "name": "dev_measured_exposures_match_actual_tokens",
+      "passed": true,
+      "examples": 42,
+      "input_tokens": 9535,
+      "supervised_tokens": 6037,
+      "unique_consumed_examples": 42
+    },
+    {
+      "name": "cpu_fixture_does_not_claim_cuda_validation",
+      "passed": true
+    },
+    {
+      "name": "saved_optimizer_contains_updated_finite_adam_moments",
+      "passed": true,
+      "moment_tensors": 16
+    },
+    {
+      "name": "saved_adapter_file_inventory_matches_training",
+      "passed": true
+    },
+    {
+      "name": "saved_tokenizer_reconstructs_every_repair_sequence_and_label",
+      "passed": true
+    },
+    {
+      "name": "fresh_process_restores_final_adapter_bytes_and_logits",
+      "passed": true,
+      "max_absolute_error": 0.0,
+      "errors": []
+    },
+    {
+      "name": "rehash_cannot_disguise_repair_artifact_as_single_turn",
+      "passed": true,
+      "rejection_errors": [
+        "ValueError: repair SFT lineage cannot be downgraded to the single-turn variant"
+      ]
+    },
+    {
+      "name": "repair_policy_loads_the_saved_verified_sft_adapter",
+      "passed": true
+    },
+    {
+      "name": "saved_policy_generates_twice_and_consumes_expanded_history",
+      "passed": true,
+      "prompt_tokens": [
+        866,
+        1025
+      ],
+      "completion_tokens": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "all_original_training_inputs_unchanged",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "scope": "Full train-reference repair admission and final-target masks, two actual CPU LoRA optimizer steps, single-turn dev loss, saved adapter/tokenizer/optimizer state, fresh-process numerical reload, and saved-policy generation with synthetic feedback.",
+  "code_revision": "79a036826d027d3c840d33efb57ee1781519d122",
+  "code_dirty": false,
+  "source": {
+    "admission_id": "e2a4fe59c9f13887020792b0ca41cde3b2bd719a537074fcf15159ea61592816",
+    "admission_sha256": "97c63e2fdcc6b480d8784bb4d4528931e4047316e2f172ade3de7f5a07a953c1",
+    "repair_run_id": "247069bd301f0ee181c4e0f991b0c0655ed175ea699eb62f560376c63796d2cd",
+    "repair_run_sha256": "461d84218f0ea22f88c0abb492f57ca2e3dc2edc26df2df6fbbaa67954b36284",
+    "repair_export_id": "f0843acd7874e6ae676f18dcad9f230d2e7be557c838597b6e2971e306a314d2",
+    "repair_export_sha256": "79349dc67094cec0d18bb79c70e62116556aa2aa7f416c42e6d036ad92cf0cf4",
+    "source_policy_kind": "scripted_fixture",
+    "source_episode_count": 119,
+    "selected_episode_count": 119,
+    "selected_task_count": 119
+  },
+  "global_step": 2,
+  "environment_versions": {
+    "torch": "2.9.1+cpu",
+    "transformers": "5.25.1",
+    "trl": "1.19.0",
+    "peft": "0.22.0",
+    "datasets": "5.2.0",
+    "accelerate": "1.16.0"
+  },
+  "admitted_train_examples": 119,
+  "admitted_dev_examples": 42,
+  "optimizer_exposures": {
+    "1382625095500c3857bf9e7896fae92c226d62c1ccd58e52ba75bf15fd0e8af5": 1,
+    "6b9d9460405ca04aaa8ff71fd9c3dcb23273481cc96c6c37c35c5954ee7f2ab0": 1
+  },
+  "cost": {
+    "scope": "successful loss forwards; optimizer training wall time includes trainer checkpoint/logging overhead",
+    "forwards": {
+      "train": {
+        "batches": 2,
+        "examples": 2,
+        "input_tokens": 2680,
+        "supervised_tokens": 341
+      },
+      "dev": {
+        "batches": 42,
+        "examples": 42,
+        "input_tokens": 9535,
+        "supervised_tokens": 6037
+      }
+    },
+    "example_exposures": {
+      "train": {
+        "1382625095500c3857bf9e7896fae92c226d62c1ccd58e52ba75bf15fd0e8af5": 1,
+        "6b9d9460405ca04aaa8ff71fd9c3dcb23273481cc96c6c37c35c5954ee7f2ab0": 1
+      },
+      "dev": {
+        "mbpp:554": 1,
+        "mbpp:555": 1,
+        "mbpp:556": 1,
+        "mbpp:557": 1,
+        "mbpp:558": 1,
+        "mbpp:559": 1,
+        "mbpp:560": 1,
+        "mbpp:562": 1,
+        "mbpp:563": 1,
+        "mbpp:564": 1,
+        "mbpp:565": 1,
+        "mbpp:566": 1,
+        "mbpp:567": 1,
+        "mbpp:568": 1,
+        "mbpp:572": 1,
+        "mbpp:573": 1,
+        "mbpp:574": 1,
+        "mbpp:576": 1,
+        "mbpp:577": 1,
+        "mbpp:578": 1,
+        "mbpp:579": 1,
+        "mbpp:580": 1,
+        "mbpp:581": 1,
+        "mbpp:582": 1,
+        "mbpp:583": 1,
+        "mbpp:584": 1,
+        "mbpp:585": 1,
+        "mbpp:586": 1,
+        "mbpp:587": 1,
+        "mbpp:588": 1,
+        "mbpp:589": 1,
+        "mbpp:590": 1,
+        "mbpp:591": 1,
+        "mbpp:592": 1,
+        "mbpp:593": 1,
+        "mbpp:594": 1,
+        "mbpp:595": 1,
+        "mbpp:596": 1,
+        "mbpp:597": 1,
+        "mbpp:598": 1,
+        "mbpp:599": 1,
+        "mbpp:600": 1
+      }
+    },
+    "wall_seconds": {
+      "model_and_tokenizer_loading": 0.00011095400009253353,
+      "optimizer_training": 0.29841328499992414,
+      "dev_evaluation": 0.15086809500007803,
+      "reload_probe_capture": 0.011993858000096225,
+      "total": 1.3197590820000187
+    },
+    "gpu_memory": {
+      "measured": false,
+      "peak_allocated_bytes": null,
+      "peak_reserved_bytes": null
+    }
+  },
+  "metrics": {
+    "train": {
+      "train_runtime": 0.1398,
+      "train_samples_per_second": 14.306,
+      "train_steps_per_second": 14.306,
+      "train_loss": 5.568857431411743,
+      "epoch": 0.01680672268907563
+    },
+    "dev": {
+      "eval_loss": 5.559882164001465,
+      "eval_runtime": 0.1505,
+      "eval_samples_per_second": 279.085,
+      "eval_steps_per_second": 279.085,
+      "eval_entropy": 5.565775848570324,
+      "eval_mean_token_accuracy": 0.0006915576245990538,
+      "eval_num_tokens": 2680.0,
+      "epoch": 0.01680672268907563
+    }
+  },
+  "dev_loss_interpretation": "Single-turn teacher-forced loss; not multi-turn repair quality.",
+  "changed_parameter_tensor_count": 16,
+  "gradient_steps": [
+    {
+      "optimizer_step": 1,
+      "gradient_l2_norm": 0.12464484572410583
+    },
+    {
+      "optimizer_step": 2,
+      "gradient_l2_norm": 0.15450172126293182
+    }
+  ],
+  "trainable_parameter_bytes_match": true,
+  "reload_max_absolute_error": 0.0,
+  "reload_tolerances": {
+    "rtol": 1e-05,
+    "atol": 1e-06
+  },
+  "independent_process_reload_verified": true,
+  "saved_model_artifact_identity": "bda3ab79f482bdd2666a009c432e78e86e309ef36d7eb1510ec9acc664cd1733",
+  "rehash_variant_downgrade_rejected": true,
+  "saved_policy_model_generate_calls": 2,
+  "saved_policy_prompt_tokens": [
+    866,
+    1025
+  ],
+  "saved_policy_completion_tokens": [
+    8,
+    8
+  ],
+  "generation_feedback_source": "synthetic_no_docker",
+  "generation_repair_success": null,
+  "artifacts": {
+    "training": "training/sft_result.json",
+    "reload": "reload_verification.json",
+    "negative_reload": "negative_reload_verification.json",
+    "token_masks": "token_supervision_audit.json",
+    "generation": "saved_policy_generation.json"
+  }
+}

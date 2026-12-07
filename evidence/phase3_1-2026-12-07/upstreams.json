@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "upstream_status_observation",
+  "observed_date": "2026-12-07",
+  "user_timezone": "Asia/Shanghai",
+  "source": "GitHub REST API and versioned official documentation",
+  "repositories": [
+    {
+      "url": "https://api.github.com/repos/huggingface/trl",
+      "name": "huggingface/trl",
+      "stars": 19916,
+      "pushed_at": "2026-12-07T07:42:23Z",
+      "updated_at": "2026-12-07T07:24:15Z",
+      "archived": false,
+      "html_url": "https://github.com/huggingface/trl"
+    },
+    {
+      "url": "https://api.github.com/repos/huggingface/transformers",
+      "name": "huggingface/transformers",
+      "stars": 169720,
+      "pushed_at": "2026-12-07T08:25:35Z",
+      "updated_at": "2026-12-07T08:21:03Z",
+      "archived": false,
+      "html_url": "https://github.com/huggingface/transformers"
+    },
+    {
+      "url": "https://api.github.com/repos/huggingface/peft",
+      "name": "huggingface/peft",
+      "stars": 21953,
+      "pushed_at": "2026-12-04T10:29:09Z",
+      "updated_at": "2026-12-07T06:29:34Z",
+      "archived": false,
+      "html_url": "https://github.com/huggingface/peft"
+    }
+  ],
+  "trl_latest_release": {
+    "url": "https://api.github.com/repos/huggingface/trl/releases/latest",
+    "tag": "v1.19.0",
+    "published_at": "2026-11-25T17:28:02Z",
+    "target_commitish": "main",
+    "html_url": "https://github.com/huggingface/trl/releases/tag/v1.19.0"
+  },
+  "runtime": {
+    "trl": "1.19.0",
+    "transformers": "5.25.1",
+    "peft": "0.22.0",
+    "torch_cpu": "2.9.1+cpu",
+    "trl_commit": "39c749ed9ce139c594b4e8540fecd0b3cbcf19c9"
+  },
+  "documentation": [
+    "https://huggingface.co/docs/trl/v1.19.0/sft_trainer",
+    "https://github.com/huggingface/trl/releases/tag/v1.19.0"
+  ],
+  "implementation_scope": "Real TRL final-assistant repair SFT, PEFT LoRA, source-bound admission, saved-policy reload/generation. This observation does not claim that all recent algorithms or online multi-turn GRPO are implemented.",
+  "model_quality_evaluated": false
+}
