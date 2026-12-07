@@ -301,7 +301,7 @@ jobs:
           python -m pip install --require-hashes -r requirements/train-cpu.lock
           python -m pip install --no-build-isolation --no-deps -e .
       - name: Verify real tokenizer supervision contracts
-        run: python -m unittest tests.test_repair_policy tests.test_repair_sft -v
+        run: python -m unittest tests.test_repair_policy tests.test_repair_sft tests.test_repair_sft_admission tests.test_repair_training tests.test_repair_sft_reload -v
       - name: Pull immutable code execution image
         run: docker pull python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
       - name: Admit pinned corpus and verify baseline identity
@@ -313,6 +313,21 @@ jobs:
         run: python scripts/check_code_repair.py --admission datasets/mbpp_sanitized_v1/admission_manifest.json --output-dir outputs/code-repair
       - name: Independently reconcile repair trajectories, budgets and supervision reports
         run: python scripts/audit_phase30_artifacts.py --artifact-dir outputs/code-repair --output outputs/code-repair/independent_audit.json
+      - name: Train final-assistant repair SFT and verify saved-policy reload and generation
+        run: |
+          python scripts/check_repair_sft.py \
+            --repair-run outputs/code-repair/train_reference_run/repair_run.json \
+            --export outputs/code-repair/train_reference_export/repair_sft_manifest.json \
+            --admission datasets/mbpp_sanitized_v1/admission_manifest.json \
+            --output-dir outputs/repair-sft-cpu
+      - name: Preserve repair SFT training, optimizer, reload and generation evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phase31-repair-sft-cpu-evidence
+          retention-days: 30
+          path: outputs/repair-sft-cpu/
+          if-no-files-found: warn
       - name: Preserve raw execution, token, partition and supervision evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "name": "qwen35-2b-mbpp-repair-final-assistant-sft-pilot",
+  "status": "gpu_unvalidated",
+  "sft_variant": "repair_final_assistant",
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "trust_remote_code": false,
+    "license": "Apache-2.0",
+    "checkpoint_stage": "already_post_trained",
+    "loading_path": "text_only_AutoModelForCausalLM"
+  },
+  "sft": {
+    "max_length": 6144,
+    "max_steps": 16,
+    "batch_size": 1,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 0.0001,
+    "seed": 20261207,
+    "device": "cuda",
+    "dtype": "bfloat16",
+    "lora": {
+      "enabled": true,
+      "r": 16,
+      "alpha": 32,
+      "dropout": 0.0,
+      "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"]
+    }
+  },
+  "allowed_data_licenses": ["CC-BY-4.0"],
+  "notes": [
+    "Initialize from the fixed experimental base checkpoint; this does not continue an earlier SFT adapter.",
+    "Only complete successful non-truncated TRAIN repair episodes are eligible; one final-assistant target per episode.",
+    "Earlier assistant attempts and public feedback are masked context, with no silent truncation.",
+    "Dev uses the original admitted single-turn reference loss, not repair success rate.",
+    "Reference/scripted fixtures cannot enter the production launcher. CUDA and memory fit remain unvalidated."
+  ]
+}

@@ -1,5 +1,7 @@
 # 冻结任务上的基模、SFT、DPO 与 GRPO 生成
 
+Phase 3.1 的 `repair_final_assistant` SFT adapter 也通过此入口加载，并强制要求 `sft_reload` 的独立数值与完整 token/labels 重建证据。多轮执行可使用同一保存策略调用 `repair-code`，详见 [多轮修复 SFT](repair_sft.md)。
+
 `posttrainlab generate-code` 为冻结的 public tasks 各生成一个候选。它使用真实 Transformers 因果语言模型，可选加载经过校验的 SFT、DPO 或 GRPO LoRA adapter。DPO、GRPO 必须附带最终训练模型在独立 Python 进程中的重载数值证据。生成完成只证明实际推理与记录完成；代码是否正确由后续独立容器评测判断。
 
 生产加载保留各参数已加载的 dtype：基座按配置加载，PEFT 保留的 float32 LoRA 不会被整模型 `to(bfloat16)` 再次舍入。CUDA bf16 推理采用与训练数值探针相同的 autocast 策略；执行身份同时记录该策略与参数 dtype 处理方式。它保证代码路径意图一致，实际 GPU 数值仍由运行后的独立证据确认。

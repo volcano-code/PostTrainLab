@@ -1,5 +1,11 @@
 # Independent SFT, DPO and GRPO reload verification
 
+Phase 3.1 adds the `repair_final_assistant` SFT variant without changing these
+training kinds. Its fresh-process reload also reconstructs complete repair
+token sequences and final-assistant labels with the saved tokenizer, binds
+episode/source identities, and rejects variant downgrades. See
+[repair SFT](repair_sft.md) for its input snapshot and evidence boundary.
+
 All three trainers record a numerical reference from their **final in-memory trained
 model, before the final `model/` export**. A fresh Python interpreter loads the
 pinned original base plus the saved safetensors LoRA adapter, checks every

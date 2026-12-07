@@ -28,6 +28,7 @@ from .provenance import canonical_sha256, file_sha256
 
 
 _EVIDENCE_LEVELS = {"real_data_sft", "software_fixture"}
+SFT_VARIANTS = {"admitted_single_turn", "repair_final_assistant"}
 _API_VERSIONS = {"trl": "1.19.0", "transformers": "5.25.1", "peft": "0.22.0"}
 _FORBIDDEN_FIELDS = {"verifier", "test_list", "test_imports", "hidden_tests", "test_code"}
 
@@ -48,6 +49,9 @@ def validate_sft_config(config: Any) -> list[str]:
     errors: list[str] = []
     if type(config.get("schema_version")) is not int or config["schema_version"] != 1:
         errors.append("schema_version must be 1")
+    variant = config.get("sft_variant", "admitted_single_turn")
+    if not isinstance(variant, str) or variant not in SFT_VARIANTS:
+        errors.append("sft_variant must be admitted_single_turn or repair_final_assistant")
     model = config.get("model")
     if not isinstance(model, dict):
         errors.append("model must be an object")
@@ -278,6 +282,9 @@ def run_sft(
     tokenizer: Any = None,
     evidence_level: str = "real_data_sft",
     fixture_base_path: str | Path | None = None,
+    repair_export_path: str | Path | None = None,
+    repair_run_path: str | Path | None = None,
+    repair_admission_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Run real TRL SFT and save an auditable result in a new directory.
 
@@ -292,6 +299,12 @@ def run_sft(
         raise ValueError("invalid SFT configuration: " + "; ".join(errors))
     if not isinstance(evidence_level, str) or evidence_level not in _EVIDENCE_LEVELS:
         raise ValueError("unsupported evidence_level")
+    variant = config.get("sft_variant", "admitted_single_turn")
+    repair = variant == "repair_final_assistant"
+    if repair and (repair_export_path is None or repair_run_path is None):
+        raise ValueError("repair SFT requires both the export manifest and its source repair run")
+    if not repair and any(path is not None for path in (repair_export_path, repair_run_path, repair_admission_path)):
+        raise ValueError("repair inputs require the explicit repair_final_assistant SFT variant")
     injected = model is not None or tokenizer is not None
     if injected and (evidence_level != "software_fixture" or model is None or tokenizer is None):
         raise ValueError("model and tokenizer injection together requires software_fixture evidence")
@@ -309,14 +322,26 @@ def run_sft(
     output = Path(output_dir)
     if output.exists():
         raise FileExistsError("SFT output directory must not already exist")
-    partitions, audit = _admit_inputs(
-        Path(train_path), Path(dev_path), set(config["allowed_data_licenses"]), evidence_level,
-    )
+    repair_rows, repair_lineage, repair_plan = None, None, None
+    if repair:
+        from .repair_training import inspect_repair_training_inputs
+        repair_rows, partitions, audit, repair_lineage, repair_plan = inspect_repair_training_inputs(
+            Path(repair_export_path), Path(repair_run_path), Path(train_path), Path(dev_path),
+            allowed_licenses=set(config["allowed_data_licenses"]), evidence_level=evidence_level,
+            admission_path=Path(repair_admission_path) if repair_admission_path is not None else None,
+        )
+    else:
+        partitions, audit = _admit_inputs(
+            Path(train_path), Path(dev_path), set(config["allowed_data_licenses"]), evidence_level,
+        )
     output.mkdir(parents=True, exist_ok=False)
     result: dict[str, Any] = {
         "schema_version": 1,
         "status": "running",
         "evidence_level": evidence_level,
+        "sft_variant": variant,
+        "train_objective": variant,
+        "dev_objective": "admitted_single_turn_teacher_forced",
         "model_quality_evaluated": False,
         "training_executed": False,
         "gpu_validated": False,
@@ -330,6 +355,10 @@ def run_sft(
         "test_data_consumed": False,
         "model": {**config["model"], "injected_fixture": injected},
     }
+    if repair:
+        result["repair_sft"] = repair_lineage
+        result["admitted_task_ids"] = {split: [r["id"] for r in rows] for split, rows in partitions.items()}
+        result["admitted_ids"]["train"] = [row["episode_id"] for row in repair_rows]
     if fixture_base is not None:
         result["fixture_base"] = fixture_base
     run_started = time.perf_counter()
@@ -354,6 +383,9 @@ def run_sft(
 
     _atomic_json(output / "sft_result.json", result)
     try:
+        if repair:
+            from .repair_training import freeze_repair_training_inputs
+            freeze_repair_training_inputs(output, repair_plan)
         # Optional Hub kernels are a separate code-loading path in the pinned
         # Transformers release; trust_remote_code alone does not disable them.
         os.environ["USE_HUB_KERNELS"] = "NO"
@@ -418,9 +450,16 @@ def run_sft(
         prepared = {}
         result["row_preparation"] = {}
         for split, records in partitions.items():
-            rows, report = prepare_sft_rows(records, tokenizer, sft["max_length"])
-            for row, record in zip(rows, records):
-                row["_posttrainlab_id"] = record["id"]
+            if repair and split == "train":
+                from .repair_sft import prepare_repair_sft_rows
+                rows, report = prepare_repair_sft_rows(repair_rows, tokenizer, sft["max_length"])
+                for row, record in zip(rows, repair_rows, strict=True):
+                    row.update(_posttrainlab_id=record["episode_id"], episode_id=record["episode_id"],
+                               task_id=record["task_id"], source_episode_sha256=record["source_episode_sha256"])
+            else:
+                rows, report = prepare_sft_rows(records, tokenizer, sft["max_length"])
+                for row, record in zip(rows, records, strict=True):
+                    row["_posttrainlab_id"] = record["id"]
             prepared[split] = Dataset.from_list(rows)
             result["row_preparation"][split] = report
 
@@ -547,6 +586,8 @@ def run_sft(
         if any(not torch.isfinite(parameter).all().item() for parameter in parameters.values()):
             raise RuntimeError("training produced nonfinite parameters")
         final_parameters = {name: fingerprint(p) for name, p in parameters.items()}
+        result["trainable_parameters"]["before_sha256"] = before
+        result["trainable_parameters"]["after_sha256"] = final_parameters
         changed = [name for name in parameters if before[name] != final_parameters[name]]
         if not changed:
             raise RuntimeError("training changed no trainable parameter")
@@ -595,6 +636,13 @@ def run_sft(
             if artifact_inventory(Path(fixture_base["path"])) != fixture_base["files"]:
                 raise RuntimeError("original software fixture base changed during training")
         capture_cost()
+        if repair:
+            from .repair_training import validate_repair_training_lineage
+            from .training_run import _input_changes
+            changes = _input_changes({path: digest for path, (_, digest) in repair_plan.items()})
+            if changes:
+                raise RuntimeError("; ".join(changes))
+            validate_repair_training_lineage(output, result)
         if sft["device"] == "cuda":
             device = torch.cuda.current_device()
             props = torch.cuda.get_device_properties(device)
@@ -633,7 +681,8 @@ def run_sft(
             "status": "failed", "finished_at": datetime.now(timezone.utc).isoformat(),
             "error": {"type": type(exc).__name__, "message": str(exc)},
         })
-        if isinstance(exc, SFTPreparationError):
+        from .repair_sft import RepairSFTPreparationError
+        if isinstance(exc, (SFTPreparationError, RepairSFTPreparationError)):
             result["preparation_failure"] = exc.report
         _atomic_json(output / "sft_result.json", result)
         raise

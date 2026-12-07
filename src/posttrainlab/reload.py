@@ -138,6 +138,11 @@ def capture_reload_probe(
     if training_kind not in _CONTEXT_POLICIES:
         raise ValueError("unsupported reload training kind")
     profile = config[training_kind]
+    sft_variant = None
+    if training_kind == "sft":
+        sft_variant = config.get("sft_variant", "admitted_single_turn")
+        if not isinstance(sft_variant, str) or sft_variant not in {"admitted_single_turn", "repair_final_assistant"}:
+            raise ValueError("unsupported SFT variant for reload probe capture")
     consumed = set(consumed_train_ids)
     selected = []
     for row in rows:
@@ -181,6 +186,8 @@ def capture_reload_probe(
         },
         "probes": [],
     }
+    if training_kind == "sft":
+        metadata["sft_variant"] = sft_variant
     tensors = {}
     was_training = model.training
     model.eval()
@@ -213,6 +220,20 @@ def capture_reload_probe(
                     rollout_id=row["rollout_id"],
                     source_sequence_sha256=canonical_sha256(row["input_ids"]),
                 )
+            elif sft_variant == "repair_final_assistant":
+                if (row.get("episode_id") != row["_posttrainlab_id"]
+                        or not isinstance(row.get("task_id"), str) or not row["task_id"]
+                        or not isinstance(row.get("source_episode_sha256"), str)
+                        or not _HASH.fullmatch(row["source_episode_sha256"])
+                        or not isinstance(row.get("labels"), list)
+                        or len(row["labels"]) != len(row["input_ids"])):
+                    raise RuntimeError("repair SFT probes require consumed episode identities and final-assistant labels")
+                metadata["probes"][-1].update(
+                    episode_id=row["episode_id"], task_id=row["task_id"],
+                    source_episode_sha256=row["source_episode_sha256"],
+                    source_sequence_sha256=canonical_sha256(row["input_ids"]),
+                    source_labels_sha256=canonical_sha256(row["labels"]),
+                )
             elif training_kind == "dpo":
                 if row.get("pair_id") != row["_posttrainlab_id"] or row.get("preference_branch") != "chosen":
                     raise RuntimeError("DPO probes require an actually consumed chosen preference sequence")
@@ -225,7 +246,7 @@ def capture_reload_probe(
     _new_json(root / "inputs.json", metadata)
     save_file(tensors, str(root / "logits.safetensors"), metadata={"source": _CAPTURE_SOURCE})
     files = artifact_inventory(root)
-    return {
+    descriptor = {
         "schema_version": 1, "kind": f"{training_kind}_reload_probe",
         "capture_source": _CAPTURE_SOURCE, "files": files,
         "files_sha256": canonical_sha256(files),
@@ -236,6 +257,9 @@ def capture_reload_probe(
         "selected_logits": sum(len(probe["logit_token_ids"]) for probe in metadata["probes"]),
         "test_data_consumed": False,
     }
+    if training_kind == "sft":
+        descriptor["sft_variant"] = sft_variant
+    return descriptor
 
 
 def bind_reload_probe(probe: dict, model_artifact_identity: str) -> dict:
@@ -246,6 +270,14 @@ def bind_reload_probe(probe: dict, model_artifact_identity: str) -> dict:
 
 def _validate_probe(metadata: dict, trained: dict, descriptor: dict, training_kind: str = "sft") -> None:
     """Validate the bounded, train-only contract before importing tensor code."""
+    sft_variant = None
+    if training_kind == "sft":
+        from .generation import _sft_variant
+
+        sft_variant = _sft_variant(trained)
+        if any(value.get("sft_variant", "admitted_single_turn") != sft_variant
+               for value in (metadata, descriptor)):
+            raise ValueError("SFT reload probe variant differs from the training result")
     if (type(metadata.get("schema_version")) is not int or metadata["schema_version"] != 1
             or metadata.get("kind") != f"{training_kind}_reload_probe"
             or metadata.get("capture_source") != _CAPTURE_SOURCE
@@ -293,7 +325,9 @@ def _validate_probe(metadata: dict, trained: dict, descriptor: dict, training_ki
                 or not details["shape"] or any(type(n) is not int or n <= 0 for n in details["shape"])
                 or details.get("dtype") not in {"torch.float32", "torch.bfloat16"}):
             raise ValueError("reload probe parameter shape/dtype is invalid")
-    if training_kind in {"grpo", "dpo"} and fingerprints != trained.get("trainable_parameters", {}).get("after_sha256"):
+    require_final_fingerprints = (training_kind in {"grpo", "dpo"} or sft_variant == "repair_final_assistant"
+                                  or "after_sha256" in trained.get("trainable_parameters", {}))
+    if require_final_fingerprints and fingerprints != trained.get("trainable_parameters", {}).get("after_sha256"):
         raise ValueError(f"{training_kind.upper()} probe parameter bytes differ from the final optimizer result")
     probes = metadata.get("probes")
     if not isinstance(probes, list) or not 1 <= len(probes) <= _MAX_PROBES:
@@ -319,6 +353,17 @@ def _validate_probe(metadata: dict, trained: dict, descriptor: dict, training_ki
                    for field in ("pair_id", "source_sequence_sha256"))
         ):
             raise ValueError("DPO reload probe must bind its consumed chosen pair and source sequence")
+        if sft_variant == "repair_final_assistant" and (
+            probe.get("episode_id") != probe["sample_id"]
+            or not isinstance(probe.get("task_id"), str) or not probe["task_id"]
+            or any(not isinstance(probe.get(field), str) or not _HASH.fullmatch(probe[field])
+                   for field in ("source_episode_sha256", "source_sequence_sha256", "source_labels_sha256"))
+        ):
+            raise ValueError("repair SFT reload probes must bind the consumed episode, token sequence and labels")
+        if sft_variant == "admitted_single_turn" and any(
+            field in probe for field in ("episode_id", "source_episode_sha256", "source_labels_sha256")
+        ):
+            raise ValueError("repair SFT probe lineage cannot be downgraded to single-turn")
         vocabulary, ids, selected = probe.get("vocab_size"), probe.get("input_ids"), probe.get("logit_token_ids")
         if (type(vocabulary) is not int or not 1 <= vocabulary <= _MAX_VOCAB
                 or not isinstance(ids, list) or not 1 <= len(ids) <= _MAX_CONTEXT
@@ -605,6 +650,14 @@ def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = 
     config = trained.get("config")
     if validate_config(config):
         raise ValueError(f"reload requires the recorded valid immutable {training_kind.upper()} config")
+    sft_variant = None
+    if training_kind == "sft":
+        from .generation import _sft_variant
+
+        sft_variant = _sft_variant(trained, None if fixture else run.get("identity", {}))
+        repair_snapshot = path.parent / "repair_inputs"
+        if sft_variant == "admitted_single_turn" and (repair_snapshot.exists() or repair_snapshot.is_symlink()):
+            raise ValueError("repair SFT snapshot cannot be downgraded to a single-turn artifact")
     if (trained.get("status") != "completed" or trained.get("training_executed") is not True
             or type(trained.get("global_step")) is not int or trained["global_step"] < 1
             or trained.get("test_data_consumed") is not False
@@ -687,13 +740,59 @@ def _preflight(path: Path, device: str, dtype: str, fixture_base: Path | None = 
     tracked.update(_check_inventory(probe_root, files))
     metadata, _ = _read_hashed(probe_root / "inputs.json")
     _validate_probe(metadata, trained, descriptor, training_kind)
+    repair_records = None
+    if sft_variant == "repair_final_assistant":
+        from .repair_training import validate_repair_training_lineage
+
+        repair_records, repair_tracked = validate_repair_training_lineage(
+            path.parent, trained, None if fixture else run["identity"],
+        )
+        tracked.update(repair_tracked)
+        if not isinstance(repair_records, list) or not repair_records:
+            raise ValueError("repair SFT reload requires the validated train examples")
+        source_records = {record["episode_id"]: record for record in repair_records}
+        if len(source_records) != len(repair_records):
+            raise ValueError("repair SFT reload source contains duplicate episodes")
+        for probe in metadata["probes"]:
+            source = source_records.get(probe["episode_id"])
+            if source is None or any(source.get(field) != probe[field]
+                                     for field in ("episode_id", "task_id", "source_episode_sha256")):
+                raise ValueError("repair SFT probe differs from its validated source episode")
     if training_kind == "grpo":
         tracked.update(_grpo_probe_sources(path.parent, trained, metadata))
     elif training_kind == "dpo":
         tracked.update(_dpo_probe_sources(path.parent, trained, metadata))
     return {"run": run, "trained": trained, "metadata": metadata, "tracked": tracked,
             "model_root": model_root, "probe_root": probe_root, "fixture_base": fixture_base,
-            "run_sha256": run_hash}
+            "run_sha256": run_hash, "sft_variant": sft_variant, "repair_records": repair_records}
+
+
+def _verify_repair_probe_tokens(plan: dict, tokenizer: Any) -> None:
+    """Rebuild full repair inputs and final-assistant masks with the saved tokenizer.
+
+    The numerical probe remains a bounded persistence diagnostic. It need not
+    reach the final target; full sequence and label hashes independently bind
+    that diagnostic to the actual multi-turn supervised training example.
+    """
+    from .repair_sft import prepare_repair_sft_rows
+
+    records = plan.get("repair_records")
+    if not isinstance(records, list) or not records:
+        raise ValueError("repair SFT tokenizer reconstruction requires validated train records")
+    prepared, _ = prepare_repair_sft_rows(records, tokenizer, plan["trained"]["config"]["sft"]["max_length"])
+    by_episode = {record["episode_id"]: row for record, row in zip(records, prepared, strict=True)}
+    for probe in plan["metadata"]["probes"]:
+        row = by_episode.get(probe["episode_id"])
+        if row is None:
+            raise ValueError("repair SFT probe episode is absent from reconstructed train records")
+        sequence, labels = row["input_ids"], row["labels"]
+        context = sequence[:min(len(sequence) - 1, _MAX_CONTEXT)]
+        if (canonical_sha256(sequence) != probe["source_sequence_sha256"]
+                or canonical_sha256(labels) != probe["source_labels_sha256"]
+                or len(sequence) != probe["source_sequence_length"]
+                or context != probe["input_ids"]
+                or sequence[len(context)] != probe["target_token_id"]):
+            raise ValueError("repair SFT probe full tokens, labels or bounded prefix differ from the saved tokenizer")
 
 
 def _load_and_compare(plan: dict, device: str, dtype: str) -> dict:
@@ -753,6 +852,8 @@ def _load_and_compare(plan: dict, device: str, dtype: str) -> dict:
     if (not isinstance(template, str)
             or hashlib.sha256(template.encode("utf-8")).hexdigest() != metadata["chat_template_sha256"]):
         raise RuntimeError("saved tokenizer chat template differs from training")
+    if plan.get("sft_variant") == "repair_final_assistant":
+        _verify_repair_probe_tokens(plan, tokenizer)
     parameters = dict(model.named_parameters())
     for name, digest in metadata["trainable_parameter_sha256"].items():
         if name not in parameters:
@@ -789,7 +890,7 @@ def _load_and_compare(plan: dict, device: str, dtype: str) -> dict:
         })
     if device == "cuda":
         torch.cuda.synchronize()
-    return {
+    result = {
         "numerical_match": all(row["tolerance_violations"] == 0 for row in comparisons),
         "max_absolute_error": max(row["max_absolute_error"] for row in comparisons),
         "max_relative_error": max(row["max_relative_error"] for row in comparisons),
@@ -812,12 +913,17 @@ def _load_and_compare(plan: dict, device: str, dtype: str) -> dict:
                        "peak_allocated_bytes": torch.cuda.max_memory_allocated() if device == "cuda" else None,
                        "peak_reserved_bytes": torch.cuda.max_memory_reserved() if device == "cuda" else None},
     }
+    if plan.get("sft_variant") is not None:
+        result["sft_variant"] = plan["sft_variant"]
+    if plan.get("sft_variant") == "repair_final_assistant":
+        result["repair_token_reconstruction_verified"] = True
+    return result
 
 
 def _protect_output(path: Path, output: Path, fixture_base: Path | None) -> None:
     if output.exists() or output.is_symlink():
         raise FileExistsError("reload output report must be a fresh path")
-    for directory in (path.parent / "model", path.parent / "reload_probe", fixture_base):
+    for directory in (path.parent / "model", path.parent / "reload_probe", path.parent / "repair_inputs", fixture_base):
         if directory is not None and output.resolve().is_relative_to(directory.resolve()):
             raise ValueError("reload report must stay outside immutable input artifacts")
 
@@ -838,6 +944,8 @@ def _worker(path: Path, output: Path, device: str, dtype: str, fixture_base: Pat
     try:
         plan = _preflight(path, device, dtype, fixture_base, training_kind)
         report["training_report_sha256"] = plan["run_sha256"]
+        if training_kind == "sft":
+            report["sft_variant"] = plan["sft_variant"]
         if fixture_base is None:
             from .cli import code_checkout
 
@@ -1027,6 +1135,12 @@ def _validate_reload_evidence(training_run_path: str | Path, report_path: str | 
         raise ValueError("reload evidence lacks its numerical runtime")
     plan = _preflight(path, runtime.get("device"), runtime.get("dtype"), fixture_base, training_kind)
     trained, metadata = plan["trained"], plan["metadata"]
+    if training_kind == "sft":
+        if report.get("sft_variant", "admitted_single_turn") != plan["sft_variant"]:
+            raise ValueError("SFT reload report variant differs from its current training artifact")
+        if (plan["sft_variant"] == "repair_final_assistant"
+                and report.get("repair_token_reconstruction_verified") is not True):
+            raise ValueError("repair SFT reload requires saved-tokenizer reconstruction evidence")
     if (report.get("training_report_sha256") != plan["run_sha256"]
             or report.get("model_artifact_identity") != trained["model_artifact_identity"]
             or report.get("probe_binding_sha256") != trained["reload_probe"]["binding_sha256"]
@@ -1066,7 +1180,7 @@ def _validate_reload_evidence(training_run_path: str | Path, report_path: str | 
     tracked = {**plan["tracked"], report_path: report_hash}
     if _input_changes(tracked):
         raise ValueError("reload evidence changed during downstream validation")
-    return {
+    identity = {
         "reload_report_sha256": report_hash,
         "training_report_sha256": plan["run_sha256"],
         "model_artifact_identity": trained["model_artifact_identity"],
@@ -1074,7 +1188,12 @@ def _validate_reload_evidence(training_run_path: str | Path, report_path: str | 
         "trainable_parameter_identity": metadata["trainable_parameter_identity"],
         "verification_code_revision": report.get("code_revision"),
         "runtime": dict(runtime),
-    }, tracked
+    }
+    if training_kind == "sft":
+        identity["sft_variant"] = plan["sft_variant"]
+        if plan["sft_variant"] == "repair_final_assistant":
+            identity["repair_token_reconstruction_verified"] = True
+    return identity, tracked
 
 
 def _main() -> int:

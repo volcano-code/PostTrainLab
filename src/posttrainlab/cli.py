@@ -81,6 +81,13 @@ def main(argv: list[str] | None = None) -> int:
     sft.add_argument("--admission", type=Path, required=True)
     sft.add_argument("--run-dir", type=Path, required=True)
     sft.add_argument("--check-only", action="store_true")
+    repair_sft = commands.add_parser("repair-sft", help="train final-assistant SFT from admitted TRAIN repair episodes")
+    repair_sft.add_argument("--config", type=Path, required=True)
+    repair_sft.add_argument("--admission", type=Path, required=True)
+    repair_sft.add_argument("--export", type=Path, required=True)
+    repair_sft.add_argument("--source-run", type=Path, required=True)
+    repair_sft.add_argument("--run-dir", type=Path, required=True)
+    repair_sft.add_argument("--check-only", action="store_true")
     sandbox_check = commands.add_parser("sandbox-doctor", help="verify the isolated Docker execution backend")
     sandbox_check.add_argument("--protocol", type=Path, required=True)
     eval_prepare = commands.add_parser("prepare-code-eval", help="freeze public tasks and separate verifiers")
@@ -194,6 +201,10 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "sft":
             from .training_run import launch_sft
             result = launch_sft(args.config, args.admission, args.run_dir, check_only=args.check_only)
+        elif args.command == "repair-sft":
+            from .repair_training import launch_repair_sft
+            result = launch_repair_sft(args.config, args.admission, args.export, args.source_run,
+                                      args.run_dir, check_only=args.check_only)
         elif args.command == "sandbox-doctor":
             from .sandbox import DockerSandbox
             result = DockerSandbox(_read(args.protocol)["sandbox"]).preflight()

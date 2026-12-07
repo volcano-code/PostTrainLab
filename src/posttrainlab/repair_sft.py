@@ -1,15 +1,17 @@
-"""Export final-success repair examples and verify their SFT token labels.
+"""Admit final-success repair examples and verify their SFT token labels.
 
-These examples are independent of the existing single-turn ``run_sft`` API.
-Export does not tokenize, train, or attest to rollout log probabilities.  The
-preparation function supervises only the last assistant turn, using the given
-tokenizer's actual chat template and an exact token-prefix check.
+Export does not tokenize, train, or attest to rollout log probabilities. The
+training loader reconstructs every selection and public message from the full
+verified source run; a self-hashed export alone is insufficient. Preparation
+supervises only the last assistant turn, using the given tokenizer's actual
+chat template and an exact token-prefix check.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 from collections import Counter
 from pathlib import Path
@@ -85,25 +87,12 @@ def _public_example(episode: dict, source_evidence_level: str) -> dict:
     }
 
 
-def export_repair_sft(
-    run_manifest_path: Path, output_dir: Path, *, allow_fixture: bool = False,
-) -> dict:
-    """Export one final-success example per train episode from a verified run.
-
-    No successful episodes produces an explicit ``ok=False`` manifest and an
-    empty examples file, never a successful empty dataset. The run loader is
-    responsible for artifact hashes and full episode/task coverage; this layer
-    additionally rejects every held-out episode, even one filtered from SFT.
-    """
+def _export_content(
+    run: dict, episodes: list[dict], source_hash: str, *, allow_fixture: bool,
+) -> tuple[dict, list[dict], bytes]:
+    """Reconstruct the exact export claim from a verified complete source run."""
     if type(allow_fixture) is not bool:
         raise ValueError("allow_fixture must be boolean")
-    source_path, output = Path(run_manifest_path), Path(output_dir)
-    if output.exists() or output.is_symlink():
-        raise FileExistsError("repair SFT output already exists")
-    source_hash = file_sha256(source_path)
-    run, episodes = _load_repair_run(source_path, allow_fixture=allow_fixture)
-    if file_sha256(source_path) != source_hash:
-        raise ValueError("repair run manifest changed during export admission")
     if run.get("ok") is not True or run.get("split") != "train" or run.get("train_only") is not True:
         raise ValueError("repair SFT export requires a complete successful train-only run")
     if type(run.get("fixture")) is not bool:
@@ -169,6 +158,29 @@ def export_repair_sft(
         }},
     }
     manifest["export_id"] = canonical_sha256(manifest)
+    return manifest, rows, payload
+
+
+def export_repair_sft(
+    run_manifest_path: Path, output_dir: Path, *, allow_fixture: bool = False,
+) -> dict:
+    """Export one final-success example per train episode from a verified run.
+
+    No successful episodes produces an explicit ``ok=False`` manifest and an
+    empty examples file, never a successful empty dataset. The run loader is
+    responsible for artifact hashes and full episode/task coverage; this layer
+    additionally rejects every held-out episode, even one filtered from SFT.
+    """
+    if type(allow_fixture) is not bool:
+        raise ValueError("allow_fixture must be boolean")
+    source_path, output = Path(run_manifest_path), Path(output_dir)
+    if output.exists() or output.is_symlink():
+        raise FileExistsError("repair SFT output already exists")
+    source_hash = file_sha256(source_path)
+    run, episodes = _load_repair_run(source_path, allow_fixture=allow_fixture)
+    if file_sha256(source_path) != source_hash:
+        raise ValueError("repair run manifest changed during export admission")
+    manifest, _, payload = _export_content(run, episodes, source_hash, allow_fixture=allow_fixture)
     output.mkdir(parents=True, exist_ok=False)
     try:
         (output / "repair_sft_examples.jsonl").write_bytes(payload)
@@ -180,6 +192,145 @@ def export_repair_sft(
         shutil.rmtree(output)
         raise
     return manifest
+
+
+def _regular_input(path: Path) -> Path:
+    """Reject symlink aliases, including directory aliases, before reading."""
+    absolute = Path(path).absolute()
+    if any(part.is_symlink() for part in (*absolute.parents, absolute)):
+        raise ValueError("repair SFT input files/directories cannot be symlinks")
+    if not absolute.is_file():
+        raise ValueError("repair SFT inputs must be regular files")
+    return absolute.resolve()
+
+
+def _export_inputs(
+    manifest_path: Path, run_manifest_path: Path, *, allow_fixture: bool,
+) -> tuple[dict, list[dict], dict[Path, str]]:
+    """Validate a source-bound export and retain every byte opened by loaders."""
+    from .code_eval import _digest, _jsonl, _self_hash
+    from .repair_data import repair_bundle_files
+    from .training_run import _input_changes, _read_hashed
+
+    if type(allow_fixture) is not bool:
+        raise ValueError("allow_fixture must be boolean")
+    path, source_path = _regular_input(manifest_path), _regular_input(run_manifest_path)
+    manifest, manifest_hash = _read_hashed(path)
+    run_before, run_hash = _read_hashed(source_path)
+    _self_hash(manifest, "export_id")
+    if (type(manifest.get("schema_version")) is not int or manifest["schema_version"] != 1
+            or manifest.get("kind") != "repair_sft_examples" or manifest.get("ok") is not True
+            or manifest.get("split") != "train" or manifest.get("train_only") is not True
+            or type(manifest.get("fixture")) is not bool):
+        raise ValueError("repair SFT training requires a successful nonempty train-only export")
+    if manifest["fixture"] and not allow_fixture:
+        raise ValueError("repair SFT fixtures require explicit allow_fixture")
+    files = manifest.get("files")
+    if not isinstance(files, dict) or set(files) != {"repair_sft_examples.jsonl"}:
+        raise ValueError("repair SFT export must declare only repair_sft_examples.jsonl")
+    info = files["repair_sft_examples.jsonl"]
+    if (not isinstance(info, dict) or set(info) != {"sha256", "records", "role"}
+            or not _digest(info.get("sha256"))
+            or type(info.get("records")) is not int or info["records"] < 1
+            or info.get("role") != "public_final_success_sft_examples"):
+        raise ValueError("repair SFT examples file metadata is invalid")
+    examples_path = _regular_input(path.parent / "repair_sft_examples.jsonl")
+    rows, rows_hash = _jsonl(examples_path, info["sha256"])
+    if len(rows) != info["records"]:
+        raise ValueError("repair SFT example count differs from file metadata")
+
+    # Bind input bytes before semantic validation. Names are a closed set, so
+    # even a malformed declaration cannot make this admission read outside the
+    # source run or its frozen snapshot.
+    if (run_before.get("split") != "train" or run_before.get("train_only") is not True
+            or run_before.get("bundle_manifest") != "bundle/repair_manifest.json"
+            or type(run_before.get("fixture")) is not bool):
+        raise ValueError("repair SFT source must be a complete train-only repair run")
+    run_files = run_before.get("files")
+    if not isinstance(run_files, dict) or set(run_files) != {"episodes.jsonl", "public_traces.jsonl"}:
+        raise ValueError("repair SFT source requires controller episodes and public traces")
+    tracked = {path: manifest_hash, examples_path: rows_hash, source_path: run_hash}
+    for name, details in run_files.items():
+        if (not isinstance(details, dict) or set(details) != {"sha256", "records"}
+                or not _digest(details.get("sha256"))
+                or type(details.get("records")) is not int or details["records"] < 1):
+            raise ValueError("repair source result file metadata is invalid")
+        tracked[_regular_input(source_path.parent / name)] = details["sha256"]
+    bundle_path = _regular_input(source_path.parent / "bundle/repair_manifest.json")
+    bundle, _ = _read_hashed(bundle_path)
+    source_info = bundle.get("source_bundle")
+    bundle_files, source_files = bundle.get("files"), bundle.get("source_files")
+    if (bundle.get("split") != "train" or bundle.get("train_only") is not True
+            or not isinstance(source_info, dict)
+            or source_info.get("kind") != "frozen_rl_train_bundle"
+            or source_info.get("path") != "source/rl_manifest.json"
+            or not isinstance(bundle_files, dict)
+            or set(bundle_files) != {"public_tasks.jsonl", "final_verifiers.jsonl"}
+            or not isinstance(source_files, dict)
+            or set(source_files) != {"source/rl_manifest.json", "source/public_tasks.jsonl", "source/verifiers.jsonl"}):
+        raise ValueError("repair SFT source snapshot must retain the complete TRAIN RL bundle")
+    if run_before["fixture"] is False and bundle.get("fixture") is not False:
+        raise ValueError("fixture source data cannot be promoted to a production repair run")
+    if (run_before["fixture"] is False
+            and (run_before.get("code_dirty") is not False
+                 or not isinstance(run_before.get("code_revision"), str)
+                 or not re.fullmatch(r"[0-9a-f]{40}", run_before["code_revision"]))):
+        raise ValueError("production repair SFT requires a clean immutable source-run revision")
+    tracked.update(repair_bundle_files(bundle_path, bundle))
+    for candidate in tracked:
+        _regular_input(candidate)
+    if _input_changes(tracked):
+        raise ValueError("repair SFT inputs changed during admission binding")
+
+    # This loader checks the complete episode set, source task partition,
+    # results, feedback and public-trace separation, including excluded tasks.
+    run, episodes = _load_repair_run(source_path, allow_fixture=allow_fixture)
+    if canonical_sha256(run) != canonical_sha256(run_before):
+        raise ValueError("repair run manifest changed during SFT admission")
+    expected, expected_rows, _ = _export_content(run, episodes, run_hash, allow_fixture=allow_fixture)
+    if not expected["ok"]:
+        raise ValueError("repair SFT source has no eligible successful train episodes")
+    if canonical_sha256(rows) != canonical_sha256(expected_rows):
+        raise ValueError("repair SFT examples differ from reconstructed complete source episodes")
+    # Whitespace is not semantic evidence; its exact bytes are still bound by
+    # the manifest and postflight. All manifest claims and types are rebuilt.
+    expected["files"]["repair_sft_examples.jsonl"]["sha256"] = rows_hash
+    expected.pop("export_id")
+    expected["export_id"] = canonical_sha256(expected)
+    if canonical_sha256(manifest) != canonical_sha256(expected):
+        raise ValueError("repair SFT manifest differs from reconstructed source selection and provenance")
+    for candidate in tracked:
+        _regular_input(candidate)
+    if _input_changes(tracked):
+        raise ValueError("repair SFT inputs changed during source validation")
+    return manifest, rows, tracked
+
+
+def load_repair_sft(
+    manifest_path: Path, run_manifest_path: Path, *, allow_fixture: bool = False,
+) -> tuple[dict, list[dict]]:
+    """Admit only a faithful, nonempty export from a complete TRAIN repair run.
+
+    The original source run and its frozen bundle are required. Recomputed
+    export hashes cannot authorize changed targets, feedback, sample weights,
+    exclusions, evidence levels or fixture labels. This validates consistency,
+    not model quality or the original external dataset's admission bytes; a
+    production launcher must additionally bind that admission independently.
+    """
+    manifest, rows, _ = _export_inputs(manifest_path, run_manifest_path, allow_fixture=allow_fixture)
+    return manifest, rows
+
+
+def repair_sft_input_files(manifest_path: Path, run_manifest_path: Path) -> dict[Path, str]:
+    """Return every validated export/source input for unchanged-input checks.
+
+    Includes examples, the complete source run and both public/private frozen
+    source partitions. Fixtures are accepted here so CPU software runs can bind
+    their inputs too; this inventory is not permission to treat them as real
+    data. Production callers must use ``load_repair_sft`` without opt-in first.
+    """
+    _, _, tracked = _export_inputs(manifest_path, run_manifest_path, allow_fixture=True)
+    return tracked
 
 
 class RepairSFTPreparationError(ValueError):

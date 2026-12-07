@@ -173,6 +173,39 @@ def _dpo_adapter_from_run(path: Path, model_config: dict) -> tuple[Path, dict, d
     return _trained_adapter_from_run(path, model_config, "dpo")
 
 
+def _sft_variant(trained: dict, launch_identity: dict | None = None) -> str:
+    """Resolve legacy single-turn SFT without allowing repair lineage to vanish.
+
+    A missing variant is compatible only with the historical single-turn
+    contract. Repair artifacts explicitly bind both their config and result;
+    production launch identities additionally carry the same variant.
+    """
+    config = trained.get("config", {})
+    if not isinstance(config, dict):
+        raise ValueError("SFT variant requires a recorded configuration object")
+    variant = config.get("sft_variant", "admitted_single_turn")
+    if not isinstance(variant, str) or variant not in {"admitted_single_turn", "repair_final_assistant"}:
+        raise ValueError("unsupported SFT variant")
+    if trained.get("sft_variant", "admitted_single_turn") != variant:
+        raise ValueError("SFT result variant differs from its configuration")
+    if launch_identity is not None:
+        if not isinstance(launch_identity, dict) or launch_identity.get("sft_variant", "admitted_single_turn") != variant:
+            raise ValueError("SFT launch identity variant differs from its training result")
+    if variant == "repair_final_assistant":
+        if not isinstance(trained.get("repair_sft"), dict) or not trained["repair_sft"]:
+            raise ValueError("repair SFT variant requires its recorded data lineage")
+        if launch_identity is not None and (
+            not isinstance(launch_identity.get("repair_sft"), dict) or not launch_identity["repair_sft"]
+        ):
+            raise ValueError("repair SFT launch requires its recorded data lineage")
+        if launch_identity is not None and launch_identity["repair_sft"] != trained["repair_sft"]:
+            raise ValueError("repair SFT launch lineage differs from its training result")
+    elif (any("repair_sft" in value for value in (config, trained, launch_identity or {}))
+          or trained.get("train_objective") == "repair_final_assistant"):
+        raise ValueError("repair SFT lineage cannot be downgraded to the single-turn variant")
+    return variant
+
+
 def _trained_adapter_from_run(path: Path, model_config: dict, method: str) -> tuple[Path, dict, dict[Path, str]]:
     label = method.upper()
     if path.is_symlink():
@@ -189,6 +222,10 @@ def _trained_adapter_from_run(path: Path, model_config: dict, method: str) -> tu
         or type(trained.get("global_step")) is not int or trained["global_step"] < 1
     ):
         raise ValueError(f"{label} run lacks completed real-data optimizer evidence")
+    sft_variant = _sft_variant(trained, run.get("identity", {})) if method == "sft" else None
+    repair_snapshot = path.parent / "repair_inputs"
+    if sft_variant == "admitted_single_turn" and (repair_snapshot.exists() or repair_snapshot.is_symlink()):
+        raise ValueError("repair SFT snapshot cannot be downgraded to a single-turn artifact")
     source_model = trained.get("model", {})
     if source_model.get("injected_fixture") is not False or any(
         source_model.get(name) != model_config[name] for name in ("id", "revision")
@@ -237,6 +274,8 @@ def _trained_adapter_from_run(path: Path, model_config: dict, method: str) -> tu
         f"{method}_run_sha256": digest, "chat_template_sha256": trained.get("chat_template_sha256"),
         "training_method": method,
     }
+    if method == "sft":
+        metadata["sft_variant"] = sft_variant
     if method in {"grpo", "dpo"}:
         metadata["initial_sft_adapter"] = copy.deepcopy(trained.get("initial_sft_adapter"))
     if method == "dpo":
@@ -264,6 +303,8 @@ def _generation_adapter(config: dict, config_path: Path) -> tuple[Path | None, d
     reload_path = config.get(f"{method}_reload")
     if method in {"grpo", "dpo"} and reload_path is None:
         raise ValueError(f"{method.upper()} generation requires its independent reload evidence")
+    if method == "sft" and metadata["sft_variant"] == "repair_final_assistant" and reload_path is None:
+        raise ValueError("repair SFT generation requires its independent reload evidence")
     if reload_path is not None:
         from .reload import validate_dpo_reload_evidence, validate_grpo_reload_evidence, validate_sft_reload_evidence
 
@@ -273,6 +314,8 @@ def _generation_adapter(config: dict, config_path: Path) -> tuple[Path | None, d
         verified_runtime = reload_identity.get("runtime", {})
         if any(verified_runtime.get(name) != config["runtime"][name] for name in ("device", "dtype")):
             raise ValueError("generation device/dtype differs from the independently verified reload runtime")
+        if method == "sft" and reload_identity.get("sft_variant", "admitted_single_turn") != metadata["sft_variant"]:
+            raise ValueError("generation SFT variant differs from the independently verified reload")
         metadata["reload_verification"] = reload_identity
         tracked.update(reload_inputs)
     return root, metadata, tracked
@@ -315,6 +358,10 @@ def _fixture_local_artifact(paths: tuple[Path, Path | None, Path | None, str], c
             "chat_template_sha256": trained["chat_template_sha256"],
             "reload_verification": identity,
         })
+        if method == "sft":
+            metadata["sft_variant"] = _sft_variant(trained)
+            if identity.get("sft_variant", "admitted_single_turn") != metadata["sft_variant"]:
+                raise ValueError("fixture SFT variant differs from the independently verified reload")
         if method in {"grpo", "dpo"}:
             metadata["initial_sft_adapter"] = copy.deepcopy(trained.get("initial_sft_adapter"))
         if method == "dpo":

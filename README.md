@@ -4,11 +4,19 @@
 
 面向大模型算法研究的可复现实验项目：在固定生成 token、工具调用和训练计算预算下，研究后训练如何提升多轮任务成功率、失败恢复与泛化能力。
 
-## 当前状态：多轮代码修复环境与最终回答监督
+## 当前状态：多轮修复 SFT 训练、独立重载与保存模型生成
+
+**Phase 3.1 / v0.9.0（2026-12-07）** 将多轮成功轨迹接入真实 TRL/PEFT 优化器：最后一次成功 assistant 回答参与损失，先前错误回答和反馈保持为上下文。训练入口回溯完整修复记录，与原 admission 的 train/dev 和 train verifier 精确绑定，保存可重新验证的输入快照；脚本参考策略只能作为软件 fixture。新变体 `repair_final_assistant` 贯穿训练、保存、独立重载和生成，不能通过重写标签冒充普通单轮训练。
+
+实际 CPU 集成已通过 **16/16 检查**：119 条修复样本全部验证真实 token/mask，2 次 LoRA 更新实际消费 2 条 train 样本、2,680 输入 / 341 监督 tokens，42 条原始单轮 dev 完成 loss 计算。16 个 LoRA 张量变化；独立进程重载参数字节一致、保存前后探针误差 0，并使用保存的 tokenizer 重建完整训练序列与 labels。已保存的 adapter 随后完成两次真实生成，输入 866→1025 tokens、输出各 8 tokens。生成中的反馈是明确标记的合成消息，不是自主修复成功证据。
+
+生产入口 `repair-sft`、GPU pilot 配置与保存模型 `repair-code` 配置已经接通。**完整 Qwen3.5-2B GPU 更新、显存实测、多轮能力增益与在线多轮 GRPO 仍未验收。** 原始 dev loss 仅是单轮 teacher-forced 诊断。来源、命令与证据边界见 [多轮修复 SFT](docs/repair_sft.md)。
+
+### Phase 3.0：执行环境与样本导出
 
 **Phase 3.0 / v0.8.0** 新增真实模型驱动的完整程序修复入口：每轮生成代码、在 Docker 中执行公开测试、将白名单反馈放入下一轮上下文，停止交互后仅执行一次保留测试评分。119 / 42 / 257 个 train / dev / test 任务完整冻结，不筛掉困难任务。公开首条断言与终态其余断言分开保存并绑定原始数据来源；这些断言在上游本就公开，不能包装成新鲜或无污染 benchmark。
 
-环境分别计量生成回合、真实模型 token、实际 Docker 调用、verifier RPC 与时间。正常终止、预算截断和基础设施失败各自保留语义。成功 train episode 可以导出一条最终 assistant 目标；历史错误答案和公开反馈只作上下文，实际 tokenizer 检查所有历史标签为 `-100`。**已实现执行、导出和 token mask 准备；尚未接通生产多轮 SFT 优化器或在线多轮 GRPO，也没有完整 2B GPU 能力增益结果。** 命令、协议和证据边界见 [多轮代码修复](docs/code_repair.md)。
+环境分别计量生成回合、真实模型 token、实际 Docker 调用、verifier RPC 与时间。正常终止、预算截断和基础设施失败各自保留语义。成功 train episode 可以导出一条最终 assistant 目标；历史错误答案和公开反馈只作上下文，实际 tokenizer 检查所有历史标签为 `-100`。Phase 3.0 完成执行、导出和 token mask 准备，Phase 3.1 在其上实现实际训练。命令、协议和证据边界见 [多轮代码修复](docs/code_repair.md)。
 
 **2026-12-05 云端验收：8/8 jobs、25/25 多轮集成检查通过。** 完整 119 题参考程序各经历两轮修复，实际执行 238 次公开 Docker 检查和 119 次终态评分。随机 tiny Qwen2 完成两次真实生成，输入 785→963 tokens、输出各 8 tokens，两轮均为无效 Python，未进入 Docker。最终目标标签检查得到 1009 总 tokens / 976 屏蔽 / 33 监督；真实模型 loss 与独立交叉熵差为 0。Python 3.11/3.12 各收集 450 项契约，依赖保护跳过的真实 tokenizer 项在 repair job 的 27 项训练依赖测试中通过。**126 份原始 JSON/JSONL、三个 ZIP digest 和 14 项独立复核**见 [Phase 3.0 归档](evidence/phase3_0-2026-12-05/README.md)。参考程序和随机模型均为软件证据。
 
@@ -70,6 +78,7 @@ python scripts/smoke_generation.py --output-dir outputs/generation-cpu-smoke
 | `fetch-data` / `prepare-data` | 固定 URL、SHA256、许可署名；跨划分 prompt/AST 重复隔离；verifier 与 SFT 数据分离 | MBPP 是历史公开基线，不能排除预训练污染 |
 | `gpu-doctor` / GPU canary | 锁定版本、后端策略、设备/BF16/空闲显存；实际 CUDA loss、单步 Qwen 更新/独立重载/缓存检查入口 | CPU CI 仅验证拒绝与诊断；真实 GPU canary 及完整实验待执行 |
 | `sft` | 真实 TRL/PEFT 优化；回答标签；LoRA 实际命中；梯度、参数变化和 optimizer checkpoint | 2B/GPU pilot 仍需实际设备运行；没有能力提升结论 |
+| `repair-sft` | 完整 train 修复来源与 admission 绑定；最终 assistant-only 优化；输入快照、variant 与全序列/labels 独立重建；保存 adapter 实际生成 | CPU 参考轨迹和随机模型是软件证据；单轮 dev loss 不是修复成功率，尚未完成在线多轮 GRPO |
 | `smoke_sft.py` | CPU 实际更新小模型，保存 Adam 状态、重载相同基座与 adapter、比较 logits | 软件数值集成，不是预训练模型实验 |
 | `check_sft_tokenizer.py` | 固定 Qwen tokenizer；全量 train/dev 模板、前缀和长度检查 | 不验证模型 forward、CUDA 或任务完成率 |
 | `prepare-code-eval` | 验证数据准入，冻结完整 dev/test 集、函数签名、提示词、独立 verifier 与协议哈希 | 历史公开数据的训练流程隔离不等于消除预训练污染 |

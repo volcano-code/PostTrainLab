@@ -175,7 +175,8 @@ def _postflight(tracked: dict[Path, str], code_revision: str) -> list[str]:
 
 
 def launch_sft(config_path: Path, admission_manifest_path: Path, output_dir: Path,
-               *, check_only: bool = False) -> dict:
+               *, check_only: bool = False, repair_export_path: Path | None = None,
+               repair_run_path: Path | None = None) -> dict:
     """Validate, optionally invoke SFT, then bind its result to unchanged inputs.
 
     A successful check-only result never executes training or creates the run
@@ -202,6 +203,12 @@ def launch_sft(config_path: Path, admission_manifest_path: Path, output_dir: Pat
         config_errors = validate_sft_config(config)
         if config_errors:
             raise ValueError("invalid SFT config: " + "; ".join(config_errors))
+        variant = config.get("sft_variant", "admitted_single_turn")
+        repair = variant == "repair_final_assistant"
+        if repair and (repair_export_path is None or repair_run_path is None):
+            raise ValueError("repair SFT requires both its exported examples and source repair run")
+        if not repair and (repair_export_path is not None or repair_run_path is not None):
+            raise ValueError("repair inputs require config.sft_variant=repair_final_assistant")
         selected = _admitted_splits(manifest, manifest_path.parent)
         licenses = set(config["allowed_data_licenses"])
         if manifest["source"]["license"] not in licenses:
@@ -214,6 +221,14 @@ def launch_sft(config_path: Path, admission_manifest_path: Path, output_dir: Pat
                 raise ValueError(f"{split} file fingerprint differs from admission")
             tracked[entry["path"]] = actual
         audit = _check_consumed_rows(selected, manifest["source"], licenses)
+        repair_lineage = None
+        if repair:
+            from .repair_training import inspect_repair_training_inputs
+            _, _, _, repair_lineage, repair_plan = inspect_repair_training_inputs(
+                Path(repair_export_path), Path(repair_run_path), selected["train"]["path"], selected["dev"]["path"],
+                allowed_licenses=licenses, evidence_level="real_data_sft", admission_path=manifest_path,
+            )
+            tracked.update({path: digest for path, (_, digest) in repair_plan.items()})
         from .cli import code_checkout
         head, dirty = code_checkout()
         if dirty or not isinstance(head, str) or not _COMMIT.fullmatch(head):
@@ -225,7 +240,10 @@ def launch_sft(config_path: Path, admission_manifest_path: Path, output_dir: Pat
             "data": {split: {"sha256": selected[split]["sha256"], "records": selected[split]["records"]}
                      for split in ("train", "dev", "test")},
             "model": copy.deepcopy(config["model"]), "environment": environment,
+            "sft_variant": variant,
         }
+        if repair:
+            identity["repair_sft"] = repair_lineage
         report.update(identity=identity, run_identity=canonical_sha256(identity),
                       train_dev_audit=audit, test_contents_opened=False,
                       held_out_fingerprint_verified=False,
@@ -240,7 +258,10 @@ def launch_sft(config_path: Path, admission_manifest_path: Path, output_dir: Pat
         trainer_result = None
         invocation_errors = []
         try:
-            trainer_result = run_sft(config, selected["train"]["path"], selected["dev"]["path"], output_dir)
+            repair_kwargs = ({"repair_export_path": repair_export_path, "repair_run_path": repair_run_path,
+                              "repair_admission_path": manifest_path} if repair else {})
+            trainer_result = run_sft(config, selected["train"]["path"], selected["dev"]["path"], output_dir,
+                                     **repair_kwargs)
         except Exception as exc:
             invocation_errors.append(f"training invocation failed: {type(exc).__name__}: {exc}")
             failure_path = output_dir / "sft_result.json"
@@ -262,6 +283,12 @@ def launch_sft(config_path: Path, admission_manifest_path: Path, output_dir: Pat
             or trainer_result["global_step"] < 1
         ):
             invocation_errors.append("trainer did not verify a completed optimizer step")
+        if not invocation_errors and repair:
+            try:
+                from .repair_training import validate_repair_training_lineage
+                validate_repair_training_lineage(output_dir, trainer_result, identity)
+            except (ValueError, KeyError, TypeError, OSError) as exc:
+                invocation_errors.append(f"repair trainer lineage verification failed: {type(exc).__name__}: {exc}")
         report["errors"] = invocation_errors + changed
         report["ok"] = not report["errors"]
         report["status"] = "invalidated" if changed else ("completed" if report["ok"] else "failed")
