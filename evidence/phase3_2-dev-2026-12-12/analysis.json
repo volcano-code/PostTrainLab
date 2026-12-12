@@ -1,0 +1,107 @@
+{
+  "experiment_id": "bdf69c9fce7682b3fc374f8c5d6abbdb7734697be0d06467cbe78897d1232e12",
+  "experiment_sha256": "2cb81c662e3148847e75173d65cf07e179ae1069d3f67b001b749ee8e7de9a1a",
+  "experiment_wall_seconds": 151.98683754302328,
+  "kind": "single_turn_dev_analysis",
+  "manifest_id": "34485f6629e6c7468563dec2260346e138f8c9e6e75ef35c926cfefae2fe1122",
+  "ok": true,
+  "paired": {
+    "base_only": 3,
+    "both_fail": 20,
+    "both_pass": 19,
+    "mcnemar_exact_two_sided_p": 0.25,
+    "paired_bootstrap_ci95": [
+      -0.16666666666666666,
+      0.0
+    ],
+    "sft_minus_base_pass_at_1": -0.07142857142857145,
+    "sft_net_wins": -3,
+    "sft_only": 0
+  },
+  "policies": {
+    "base": {
+      "completion_tokens_including_eos": 3085,
+      "decode_seconds": null,
+      "execution_seconds": 13.801703257893678,
+      "generation_seconds": 47.01692351477686,
+      "gpu_peak_allocated_bytes": 3810190848,
+      "gpu_peak_reserved_bytes": 3888119808,
+      "length_terminated": 0,
+      "length_terminated_failures": 0,
+      "mean_completion_tokens": 73.45238095238095,
+      "mean_execution_seconds": 0.32861198233080186,
+      "mean_generation_seconds": 1.1194505598756397,
+      "model_loading_seconds": 1.1124773190240376,
+      "pass_at_1": 0.5238095238095238,
+      "passed": 22,
+      "prefill_seconds": null,
+      "prompt_tokens": 3580,
+      "status_counts": {
+        "assertion_failed": 17,
+        "passed": 22,
+        "runtime_error": 3
+      }
+    },
+    "sft": {
+      "completion_tokens_including_eos": 2291,
+      "decode_seconds": null,
+      "execution_seconds": 12.633445060695522,
+      "generation_seconds": 34.11685349798063,
+      "gpu_peak_allocated_bytes": 3816089600,
+      "gpu_peak_reserved_bytes": 3892314112,
+      "length_terminated": 1,
+      "length_terminated_failures": 1,
+      "mean_completion_tokens": 54.54761904761905,
+      "mean_execution_seconds": 0.300796310968941,
+      "mean_generation_seconds": 0.8123060356662054,
+      "model_loading_seconds": 1.4170256280340254,
+      "pass_at_1": 0.4523809523809524,
+      "passed": 19,
+      "prefill_seconds": null,
+      "prompt_tokens": 3580,
+      "status_counts": {
+        "assertion_failed": 19,
+        "passed": 19,
+        "runtime_error": 4
+      }
+    }
+  },
+  "schema_version": 1,
+  "scope": [
+    "One DEV pilot. Paired task uncertainty excludes training-seed variation.",
+    "Statuses are observed outcomes. Assertion and runtime failures do not identify logic or interface causes. Length stops overlap statuses. Infrastructure failures invalidate a run.",
+    "Generation includes prefill and decoding. Stage times include setup and overlap component times. Null means unmeasured. GPU peaks are per process."
+  ],
+  "sft_training": {
+    "examples": 64,
+    "gpu_peak_allocated_bytes": 3923138560,
+    "gpu_peak_reserved_bytes": 3982491648,
+    "input_tokens": 5783,
+    "optimizer_steps": 16,
+    "supervised_tokens": 3595,
+    "unique_examples": 64,
+    "wall_seconds": {
+      "dev_evaluation": 1.6255041740369052,
+      "model_and_tokenizer_loading": 0.44530945795122534,
+      "optimizer_training": 12.26958675403148,
+      "reload_probe_capture": 0.07145816599950194,
+      "total": 17.276686329976656
+    }
+  },
+  "source_code_revision": "783a08b9b8f9512544f1bc6126f89b3d653f591e",
+  "split": "dev",
+  "stage_wall_seconds": {
+    "base_evaluation": 15.138237238978036,
+    "base_generation": 51.212905390013475,
+    "comparison": 1.1652860729955137,
+    "doctor": 3.4192904679803178,
+    "freeze_tasks": 1.4160221359925345,
+    "reload": 6.325757225044072,
+    "sandbox": 1.3659914889722131,
+    "sft": 19.146379902027547,
+    "sft_evaluation": 13.789780877996236,
+    "sft_generation": 38.52699996199226
+  },
+  "study_id": "08c920dfff496265aacd5f0dd4f2bf0f12d5f3164307f8bcd7f3d8d61d1887ee",
+  "task_count": 42
+}

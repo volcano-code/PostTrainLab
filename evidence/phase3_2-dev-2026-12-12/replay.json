@@ -1,0 +1,283 @@
+{
+  "diagnostics": {
+    "A": {
+      "comparable_retried_tasks": 19,
+      "comparable_retries": 38,
+      "unchanged_retries": 37,
+      "unchanged_task_rate": 0.9473684210526315,
+      "unchanged_tasks": 18
+    },
+    "B": {
+      "comparable_retried_tasks": 19,
+      "comparable_retries": 38,
+      "unchanged_retries": 37,
+      "unchanged_task_rate": 0.9473684210526315,
+      "unchanged_tasks": 18
+    },
+    "first_public_pass_final_fail": 1,
+    "first_public_passes": 23
+  },
+  "exploratory_starting_checkpoint": {
+    "common_first_failures": {
+      "base_recovered": {
+        "A": 0,
+        "B": 0
+      },
+      "sft_recovered": {
+        "A": 0,
+        "B": 0
+      },
+      "tasks": 16
+    },
+    "comparison": {
+      "both_fail": 17,
+      "both_pass": 25,
+      "first_public_failures": 16,
+      "first_public_status_counts": {
+        "assertion_failed": 14,
+        "passed": 26,
+        "runtime_error": 2
+      },
+      "left": {
+        "feedback_consuming_episodes": 16,
+        "logical_cost": {
+          "episode_seconds_including_final_grade": 134.61790765082696,
+          "final_candidate_rpc_calls": 67,
+          "final_grader_calls": 42,
+          "final_grading_seconds": 15.161207604862284,
+          "generated_tokens": 6188,
+          "generation_seconds": 91.38209612929495,
+          "generation_turns": 74,
+          "interaction_seconds": 119.45579842099687,
+          "model_generate_calls": 74,
+          "prompt_tokens": 20717,
+          "public_candidate_rpc_calls": 71,
+          "public_execution_seconds": 27.864772610890213,
+          "public_tool_calls": 74,
+          "tool_call_requests": 74
+        },
+        "public_pass_final_fail": 1,
+        "public_passed_episodes": 26,
+        "recovered": 0,
+        "recovery_rate": 0.0,
+        "stop_reasons": {
+          "max_turns": 16,
+          "public_passed": 26
+        },
+        "success_rate": 0.5952380952380952,
+        "successful_episodes": 25,
+        "truncated_episodes": 16
+      },
+      "mcnemar_exact_two_sided_p": 1.0,
+      "paired_bootstrap_ci95": [
+        0.0,
+        0.0
+      ],
+      "physical_cost": {
+        "episode_seconds_including_final_grade": 193.44963192776777,
+        "final_candidate_rpc_calls": 83,
+        "final_grader_calls": 58,
+        "final_grading_seconds": 20.88647368689999,
+        "generated_tokens": 9172,
+        "generation_seconds": 133.08376839227276,
+        "generation_turns": 106,
+        "interaction_seconds": 172.5619577280013,
+        "model_generate_calls": 106,
+        "prompt_tokens": 34607,
+        "public_candidate_rpc_calls": 101,
+        "public_execution_seconds": 39.15814172395039,
+        "public_tool_calls": 106,
+        "tool_call_requests": 106
+      },
+      "right": {
+        "feedback_consuming_episodes": 16,
+        "logical_cost": {
+          "episode_seconds_including_final_grade": 131.9438270528335,
+          "final_candidate_rpc_calls": 67,
+          "final_grader_calls": 42,
+          "final_grading_seconds": 14.997198596014641,
+          "generated_tokens": 6188,
+          "generation_seconds": 90.17618080909597,
+          "generation_turns": 74,
+          "interaction_seconds": 116.94578674004879,
+          "model_generate_calls": 74,
+          "prompt_tokens": 22335,
+          "public_candidate_rpc_calls": 71,
+          "public_execution_seconds": 26.567678612889722,
+          "public_tool_calls": 74,
+          "tool_call_requests": 74
+        },
+        "public_pass_final_fail": 1,
+        "public_passed_episodes": 26,
+        "recovered": 0,
+        "recovery_rate": 0.0,
+        "stop_reasons": {
+          "max_turns": 16,
+          "public_passed": 26
+        },
+        "success_rate": 0.5952380952380952,
+        "successful_episodes": 25,
+        "truncated_episodes": 16
+      },
+      "right_losses": 0,
+      "right_wins": 0,
+      "success_rate_difference": 0.0
+    },
+    "diagnostics": {
+      "A": {
+        "comparable_retried_tasks": 16,
+        "comparable_retries": 32,
+        "unchanged_retries": 31,
+        "unchanged_task_rate": 0.9375,
+        "unchanged_tasks": 15
+      },
+      "B": {
+        "comparable_retried_tasks": 16,
+        "comparable_retries": 32,
+        "unchanged_retries": 31,
+        "unchanged_task_rate": 0.9375,
+        "unchanged_tasks": 15
+      },
+      "first_public_pass_final_fail": 1,
+      "first_public_passes": 26
+    },
+    "post_hoc": true,
+    "run_id": "fe6221fb4ceda794d8eadac1b9aeb3a9c2e55dc8117675e2b57ca8be65a134e6",
+    "scope": "Exploratory only. Initial answers can differ across policies. No causal training effect."
+  },
+  "kind": "phase32_dev_replay",
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "trust_remote_code": false
+  },
+  "ok": true,
+  "paired_repair": {
+    "both_fail": 20,
+    "both_pass": 22,
+    "first_public_failures": 19,
+    "first_public_status_counts": {
+      "assertion_failed": 18,
+      "passed": 23,
+      "runtime_error": 1
+    },
+    "left": {
+      "feedback_consuming_episodes": 19,
+      "logical_cost": {
+        "episode_seconds_including_final_grade": 108.97722977114609,
+        "final_candidate_rpc_calls": 65,
+        "final_grader_calls": 42,
+        "final_grading_seconds": 13.696691471152008,
+        "generated_tokens": 4581,
+        "generation_seconds": 68.30718259117566,
+        "generation_turns": 80,
+        "interaction_seconds": 95.27971541613806,
+        "model_generate_calls": 80,
+        "prompt_tokens": 21142,
+        "public_candidate_rpc_calls": 80,
+        "public_execution_seconds": 26.765241539338604,
+        "public_tool_calls": 80,
+        "tool_call_requests": 80
+      },
+      "public_pass_final_fail": 1,
+      "public_passed_episodes": 23,
+      "recovered": 0,
+      "recovery_rate": 0.0,
+      "stop_reasons": {
+        "max_turns": 19,
+        "public_passed": 23
+      },
+      "success_rate": 0.5238095238095238,
+      "successful_episodes": 22,
+      "truncated_episodes": 19
+    },
+    "mcnemar_exact_two_sided_p": 1.0,
+    "paired_bootstrap_ci95": [
+      0.0,
+      0.0
+    ],
+    "physical_cost": {
+      "episode_seconds_including_final_grade": 164.29617643001257,
+      "final_candidate_rpc_calls": 86,
+      "final_grader_calls": 61,
+      "final_grading_seconds": 20.37107031722553,
+      "generated_tokens": 6905,
+      "generation_seconds": 103.94795025739586,
+      "generation_turns": 118,
+      "interaction_seconds": 143.9239339591586,
+      "model_generate_calls": 118,
+      "prompt_tokens": 35752,
+      "public_candidate_rpc_calls": 118,
+      "public_execution_seconds": 39.64300753950374,
+      "public_tool_calls": 118,
+      "tool_call_requests": 118
+    },
+    "right": {
+      "feedback_consuming_episodes": 19,
+      "logical_cost": {
+        "episode_seconds_including_final_grade": 109.56599657790503,
+        "final_candidate_rpc_calls": 66,
+        "final_grader_calls": 42,
+        "final_grading_seconds": 14.047286973160226,
+        "generated_tokens": 4543,
+        "generation_seconds": 68.39132829522714,
+        "generation_turns": 80,
+        "interaction_seconds": 95.5178992410074,
+        "model_generate_calls": 80,
+        "prompt_tokens": 23055,
+        "public_candidate_rpc_calls": 80,
+        "public_execution_seconds": 26.916591719316784,
+        "public_tool_calls": 80,
+        "tool_call_requests": 80
+      },
+      "public_pass_final_fail": 1,
+      "public_passed_episodes": 23,
+      "recovered": 0,
+      "recovery_rate": 0.0,
+      "stop_reasons": {
+        "max_turns": 19,
+        "public_passed": 23
+      },
+      "success_rate": 0.5238095238095238,
+      "successful_episodes": 22,
+      "truncated_episodes": 19
+    },
+    "right_losses": 0,
+    "right_wins": 0,
+    "success_rate_difference": 0.0
+  },
+  "paired_run_id": "d18e000362acaafa0b803fad8148c8d28b18849b37ade2badcb7c053cb8d5492",
+  "schema_version": 1,
+  "scope": [
+    "Single-turn is SFT minus base. Paired repair is B minus A on the same SFT.",
+    "Prompts and scoring differ across protocols. Do not subtract their success rates.",
+    "Unchanged-task rates require a retry and parseable code at every turn.",
+    "Verifies recorded outcomes and identities. No model loading, execution or retraining."
+  ],
+  "sft_adapter_sha256": "1410107fd932715d13cecede212058c7155860dcef0a9d4d97234df38f61f553",
+  "single_turn": {
+    "both_fail": 20,
+    "both_pass": 19,
+    "cost_comparison": {
+      "latency_speedup_claimed": false,
+      "left_mean_completion_tokens": 73.45238095238095,
+      "right_mean_completion_tokens": 54.54761904761905
+    },
+    "left_manifest_id": "bcc3892b97dfa2c88d5ad5c3828c9895278744d53ae4eb9984420e44fab09a41",
+    "left_pass_at_1": 0.5238095238095238,
+    "mcnemar_exact_two_sided_p": 0.25,
+    "paired_bootstrap_ci95": [
+      -0.16666666666666666,
+      0.0
+    ],
+    "pass_at_1_difference": -0.07142857142857145,
+    "right_losses": 3,
+    "right_manifest_id": "fc7b7e68d8f9422becec671739ed5ab49b154ab123395588c88c7c680315e664",
+    "right_pass_at_1": 0.4523809523809524,
+    "right_wins": 0
+  },
+  "source_bundle_id": "482b1e5b1fbfdc0bea56afb8052772ffc0d1ed20d76b91f6448e5eb9763975f2",
+  "split": "dev",
+  "study_id": "08c920dfff496265aacd5f0dd4f2bf0f12d5f3164307f8bcd7f3d8d61d1887ee",
+  "task_count": 42
+}

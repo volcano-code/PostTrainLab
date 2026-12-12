@@ -83,6 +83,7 @@ jobs:
           python scripts/prepare_paired_dev.py --experiment "$experiment" --output-dir runs/paired-dev-inputs
           posttrainlab repair-paired --config runs/paired-dev-inputs/generation.json --bundle runs/paired-dev-inputs/bundle/repair_manifest.json --run-dir runs/paired-dev-inputs-run
           posttrainlab --output outputs/gpu-paired-dev.json compare-repair --run runs/paired-dev-inputs-run/paired_run.json
+          python scripts/replay_phase32_dev.py --pilot runs/qwen35-base-sft-dev --paired runs/paired-dev-inputs-run/paired_run.json --output outputs/gpu-dev-replay.json
       - name: Run complete base/SFT/GRPO/independent-reload/dev comparisons
         if: ${{ !inputs.canary_only && !inputs.run_paired_dev && inputs.run_grpo && !inputs.run_dpo }}
         run: posttrainlab --output outputs/gpu-experiment.json experiment --config configs/qwen35_2b_grpo_experiment.json --run-dir runs/qwen35-base-sft-grpo-dev

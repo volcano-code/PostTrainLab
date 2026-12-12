@@ -71,3 +71,17 @@ posttrainlab compare-repair --run runs/phase32-train-cpu/probe/paired_run.json
 ```
 
 在 119 条训练记录上，按 `canonical_sha256(["phase32-train-v1", task_id])` 从小到大预选 4 题，生成之前保存题号。复核时从完整快照重新选择同一组题。覆盖情况仅针对这 4 道训练题。历史断言、私有结果和控制器材料都不应充作求职展示中的泛化证据。
+
+## 已完成的试跑与离线复算
+
+[开发集结果](../evidence/phase3_2-dev-2026-12-12/README.md)保留两组对照及其统计口径。已完成的实验在本机运行，GitHub Actions 复查逐题表和软件契约。可在完整实验目录内复算，也可把下列文件拷贝到新的机器，其余模型和训练文件无需随行。
+
+- 单轮实验目录内保留 `base_evaluation/` 和 `sft_evaluation/`，各含 `evaluation_manifest.json` 和 `results.jsonl`。
+- 双反馈目录内保留 `paired_run.json`、`pairs.jsonl`、`public_traces.jsonl` 和完整的 `bundle/`。其中含控制器的评分材料，不能用作模型上下文。
+- 可选参数 `--starting-paired` 指向同一协议下起点模型的 `paired_run.json`，需要同样的目录结构。输出单独标明事后探索，跨策略不要求首答一致。
+
+```bash
+python scripts/replay_phase32_dev.py --pilot runs/phase32-base-sft --paired runs/paired-dev-inputs-run/paired_run.json --output outputs/phase32-replay.json
+```
+
+该命令重算单轮与双反馈比较，交叉核对原始 dev 分区、清单、模型、适配器、独立重载标识、解码与执行环境。它复核已记录的数据，不重跑训练或候选程序。若需从单轮实验继续**运行**双反馈，仍使用完整原目录与 `prepare_paired_dev.py`。
