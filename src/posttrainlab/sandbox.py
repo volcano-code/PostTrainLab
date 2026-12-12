@@ -345,10 +345,13 @@ class DockerSandbox:
         ]
 
     def run(self, code: str, tests: list[str], imports: list[str], *,
-            candidate_names: list[str] | None = None, public_diagnostics: bool = False) -> dict:
+            candidate_names: list[str] | None = None, public_diagnostics: bool = False,
+            public_structure: bool = False) -> dict:
         """Enable diagnostics only for a caller-selected single public assertion."""
         if type(public_diagnostics) is not bool:
             raise ValueError("public_diagnostics must be boolean")
+        if type(public_structure) is not bool or (public_structure and (not public_diagnostics or not candidate_names)):
+            raise ValueError("public structure requires public diagnostics and candidate names")
         if public_diagnostics and (not isinstance(tests, list) or len(tests) != 1):
             raise ValueError("public diagnostics require one public assertion")
         started = time.monotonic()
@@ -360,6 +363,8 @@ class DockerSandbox:
                   "model_quality_evaluated": False, "cleanup_confirmed": False}
         if public_diagnostics:
             result["diagnostic"] = {"return_type": None, "exception_type": None, "projection": None}
+        if public_structure:
+            result["structure"] = None
         process = rpc = None
         name = "posttrainlab-" + uuid.uuid4().hex
         created = creation_attempted = False
@@ -405,8 +410,12 @@ class DockerSandbox:
 
             def call(function, args, kwargs):
                 result["candidate_calls"] += 1
-                return rpc.request({"op": "call", "name": function,
-                                    "args": encode_value(args), "kwargs": encode_value(kwargs)})
+                value = rpc.request({"op": "call", "name": function,
+                                     "args": encode_value(args), "kwargs": encode_value(kwargs)})
+                if public_structure and result["candidate_calls"] == 1:
+                    from .structure_feedback import observation
+                    result["structure"] = observation(value, tests[0], candidate_names)
+                return value
 
             def truth_call(function, args, kwargs):
                 result["candidate_calls"] += 1

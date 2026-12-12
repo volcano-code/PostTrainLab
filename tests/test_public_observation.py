@@ -77,3 +77,12 @@ class PublicObservationTests(unittest.TestCase):
         for flag, count in ((1, 1), ("false", 1), (True, 0), (True, 2)):
             with self.assertRaises(ValueError):
                 sandbox.run("unused", ["assert f()"] * count, [], public_diagnostics=flag)
+
+    def test_shape_is_opt_in_and_omits_values(self):
+        args = ("assert f() == 'one two'", success(["one","two"]))
+        self.assertNotIn("structure", self.evaluate(*args, public_diagnostics=True))
+        result = self.evaluate(*args, candidate_names=["f"], public_diagnostics=True, public_structure=True)
+        self.assertEqual(result["structure"]["join"], "space")
+        self.assertNotIn("one two", json.dumps(result))
+        with self.assertRaises(ValueError):
+            self.evaluate(*args, public_structure=True)
