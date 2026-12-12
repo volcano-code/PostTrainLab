@@ -132,3 +132,25 @@ class ProbeTests(unittest.TestCase):
         item["turns"][2]["action"]["completion_token_ids"][0] += 1
         with self.assertRaises(ValueError):
             probe_one(item, task, policy, sandbox, expected, 4096)
+
+
+class TokenContrastTests(unittest.TestCase):
+    def test_count_treatment_changes_from_ids(self):
+        from scripts.probe_repeated_repair import compare_tokens
+        first = episode()
+        first["task_id"] = "first"
+        action = {"prompt_token_ids": [4], "completion_token_ids": [8]}
+        first["turns"][2]["action"] = action
+        hint = {**action, "prompt_token_ids": [5]}
+        rows = [{"task_id": "first", "hint_action": hint}]
+        self.assertEqual(compare_tokens([first], rows),
+                         dict(paired=1, distinct_prompts=1, identical_completions=1))
+        hint.update(completion_token_ids=[7])
+        self.assertEqual(compare_tokens([first], rows)["identical_completions"], 0)
+        hint.update(prompt_token_ids=[4])
+        self.assertEqual(compare_tokens([first], rows)["distinct_prompts"], 0)
+        rows[0]["task_id"] = "wrong"
+        with self.assertRaises(ValueError):
+            compare_tokens([first], rows)
+        with self.assertRaises(ValueError):
+            compare_tokens([first], [])

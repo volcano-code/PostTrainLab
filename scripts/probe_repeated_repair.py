@@ -111,6 +111,24 @@ def summarize(rows):
     return summary
 
 
+def compare_tokens(episodes, rows):
+    """Count input and output changes from token sequences, never their lengths."""
+    paired = distinct = identical = 0
+    selected = [e for e in episodes if eligible(e)]
+    for episode, row in zip(selected, rows, strict=True):
+        if row["task_id"] != episode["task_id"]:
+            raise ValueError("diagnostic task order differs from eligible TRAIN histories")
+        if "hint_action" not in row:
+            if row["hint"]["status"] != "context_limit":
+                raise ValueError("missing diagnostic action")
+            continue
+        original, hint = episode["turns"][2]["action"], row["hint_action"]
+        paired += 1
+        distinct += original["prompt_token_ids"] != hint["prompt_token_ids"]
+        identical += original["completion_token_ids"] == hint["completion_token_ids"]
+    return dict(paired=paired, distinct_prompts=distinct, identical_completions=identical)
+
+
 def probe_one(episode, task, policy, sandbox, expected, limit):
     control = episode["turns"][2]
     previous = episode["turns"][1]["code_sha256"]
@@ -148,6 +166,7 @@ def probe_one(episode, task, policy, sandbox, expected, limit):
 
 def run_probe(run_path, config_path, admission_path, output):
     from posttrainlab.repair_collection import validate_collector
+    from scripts.analyze_repair_train import verify_tokens
 
     run_digest = file_sha256(run_path)
     run, episodes = load_repair_run(run_path, allow_fixture=False)
@@ -196,6 +215,7 @@ def run_probe(run_path, config_path, admission_path, output):
     try:
         identity = policy.identity
         check_identity(run["policy_identity"], identity)
+        verify_tokens(run, episodes, policy._tokenizer)
         rows = [probe_one(e, t, policy, sandbox, expected, limit) for e, t in selected]
         postflight = policy.verify_unchanged()
         if postflight.get("ok") is not True or postflight.get("policy_sha256") != identity["policy_sha256"]:
@@ -205,6 +225,7 @@ def run_probe(run_path, config_path, admission_path, output):
     if _input_changes(tracked) or sandbox.preflight() != preflight:
         raise ValueError("probe inputs or sandbox changed during execution")
     summary = {**plan, **summarize(rows), "ok": True, "code_revision": identity["code_revision"],
+               "token_contrast": compare_tokens(episodes, rows),
                "policy_postflight": postflight, "plan_sha256": tracked[plan_path],
                "sandbox_preflight_sha256": canonical_sha256(preflight),
                "rows_sha256": _write_jsonl(output / "rows.jsonl", rows)}
