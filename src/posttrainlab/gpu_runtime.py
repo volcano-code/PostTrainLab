@@ -181,8 +181,8 @@ def probe_logprob_kernel(*, device: str = "cuda", precision: str = "bfloat16") -
     import torch
     from trl.kernels.chunked_logprob import ChunkedLogProbFunction, _use_triton
 
-    if (device, precision) not in {("cuda", "bfloat16"), ("cpu", "float32")}:
-        raise ValueError("kernel probe supports CUDA bfloat16 or diagnostic CPU float32")
+    if (device, precision) not in {("cuda", "bfloat16"), ("cuda", "float32"), ("cpu", "float32")}:
+        raise ValueError("kernel probe supports CUDA bfloat16, CUDA float32 or diagnostic CPU float32")
     torch.manual_seed(20261204)
     if device == "cuda":
         torch.cuda.manual_seed_all(20261204)
@@ -197,7 +197,7 @@ def probe_logprob_kernel(*, device: str = "cuda", precision: str = "bfloat16") -
     (-logps.mean()).backward()
     (-dense.mean()).backward()
     comparisons = {}
-    atol, rtol = ((2e-4, .02) if device == "cuda" else (2e-6, 2e-5))
+    atol, rtol = ((2e-4, .02) if precision == "bfloat16" else (2e-6, 2e-5))
     for name, actual, expected in (("log_probs", logps, dense),
                                    ("hidden_grad", hidden.grad, dense_hidden.grad),
                                    ("weight_grad", weight.grad, dense_weight.grad)):
