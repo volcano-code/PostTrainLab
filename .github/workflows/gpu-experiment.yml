@@ -13,6 +13,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_train_audit:
+        description: 'Collect and audit 119 TRAIN repairs after paired DEV (requires canary_only=false and run_paired_dev=true)'
+        type: boolean
+        required: false
+        default: false
       run_grpo:
         description: 'Include the SFT-to-GRPO branch in the dev comparison'
         required: true
@@ -84,6 +89,16 @@ jobs:
           posttrainlab repair-paired --config runs/paired-dev-inputs/generation.json --bundle runs/paired-dev-inputs/bundle/repair_manifest.json --run-dir runs/paired-dev-inputs-run
           posttrainlab --output outputs/gpu-paired-dev.json compare-repair --run runs/paired-dev-inputs-run/paired_run.json
           python scripts/replay_phase32_dev.py --pilot runs/qwen35-base-sft-dev --paired runs/paired-dev-inputs-run/paired_run.json --output outputs/gpu-dev-replay.json
+      - name: Collect TRAIN only and audit correction-only histories
+        if: ${{ !inputs.canary_only && inputs.run_paired_dev && inputs.run_train_audit }}
+        run: |
+          admission=datasets/mbpp_sanitized_v1/admission_manifest.json
+          config=runs/paired-dev-inputs/generation.json
+          d=runs/repair-train
+          posttrainlab prepare-rl-tasks --admission "$admission" --protocol configs/mbpp_code_eval_v1.json --output-dir "$d/source"
+          posttrainlab prepare-code-repair --source-bundle "$d/source/rl_manifest.json" --protocol configs/mbpp_repair_v1.json --output-dir "$d/bundle"
+          posttrainlab repair-code --config "$config" --bundle "$d/bundle/repair_manifest.json" --run-dir "$d/train"
+          python scripts/analyze_repair_train.py --run "$d/train/repair_run.json" --config "$config" --admission "$admission" --output-dir "$d/analysis"
       - name: Run complete base/SFT/GRPO/independent-reload/dev comparisons
         if: ${{ !inputs.canary_only && !inputs.run_paired_dev && inputs.run_grpo && !inputs.run_dpo }}
         run: posttrainlab --output outputs/gpu-experiment.json experiment --config configs/qwen35_2b_grpo_experiment.json --run-dir runs/qwen35-base-sft-grpo-dev
@@ -105,6 +120,7 @@ jobs:
             runs/gpu-canary/*.log
             runs/paired-dev-inputs/
             runs/paired-dev-inputs-run/
+            runs/repair-train/
             runs/**/experiment_manifest.json
             runs/**/stages/*.json
             runs/**/logs/*.log

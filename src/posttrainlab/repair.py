@@ -413,6 +413,10 @@ def _pair_trace(pair: dict) -> dict:
 
 
 def _validate_pair_environment(run: dict, bundle: dict, rows: list[dict]) -> None:
+    _validate_execution_environment(run, bundle, [row[k] for row in rows for k in ("A", "B")])
+
+
+def _validate_execution_environment(run: dict, bundle: dict, episodes: list[dict]) -> None:
     """Link controller, policy and every actual public and final execution."""
     from .comparison import _controller_identity
 
@@ -435,13 +439,11 @@ def _validate_pair_environment(run: dict, bundle: dict, rows: list[dict]) -> Non
             or preflight.get("implementation_sha256") != canonical_sha256(files)):
         raise ValueError("paired sandbox preflight differs from frozen limits or implementation")
     expected = {k: preflight[k] for k in ("image", "image_id", "worker_sha256", "implementation_sha256", "limits")}
-    for row in rows:
-        for arm in ("A", "B"):
-            episode = row[arm]
-            results = [turn["public_result"] for turn in episode["turns"]] + [episode["final_result"]]
-            for outcome in results:
-                if outcome is not None and outcome["status"] != "invalid_source" and outcome.get("sandbox") != expected:
-                    raise ValueError("paired sandbox execution differs from preflight")
+    for episode in episodes:
+        results = [turn["public_result"] for turn in episode["turns"]] + [episode["final_result"]]
+        for outcome in results:
+            if outcome is not None and outcome["status"] != "invalid_source" and outcome.get("sandbox") != expected:
+                raise ValueError("paired sandbox execution differs from preflight")
 
 
 def _paired_summary(rows: list[dict], task_ids: list[str]) -> dict:
