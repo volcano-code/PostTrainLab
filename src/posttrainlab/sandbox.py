@@ -33,6 +33,17 @@ _DEFAULTS = {"wall_time_seconds": 5.0, "memory_mb": 256, "cpus": 1.0,
              "pids_limit": 32, "output_bytes": 65536}
 
 
+# Closed diagnostic vocabulary. Types describe decoded wire values (e.g. a
+# Counter crosses as a dict), never arbitrary candidate classes or messages.
+_RETURN_TYPES = (type(None), bool, int, float, complex, str, list, tuple, set, frozenset, dict)
+_PUBLIC_EXCEPTIONS = frozenset({
+    "AssertionError", "AttributeError", "ImportError", "IndentationError", "IndexError",
+    "KeyError", "ModuleNotFoundError", "NameError", "OverflowError", "RecursionError",
+    "RuntimeError", "StopIteration", "SyntaxError", "TypeError", "UnboundLocalError",
+    "ValueError", "ZeroDivisionError",
+})
+
+
 class CandidateFailure(RuntimeError):
     def __init__(self, status: str, reason: str):
         self.status, self.reason = status, reason
@@ -128,6 +139,7 @@ class _RPC:
         self.buffer = bytearray()
         self.read_bytes = 0
         self.request_id = 0
+        self.diagnostic: dict | None = None
 
     def close(self):
         self.selector.close()
@@ -176,6 +188,11 @@ class _RPC:
     def request(self, payload: dict):
         if time.monotonic() >= self.deadline:
             raise CandidateFailure("timeout", "candidate wall-time limit")
+        diagnostic = self.diagnostic
+        first_call = (diagnostic is not None and diagnostic["projection"] is None
+                      and payload.get("op") == "call")
+        if first_call:
+            diagnostic["projection"] = "truth" if payload.get("return_projection") == "truth" else "value"
         identifier = self.request_id
         self.request_id += 1
         payload = {"id": identifier, **payload}
@@ -205,10 +222,17 @@ class _RPC:
         if type(response.get("id")) is not int or response["id"] != identifier:
             raise CandidateFailure("runtime_error", "worker response ID mismatch")
         if response.get("ok") is not True:
+            if diagnostic is not None and response.get("ok") is False:
+                name = response.get("error_type")
+                if type(name) is str and name in _PUBLIC_EXCEPTIONS:
+                    diagnostic["exception_type"] = name
             status = "output_limit" if response.get("error_type") == "OverflowError" else "runtime_error"
             raise CandidateFailure(status, "candidate raised or returned an unsupported value")
         try:
-            return decode_value(response.get("value"))
+            value = decode_value(response.get("value"))
+            if first_call and diagnostic["projection"] == "value" and type(value) in _RETURN_TYPES:
+                diagnostic["return_type"] = type(value).__name__
+            return value
         except (WireValueError, UnicodeError, TypeError, RecursionError) as exc:
             raise CandidateFailure("runtime_error", "invalid typed worker result") from exc
 
@@ -321,7 +345,12 @@ class DockerSandbox:
         ]
 
     def run(self, code: str, tests: list[str], imports: list[str], *,
-            candidate_names: list[str] | None = None) -> dict:
+            candidate_names: list[str] | None = None, public_diagnostics: bool = False) -> dict:
+        """Enable diagnostics only for a caller-selected single public assertion."""
+        if type(public_diagnostics) is not bool:
+            raise ValueError("public_diagnostics must be boolean")
+        if public_diagnostics and (not isinstance(tests, list) or len(tests) != 1):
+            raise ValueError("public diagnostics require one public assertion")
         started = time.monotonic()
         result = {"ok": False, "success": False, "status": "infrastructure_error",
                   "tests_passed": 0, "tests_total": len(tests) if isinstance(tests, list) else 0,
@@ -329,6 +358,8 @@ class DockerSandbox:
                   "worker_ready": False,
                   "attachment_disconnected": False,
                   "model_quality_evaluated": False, "cleanup_confirmed": False}
+        if public_diagnostics:
+            result["diagnostic"] = {"return_type": None, "exception_type": None, "projection": None}
         process = rpc = None
         name = "posttrainlab-" + uuid.uuid4().hex
         created = creation_attempted = False
@@ -363,6 +394,8 @@ class DockerSandbox:
             rpc = _RPC(process, time.monotonic() + self.config["wall_time_seconds"], self.config["output_bytes"])
             try:
                 rpc.wait_ready()
+                if public_diagnostics:
+                    rpc.diagnostic = result["diagnostic"]
             except CandidateFailure as exc:
                 raise RuntimeError("container worker did not complete bootstrap: " + exc.reason) from exc
             result["worker_ready"] = True
