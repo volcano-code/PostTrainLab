@@ -69,6 +69,12 @@ def validate_grpo_config(config: Any) -> list[str]:
             errors.append("model.revision must be an immutable lowercase 40-character commit")
         if model.get("trust_remote_code") is not False:
             errors.append("model.trust_remote_code must be false")
+    if "mixed_train_preferences" in config:
+        prior = config["mixed_train_preferences"]
+        if (not isinstance(prior, dict) or set(prior) != {"manifest", "sha256"}
+                or not isinstance(prior["manifest"], str) or not prior["manifest"].strip()
+                or not isinstance(prior["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", prior["sha256"])):
+            errors.append("mixed_train_preferences requires a manifest path and its pinned sha256")
     licenses = config.get("allowed_data_licenses")
     if not isinstance(licenses, list) or not licenses or any(
         not isinstance(value, str) or not value.strip() for value in licenses
@@ -233,6 +239,43 @@ def _bundle_inputs(path: Path, config: dict, *, fixture: bool = False) -> tuple[
     return manifest, public, tracked
 
 
+def mixed_train_tasks(public: list[dict], source_id: str, adapter: dict | None,
+                      prior: dict, pairs: list[dict], prompts_per_batch: int) -> list[dict]:
+    """Restrict the prompt pool using a validated TRAIN bundle. Never reuse responses."""
+    if (prior["source_rl_bundle_id"] != source_id or prior["fixture"] is not False
+            or prior["train_only"] is not True or prior["split"] != "train"
+            or prior["task_ids"] != [row["task_id"] for row in public]
+            or any(row["split"] != "train" for row in public)):
+        raise ValueError("mixed-reward curriculum must match the frozen TRAIN source")
+    origin = {k: v for k, v in prior["initial_sft_adapter"].items() if k != "source_kind"}
+    if not adapter or origin != adapter:
+        raise ValueError("mixed-reward curriculum requires the exact reloaded SFT origin")
+    keys = {pair["task_id"] for pair in pairs}
+    chosen = [task for task in public if task["task_id"] in keys]
+    if (not chosen or len(chosen) != len(keys) or len(keys) != len(pairs)
+            or len(chosen) % prompts_per_batch):
+        raise ValueError("empty, duplicated, foreign or incomplete mixed-reward groups")
+    return chosen
+
+
+def _training_pool(config: dict, bundle: dict, public: list[dict], adapter: dict | None,
+                   tracked: dict[Path, str]) -> list[dict]:
+    if "mixed_train_preferences" not in config:
+        return public
+    from .preferences import load_preference_bundle
+    spec = config["mixed_train_preferences"]
+    path = Path(spec["manifest"]).resolve()
+    if file_sha256(path) != spec["sha256"]:
+        raise ValueError("mixed TRAIN manifest differs from its pin")
+    prior, pairs, files = load_preference_bundle(path)
+    if (files.get(path) != spec["sha256"] or any(k in tracked and tracked[k] != v for k, v in files.items())):
+        raise ValueError("mixed TRAIN inputs changed while opening the bundle")
+    tracked.update(files)
+    g = config["grpo"]
+    prompts = g["batch_size"] * g["gradient_accumulation_steps"] // g["num_generations"]
+    return mixed_train_tasks(public, bundle["bundle_id"], adapter, prior, pairs, prompts)
+
+
 def _checked_adapter(sft_run: Path | None, sft_reload: Path | None, config: dict) -> tuple[Path | None, dict | None, dict[Path, str]]:
     if sft_run is None:
         if sft_reload is not None:
@@ -284,6 +327,7 @@ def launch_grpo(config_path: str | Path, rl_bundle: str | Path, output_dir: str 
         _, adapter, adapter_files = _checked_adapter(None if sft_run is None else Path(sft_run),
                                                      None if sft_reload is None else Path(sft_reload), config)
         tracked.update(adapter_files)
+        public = _training_pool(config, bundle, public, adapter, tracked)
         from .cli import code_checkout
         head, dirty = code_checkout()
         if dirty or not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{40}", head):
@@ -379,6 +423,7 @@ def run_grpo(config: dict, rl_bundle: str | Path, output_dir: str | Path, *,
     adapter_path, adapter_metadata, adapter_tracked = _checked_adapter(None if sft_run is None else Path(sft_run),
                                                                       None if sft_reload is None else Path(sft_reload), config)
     tracked.update(adapter_tracked)
+    public = _training_pool(config, bundle, public, adapter_metadata, tracked)
     from .cli import code_checkout
     head, dirty = code_checkout()
     if not re.fullmatch(r"[0-9a-f]{40}", head) or (dirty and not fixture):
