@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import tempfile
 import unittest
@@ -11,6 +12,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from posttrainlab.provenance import file_sha256
+from posttrainlab.repair_history import history_identity
 from posttrainlab.repair_policy import (
     HFRepairPolicy, RepairContextLimit, load_fixture_repair_policy,
     load_repair_policy, prepare_repair_prompt,
@@ -70,6 +72,22 @@ class PromptTests(unittest.TestCase):
         self.assertEqual(caught.exception.effective_limit, 10)
         self.assertEqual(caught.exception.reason, "protocol_prompt_limit")
         self.assertEqual(len(tokenizer.calls), 1)
+
+    def test_pinned_history_override_is_local_and_preserves_source(self):
+        tokenizer = Tokenizer()
+        original = tokenizer.template = "history {%- if loop.index0 > ns.last_query_index %}"
+        key = hashlib.sha256(original.encode()).hexdigest()
+        messages = history()
+        messages[2]["content"] = 'def f(): return "</think>"'
+        with patch("posttrainlab.repair_history._QWEN", key):
+            result = prepare_repair_prompt(messages, tokenizer, 4096)
+            self.assertEqual(history_identity(original)["history_renderer"], "qwen35_empty_thinking_v1")
+        self.assertEqual(history_identity(original)["history_renderer"], "native_v1")
+        self.assertEqual(tokenizer.get_chat_template(), original)
+        self.assertEqual(tokenizer.calls[0][1]["chat_template"], "history {%- if true %}")
+        self.assertEqual(tokenizer.calls[0][0][2]["reasoning_content"], "")
+        self.assertNotIn("reasoning_content", messages[2])
+        self.assertIn(messages[2]["content"], "".join(map(chr, result)))
 
     def test_template_that_rewrites_past_turns_is_rejected(self):
         class Rewriter(Tokenizer):

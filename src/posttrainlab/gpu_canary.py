@@ -18,6 +18,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .greedy_dev import FP32_MAX_ABS, MAX_TV, check_greedy_probe, logits_pair, measure_steps
 from .gpu_runtime import CUDA_LOCK, ROOT, gpu_doctor, probe_logprob_kernel
 from .provenance import file_sha256
 from .sft import validate_sft_config
@@ -51,7 +52,7 @@ def _write(path: Path, report: dict) -> None:
 
 
 def validate_canary_results(environment: dict, kernel: dict, sft: dict,
-                            reload: dict, generation: dict) -> list[str]:
+                            reload: dict, generation: dict, *, greedy_dev: bool = False) -> list[str]:
     """No partial/fixture report can promote this bounded canary to success."""
     errors = []
     if environment.get("kind") != "cuda_environment_check" or environment.get("ok") is not True:
@@ -74,15 +75,17 @@ def validate_canary_results(environment: dict, kernel: dict, sft: dict,
             or reload.get("runtime", {}).get("device") != "cuda"
             or reload.get("runtime", {}).get("dtype") != "bfloat16"):
         errors.append("independent CUDA adapter reload did not pass")
-    if (generation.get("kind") != "qwen35_gpu_cache_probe" or generation.get("ok") is not True
+    valid_cache = (check_greedy_probe(generation) if greedy_dev else
+                   generation.get("kind") == "qwen35_gpu_cache_probe" and generation.get("cached_logits_match") is True)
+    if (not valid_cache or generation.get("ok") is not True
             or generation.get("device") != "cuda" or generation.get("dtype") != "bfloat16"
-            or generation.get("cached_logits_match") is not True
             or generation.get("artifact_inputs_unchanged") is not True):
         errors.append("verified saved policy cache/generation probe did not pass")
     return errors
 
 
-def _saved_policy_probe(config_path: Path, training_run: Path, reload_report: Path) -> dict:
+def _saved_policy_probe(config_path: Path, training_run: Path, reload_report: Path, *,
+                        greedy_dev: bool = False) -> dict:
     import torch
     from .generation import _decode_configs, _generation_adapter, _load_runtime
 
@@ -114,14 +117,7 @@ def _saved_policy_probe(config_path: Path, training_run: Path, reload_report: Pa
         raise ValueError("diagnostic chat template produced an invalid prompt length")
     inputs = torch.tensor([prompt], device="cuda", dtype=torch.long)
     with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
-        full = model(input_ids=inputs, attention_mask=torch.ones_like(inputs), use_cache=False,
-                     logits_to_keep=1).logits[:, -1].float()
-        prefill = model(input_ids=inputs[:, :-1], attention_mask=torch.ones_like(inputs[:, :-1]),
-                        use_cache=True, logits_to_keep=1)
-        if prefill.cache is None:
-            raise ValueError("hybrid attention prefill did not return a cache")
-        cached = model(input_ids=inputs[:, -1:], attention_mask=torch.ones_like(inputs),
-                       cache=prefill.cache, use_cache=True, logits_to_keep=1).logits[:, -1].float()
+        full, cached, cache_class = logits_pair(model, inputs)
         decode, resolved_decode, _ = _decode_configs(model, tokenizer, 3)
         emitted = model.generate(input_ids=inputs, attention_mask=torch.ones_like(inputs), generation_config=decode)
     torch.cuda.synchronize()
@@ -130,9 +126,10 @@ def _saved_policy_probe(config_path: Path, training_run: Path, reload_report: Pa
     completion = emitted[0, inputs.shape[1]:].tolist()
     finite = bool(torch.isfinite(full).all().item() and torch.isfinite(cached).all().item())
     cache_match = finite and bool(torch.allclose(full, cached, atol=.02, rtol=.02))
+    steps = measure_steps(model, prompt, completion) if greedy_dev else None
     changes = _input_changes(tracked)
     _generation_adapter(inference, config_path)  # Also catch files added to complete inventories.
-    return {
+    result = {
         "schema_version": 1, "kind": "qwen35_gpu_cache_probe",
         "ok": cache_match and 1 <= len(completion) <= 3 and not changes,
         "device": "cuda", "dtype": "bfloat16", "model_class": type(model.get_base_model()).__name__,
@@ -141,7 +138,7 @@ def _saved_policy_probe(config_path: Path, training_run: Path, reload_report: Pa
         "delta_backend_policy": "Torch fallback; native fla/causal_conv1d forbidden by the environment gate",
         "attention_implementation": model.config._attn_implementation, "hub_kernels": model.use_kernels,
         "prompt_input_ids": prompt, "completion_input_ids": completion,
-        "cache_class": type(prefill.cache).__name__, "cached_logits_match": cache_match,
+        "cache_class": cache_class, "cached_logits_match": cache_match,
         "cache_max_absolute_error": float((full - cached).abs().max().item()),
         "cache_tolerances": {"atol": .02, "rtol": .02}, "cache_logits_finite": finite,
         "generation_use_cache": resolved_decode.use_cache,
@@ -152,9 +149,15 @@ def _saved_policy_probe(config_path: Path, training_run: Path, reload_report: Pa
         "model_quality_evaluated": False, "candidate_code_executed": False,
         "scope": "one fixed unscored prompt, full versus cached last-token logits and at most three generated tokens",
     }
+    if greedy_dev:
+        result.update(kind="qwen35_greedy_dev_probe", greedy_steps=steps, bf16_tv_limit=MAX_TV,
+                      fp32_abs_limit=FP32_MAX_ABS,
+                      scope="Three fixed greedy decisions. CPU FP32 uses the same promoted weights. DEV only.")
+        result["ok"] = check_greedy_probe(result) and not changes
+    return result
 
 
-def run_gpu_canary(config_path: Path, admission: Path, output: Path) -> dict:
+def run_gpu_canary(config_path: Path, admission: Path, output: Path, *, greedy_dev: bool = False) -> dict:
     report = {
         "schema_version": 1, "kind": "qwen35_gpu_canary", "ok": False, "status": "failed",
         "created_at": datetime.now(timezone.utc).isoformat(), "errors": [], "stages": [],
@@ -163,6 +166,8 @@ def run_gpu_canary(config_path: Path, admission: Path, output: Path) -> dict:
         "gpu_canary_verified": False, "training_attempted": False,
         "adapter_reused_by_research_experiment": False,
     }
+    if greedy_dev:
+        report.update(kind="qwen35_greedy_dev_canary", greedy_dev_verified=False)
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     try:
@@ -232,12 +237,13 @@ def run_gpu_canary(config_path: Path, admission: Path, output: Path) -> dict:
                                   "--run-dir", str(sft_dir)])
         generation = stage("generation", ["-m", "posttrainlab.gpu_canary", "--generation-stage",
                                            "--config", str(output / "canary_config.json"),
-                                           "--run-dir", str(sft_dir)])
-        report["errors"] = validate_canary_results(environment, kernel, sft, reload, generation)
+                                           "--run-dir", str(sft_dir), *(["--greedy-dev"] if greedy_dev else [])])
+        report["errors"] = validate_canary_results(environment, kernel, sft, reload, generation, greedy_dev=greedy_dev)
+        report["bf16_cached_logits_match"] = generation["cached_logits_match"]
         report["errors"].extend(_postflight(tracked, head))
         report["ok"] = not report["errors"]
         report["status"] = "passed" if report["ok"] else "failed"
-        report["gpu_canary_verified"] = report["ok"]
+        report["greedy_dev_verified" if greedy_dev else "gpu_canary_verified"] = report["ok"]
         report["measured_sft_cost"] = sft["trainer_result"]["cost"]
         report["model_artifact_identity"] = sft["trainer_result"]["model_artifact_identity"]
     except Exception as exc:
@@ -255,6 +261,7 @@ def _worker_main() -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     for flag in ("kernel-only", "sft-stage", "reload-stage", "generation-stage"):
         group.add_argument(f"--{flag}", action="store_true")
+    parser.add_argument("--greedy-dev", action="store_true")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--admission", type=Path)
     parser.add_argument("--run-dir", type=Path)
@@ -276,7 +283,7 @@ def _worker_main() -> int:
                                        device="cuda", dtype="bfloat16")
         else:
             result = _saved_policy_probe(args.config, args.run_dir / "training_run.json",
-                                          args.run_dir / "reload_verification.json")
+                                          args.run_dir / "reload_verification.json", greedy_dev=args.greedy_dev)
     except Exception as exc:
         result = {"ok": False, "errors": [f"{type(exc).__name__}: {exc}"]}
     _write(args.output, result)

@@ -17,10 +17,12 @@ def main() -> int:
     signal.signal(signal.SIGTERM, terminate)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("configs/qwen35_2b_sft_pilot.json"))
+    parser.add_argument("--greedy-dev", action="store_true",
+                        help="Separate three-token greedy DEV diagnostic. Cannot certify the strict BF16 gate.")
     parser.add_argument("--admission", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
-    result = run_gpu_canary(args.config, args.admission, args.output_dir)
+    result = run_gpu_canary(args.config, args.admission, args.output_dir, greedy_dev=args.greedy_dev)
     print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
     return 0 if result["ok"] else 2
 

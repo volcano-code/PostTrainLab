@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from .provenance import canonical_sha256, file_sha256
+from .repair_history import encode_history, history_identity
 
 
 def _load_repair_run(path: Path, *, allow_fixture: bool) -> tuple[dict, list[dict]]:
@@ -401,6 +402,7 @@ def prepare_repair_sft_rows(
         report["errors"].append("tokenizer must provide a nonempty chat template")
         raise RepairSFTPreparationError(report)
     report["chat_template_sha256"] = hashlib.sha256(template.encode("utf-8")).hexdigest()
+    report.update(history_identity(template))
     rows: list[dict[str, list[int]]] = []
     seen: set[str] = set()
     fixture_values: set[bool] = set()
@@ -415,9 +417,8 @@ def prepare_repair_sft_rows(
             fixture_values.add(record["fixture"])
             report["fixture_records"] += int(record["fixture"])
             try:
-                kwargs = dict(tokenize=True, enable_thinking=False, truncation=False, return_dict=False)
-                prompt_ids = tokenizer.apply_chat_template(messages[:-1], add_generation_prompt=True, **kwargs)
-                full_ids = tokenizer.apply_chat_template(messages, add_generation_prompt=False, **kwargs)
+                prompt_ids = encode_history(tokenizer, messages[:-1], generation=True)
+                full_ids = encode_history(tokenizer, messages, generation=False)
             except Exception as exc:
                 error = f"chat template failed ({type(exc).__name__})"
             else:

@@ -35,24 +35,27 @@ python scripts/check_gpu_runtime.py --admission datasets/mbpp_sanitized_v1/admis
 posttrainlab experiment --config configs/qwen35_2b_sft_experiment.json --run-dir runs/phase32-base-sft
 ```
 
+默认门槛逐元素核对 BF16 缓存与完整计算的 logits，绝对与相对容差都为 0.02。失败时保留原记录。Phase 3.2 另有仅供贪心 dev 探索的 `--greedy-dev` 入口，需使用新目录。它重做真实单步和独立重载，保留原始 `cached_logits_match`，并将 `gpu_canary_verified` 保持为 false。仅当 `greedy_dev_verified` 为 true 时才沿此路径运行两策略和双反馈 dev，不能据此放行终测、DPO、GRPO 或宣称 BF16 全词表对齐。
+
+该诊断在首次发现 BF16 逐元素差异后设计。对固定的无评分提示连续检查 3 个决策，每一步要求生成结果、CUDA BF16 的完整和缓存路径、CPU FP32 的完整和缓存路径共五者下一 token 相同。各路径 logits 必须有限，BF16 两路径概率分布的总变差距离至多 0.02，FP32 的逐项最大绝对误差至多 0.0001。CPU 使用同一批已加载的权重提升到 FP32，并不恢复权重原有精度。阈值是这次工程诊断的决定，无法代表其他提示或正式评测的一致性。额外预留约 10 GiB 系统内存。
+
 起点为已后训练的 Qwen3.5-2B。16 步只是试跑，记录实际训练曝光和显存。单轮 SFT 与起点在同一协议上分别生成 42 条。DPO 和 GRPO 可通过已有四策略实验单独探索，二者从同一已验证的单轮 SFT 初始化。相同推理上限无法证明训练成本相同。无可配对题时停止 DPO。GRPO 检查混合奖励组、截断和非零梯度。
 
 ## 双反馈开发集
 
-单轮评测不展示断言，修复协议在首轮就提供一条公开断言。不得用两种协议的分数差回答反馈是否有效。先冻结 dev 修复输入。
+单轮评测不展示断言，修复协议在首轮就提供一条公开断言。不得用两种协议的分数差回答反馈是否有效。使用同一个独立重载通过的单轮 SFT，先复核原始实验，再在新目录冻结 dev 修复输入。保留原来 10 个阶段的文件和路径。
 
 ```bash
-posttrainlab prepare-code-eval --admission datasets/mbpp_sanitized_v1/admission_manifest.json --protocol configs/mbpp_code_eval_v1.json --split dev --output-dir datasets/phase32-dev
-posttrainlab prepare-code-repair --source-bundle datasets/phase32-dev/bundle_manifest.json --protocol configs/mbpp_repair_v1.json --output-dir datasets/phase32-repair-dev
+python scripts/check_repair_tokenizer.py --output outputs/phase32-tokenizer.json
+python scripts/analyze_single_turn_dev.py --experiment runs/phase32-base-sft/experiment_manifest.json --output outputs/phase32-single.json
+python scripts/prepare_paired_dev.py --experiment runs/phase32-base-sft/experiment_manifest.json --output-dir runs/paired-dev-inputs
+posttrainlab repair-paired --config runs/paired-dev-inputs/generation.json --bundle runs/paired-dev-inputs/bundle/repair_manifest.json --run-dir runs/paired-dev-inputs-run
+posttrainlab --output outputs/phase32-sft-comparison.json compare-repair --run runs/paired-dev-inputs-run/paired_run.json
 ```
 
-主实验使用同一个独立重载通过的单轮 SFT。以 [修复生成配置](../configs/qwen35_2b_repair_generation.json) 为模板，在新的配置中加入配套的 `sft_run` 和 `sft_reload` 相对路径，保持解码与预算不变。检查实验清单和适配器指纹。使用未经微调的固定起点做探索时可直接使用原配置，结果单独标注。以下假定新配置名为 `configs/phase32_sft_repair.json`。
-
-```bash
-posttrainlab repair-paired --config configs/phase32_sft_repair.json --bundle datasets/phase32-repair-dev/repair_manifest.json --run-dir runs/phase32-sft-paired
-posttrainlab --output outputs/phase32-sft-comparison.json compare-repair --run runs/phase32-sft-paired/paired_run.json
-```
-
+- 手动云端工作流需可信主分支和带 `posttrainlab-gpu` 标签的专用 runner。选择 `canary_only=false`、`run_paired_dev=true` 会依次执行单步、两策略评测和双反馈开发集，忽略 DPO 与 GRPO 开关。默认仍只跑单步。该入口不执行终测。
+- 锁定版本的 Qwen 模板会在后续用户消息出现时删除历史空思考块。修复模式按模板 SHA-256 精确匹配，使用 `qwen35_empty_thinking_v1` 在每段历史回答保留该块，禁用从代码中提取思考内容。原始模板和实际模板的摘要分别记录。首轮无改动。对每次重编码严格检查已完成前缀。原始生成 token 与历史文本重新编码不保证逐个相同，不能据此进行在线强化学习。
+- `analyze_single_turn_dev.py` 用两份完整评分与生成记录复算净胜、状态分布、耗时、训练曝光和峰值，仅报告可观测错误。输入与输出 token 单列。断言失败不自动判定为逻辑错误。`prepare_paired_dev.py` 复核同一份实验、训练来源、独立重载、适配器文件和全部 42 道 dev 题，生成 `paired_inputs.json`、`generation.json` 与修复任务包，不重训或加载模型。
 - A（left）收到统一失败提示。B（right）收到允许的公开状态、计数和失败序号。两者保留先前程序。每题只生成一次首答并复用公开执行结果，只有公开失败才分叉。冻结顺序下偶数索引先执行 A，奇数索引先执行 B。环境故障中止本次运行，保留失败记录，不生成有效配对报告。
 - 两组分别承担首轮的逻辑预算，最多各三轮，每轮 512 个新 token，累计不超过 1536。时间上限是派发期限，另一支使用的时间不计入本支。公开通过后停止，每支最多一次终判。终判不回传。自然通过首轮时共享完整结果。截断在分母内，奖励保留为空。
 - `paired_run.json` 包含协议、冻结清单、策略身份和配对结果。控制器的 `pairs.jsonl` 和 `bundle/` 含私有评分材料，不能用作模型上下文。仅 `public_traces.jsonl` 提供可见交互。双组产物不得通过原单组训练导出入口消费。

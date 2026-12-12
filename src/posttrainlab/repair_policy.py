@@ -20,6 +20,7 @@ from .generation import (
     validate_generation_config,
 )
 from .provenance import canonical_sha256
+from .repair_history import encode_history, history_identity
 from .training_run import _input_changes, _read_hashed
 
 
@@ -65,10 +66,7 @@ def prepare_repair_prompt(messages: list[dict], tokenizer: Any, max_prompt_token
 
     def encode(history: list[dict], generation: bool) -> list[int]:
         try:
-            result = tokenizer.apply_chat_template(
-                copy.deepcopy(history), tokenize=True, add_generation_prompt=generation,
-                enable_thinking=False, truncation=False, return_dict=False,
-            )
+            result = encode_history(tokenizer, history, generation=generation)
         except Exception as exc:
             raise ValueError(f"repair chat template failed ({type(exc).__name__}); text withheld") from exc
         if not _ids(result):
@@ -227,6 +225,7 @@ def _load_policy(config_path: Path, fixture_paths: tuple | None) -> HFRepairPoli
         "model_id": config["model"]["id"], "model_revision": config["model"]["revision"],
         "code_revision": head, "code_dirty": dirty,
         "token_accounting": "model_token_ids", "chat_template_sha256": template_hash,
+        **history_identity(template),
         "generation_config": copy.deepcopy(config["generation"]),
         "runtime": copy.deepcopy(config["runtime"]), "config_sha256": config_hash,
         "model_context_capacity": context_capacity,

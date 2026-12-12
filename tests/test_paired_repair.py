@@ -1,5 +1,6 @@
 """Shared-prefix repair must preserve budgets and keep final tests private."""
 import contextlib
+import copy
 import io
 import json
 import tempfile
@@ -9,7 +10,7 @@ from unittest.mock import patch
 
 from posttrainlab import repair
 from posttrainlab.cli import main
-from posttrainlab.code_eval import _write_json, _write_jsonl
+from posttrainlab.code_eval import _jsonl, _write_json, _write_jsonl
 from posttrainlab.provenance import canonical_sha256
 from posttrainlab.repair_data import prepare_repair_bundle
 from posttrainlab.repair_policy import RepairContextLimit
@@ -25,7 +26,45 @@ def pair(policy, sandbox, *, first="A", **changes):
                             fixture=True, first=first)
 
 
+class AuditedSandbox(RecordedSandbox):
+    def __init__(self, config, outcomes):
+        super().__init__(outcomes)
+        files = {name: canonical_sha256(name) for name in ("python_worker.py", "sandbox.py", "verifier.py")}
+        self.runtime = {"image_id": "sha256:" + "1" * 64, "image": config["image"], "limits": config,
+                        "worker_sha256": files["python_worker.py"], "implementation_sha256": canonical_sha256(files)}
+        self.files = files
+
+    def preflight(self):
+        return {**self.runtime, "ok": True, "implementation_files": self.files, "controller_python": "3.12",
+                "controller_implementation": "CPython", "controller_machine": "test", "image_architecture": "amd64",
+                "controller_pointer_bits": 64}
+
+    def run(self, *args, **kwargs):
+        return {**super().run(*args, **kwargs), "sandbox": self.runtime}
+
+
 class PairedControllerTests(unittest.TestCase):
+    def test_measured_stop_and_greedy_decoding_are_verified(self):
+        decode = {"num_beams": 1, "num_return_sequences": 1, "do_sample": False, "max_new_tokens": 512,
+                  "eos_token_id": [3], "use_cache": True}
+        policy = {"resolved_generation_config": decode, "token_accounting": "model_token_ids"}
+        effective = {**decode, "max_new_tokens": 2}
+        action = {"resolved_generation_config": effective,
+                  "resolved_generation_config_sha256": canonical_sha256(effective), "eos_token_ids": [3],
+                  "completion_token_ids": [3], "prompt_token_ids": [5], "finish_reason": "eos"}
+        repair._validate_pair_decode(action, policy, 2)
+        repair._validate_pair_decode({**action, "completion_token_ids": [1, 2], "finish_reason": "length"}, policy, 2)
+        for change in ({"finish_reason": "length"}, {"completion_token_ids": [3, 3]},
+                       {"completion_token_ids": [1]}, {"eos_token_ids": [4]},
+                       {"resolved_generation_config_sha256": "a" * 64}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                repair._validate_pair_decode({**action, **change}, policy, 2)
+        for change in ({"do_sample": True}, {"max_new_tokens": 512}, {"use_cache": False}):
+            mutated = {**effective, **change}
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                repair._validate_pair_decode({**action, "resolved_generation_config": mutated,
+                                              "resolved_generation_config_sha256": canonical_sha256(mutated)}, policy, 2)
+
     def test_pair_protocol_and_study_agree(self):
         plan = json.loads((ROOT / "configs/phase32_study.json").read_text())["primary"]
         self.assertEqual(plan["protocol"], repair._PAIR_SPEC["name"])
@@ -120,9 +159,37 @@ class PairedRunTests(unittest.TestCase):
         self.manifest = self.out / "paired_run.json"
 
     def execute(self, outcomes=None):
-        sandbox = RecordedSandbox(outcomes or ["assertion_failed", "passed", "assertion_failed", "passed", "passed"])
-        with patch("posttrainlab.repair.DockerSandbox", return_value=sandbox):
-            return repair.run_fixture_repair(self.bundle, self.out, ScriptedPolicy(), paired=True)
+        limits = json.loads(self.bundle.read_text())["sandbox"]
+        statuses = outcomes or ["assertion_failed", "passed", "assertion_failed", "passed", "passed"]
+        policy = ScriptedPolicy()
+        post = {"ok": True, "policy_sha256": policy.identity["policy_sha256"]}
+        with patch("posttrainlab.repair.DockerSandbox", return_value=AuditedSandbox(limits, statuses)), (
+            patch.object(policy, "verify_unchanged", return_value=post)
+        ):
+            return repair.run_fixture_repair(self.bundle, self.out, policy, paired=True)
+
+    def test_rehashed_environment_mismatch_rejected(self):
+        original = self.execute()
+        for stage, key, value in [("policy_postflight", "policy_sha256", "b" * 64),
+                                  ("sandbox_preflight", "image_id", "sha256:" + "c" * 64),
+                                  ("sandbox_preflight", "limits", {}),
+                                  ("sandbox_preflight", "implementation_sha256", "f" * 64)]:
+            with self.subTest(field=key):
+                run = copy.deepcopy(original)
+                run[stage][key] = value
+                del run["run_id"]
+                run["run_id"] = canonical_sha256(run)
+                self.manifest.unlink()
+                _write_json(self.manifest, run)
+                with self.assertRaisesRegex(ValueError, "policy|sandbox"):
+                    repair.compare_repair_run(self.manifest, allow_fixture=True)
+
+    def test_strict_size_boundary_for_large_trajectory_files(self):
+        path = self.bundle.parent / "test.jsonl"
+        path.write_bytes(b'{"x":1}\n')
+        self.assertEqual(_jsonl(path, max_bytes=8)[0], [{"x": 1}])
+        with self.assertRaises(ValueError):
+            _jsonl(path, max_bytes=7)
 
     def test_entire_paired_run_is_audited_and_isolated_from_v1(self):
         run = self.execute()

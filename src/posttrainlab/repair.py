@@ -11,6 +11,7 @@ import copy
 import json
 import math
 import os
+import re
 import shutil
 import time
 import uuid
@@ -20,7 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .code_eval import _jsonl, _self_hash, _write_json, _write_jsonl, extract_code
+from .code_eval import _jsonl, _self_hash, _validate_resolved_config, _write_json, _write_jsonl, extract_code
 from .provenance import canonical_sha256, file_sha256
 from .repair_data import load_repair_bundle, repair_bundle_files
 from .sandbox import DockerSandbox
@@ -105,6 +106,26 @@ def _validate_action(action: Any, identity: dict, maximum: int, prompt_maximum: 
             raise ValueError("measured token IDs disagree with repair counts or budgets")
     if action["finish_reason"] not in {"eos", "length"} or action["model_generate_calls"] != 1:
         raise ValueError("real repair actions require exactly one measured generation call")
+
+
+def _validate_pair_decode(action: dict, identity: dict, maximum: int) -> None:
+    """Reconstruct the effective greedy configuration even on a shorter last turn."""
+    from .generation import validate_generated_tokens
+
+    config = action.get("resolved_generation_config")
+    _validate_resolved_config(config, action.get("resolved_generation_config_sha256"),
+                              {"max_new_tokens": maximum}, required=True)
+    original = identity.get("resolved_generation_config")
+    if not isinstance(original, dict) or config != {**original, "max_new_tokens": maximum}:
+        raise ValueError("paired repair generation settings changed after loading")
+    eos = action.get("eos_token_ids")
+    if (not isinstance(eos, list) or not eos or any(type(x) is not int or x < 0 for x in eos)
+            or sorted(set(eos)) != eos or config.get("eos_token_id") != eos):
+        raise ValueError("paired repair EOS IDs differ from generation configuration")
+    prefix = action["prompt_token_ids"]
+    _, reason = validate_generated_tokens(prefix + action["completion_token_ids"], prefix, maximum, set(eos))
+    if reason != action["finish_reason"]:
+        raise ValueError("paired repair stop reason contradicts generated tokens")
 
 
 def _invalid_source(tests_total: int) -> dict:
@@ -268,6 +289,8 @@ def _run_episode(task: dict, verifier: dict, protocol: dict, policy: Any, sandbo
                 episode["rejected_prompt_reason"] = exc.reason
                 break
             _validate_action(action, identity, maximum, protocol["max_prompt_tokens"])
+            if fork is not None and measured:
+                _validate_pair_decode(action, identity, maximum)
             if episode["turns"]:
                 episode["turns"][-1]["feedback_consumed"] = True
             used["generation_turns"] += 1
@@ -389,6 +412,38 @@ def _pair_trace(pair: dict) -> dict:
     return {arm: public_trace(pair[arm]) if pair[arm] else None for arm in ("A", "B")}
 
 
+def _validate_pair_environment(run: dict, bundle: dict, rows: list[dict]) -> None:
+    """Link controller, policy and every actual public and final execution."""
+    from .comparison import _controller_identity
+
+    policy = run["policy_identity"]
+    if run["policy_postflight"].get("policy_sha256") != policy["policy_sha256"]:
+        raise ValueError("paired policy postflight does not match the policy used")
+    if not run["fixture"]:
+        if (run.get("code_dirty") is not False or policy.get("code_dirty") is not False
+                or not re.fullmatch("[0-9a-f]{40}", str(run.get("code_revision")))
+                or policy.get("code_revision") != run["code_revision"]):
+            raise ValueError("paired policy does not match the clean source revision")
+    preflight = run["sandbox_preflight"]
+    _controller_identity(preflight)
+    files = preflight.get("implementation_files")
+    if (preflight.get("limits") != bundle["sandbox"] or preflight.get("image") != bundle["sandbox"]["image"]
+            or not re.fullmatch("sha256:[0-9a-f]{64}", str(preflight.get("image_id")))
+            or not isinstance(files, dict) or set(files) != {"sandbox.py", "verifier.py", "python_worker.py"}
+            or not all(isinstance(x, str) and re.fullmatch("[0-9a-f]{64}", x) for x in files.values())
+            or preflight.get("worker_sha256") != files["python_worker.py"]
+            or preflight.get("implementation_sha256") != canonical_sha256(files)):
+        raise ValueError("paired sandbox preflight differs from frozen limits or implementation")
+    expected = {k: preflight[k] for k in ("image", "image_id", "worker_sha256", "implementation_sha256", "limits")}
+    for row in rows:
+        for arm in ("A", "B"):
+            episode = row[arm]
+            results = [turn["public_result"] for turn in episode["turns"]] + [episode["final_result"]]
+            for outcome in results:
+                if outcome is not None and outcome["status"] != "invalid_source" and outcome.get("sandbox") != expected:
+                    raise ValueError("paired sandbox execution differs from preflight")
+
+
 def _paired_summary(rows: list[dict], task_ids: list[str]) -> dict:
     from .repair_comparison import compare_repair_episodes
     return compare_repair_episodes([(r["A"], r["B"]) for r in rows], expected_task_ids=task_ids)
@@ -464,7 +519,9 @@ def _run_repair(bundle_path: Path, output_dir: Path, policy: Any, *, fixture: bo
         if result["policy_postflight"].get("ok") is not True:
             raise RuntimeError("repair policy postflight failed")
         if paired:
+            _validate_pair_environment(result, bundle, episodes)
             result["summary"] = _paired_summary(episodes, result["task_ids"])
+            result["model_quality_evaluated"] = result["summary"]["model_quality_comparison"]
         result["ok"] = True
     except (OSError, ValueError, TypeError, KeyError, RuntimeError, ArithmeticError) as exc:
         result["errors"] = [f"repair run aborted ({type(exc).__name__}); inspect controller evidence"]
@@ -549,6 +606,8 @@ def _validate_episode(episode: dict, task: dict, private: dict, run: dict, *,
         maximum = min(protocol["max_new_tokens_per_turn"], protocol["max_generated_tokens"] - generated)
         _validate_action(turn["action"], run["policy_identity"], maximum, protocol["max_prompt_tokens"])
         action = turn["action"]
+        if arm is not None and measured:
+            _validate_pair_decode(action, run["policy_identity"], maximum)
         model_calls += action["model_generate_calls"]
         if measured:
             generated += action["completion_tokens"]
@@ -671,7 +730,7 @@ def _load_run(manifest_path: Path, *, allow_fixture: bool, paired: bool) -> tupl
             or run.get("rl_training_ready") is not False or run.get("behavior_logprobs_available") is not False
             or run.get("private_feedback_to_policy") is not False or run.get("complete_task_coverage") is not True
             or run.get("train_only") is not (run.get("split") == "train")
-            or run.get("model_quality_evaluated") is not False or run.get("training_executed") is not False
+            or run.get("training_executed") is not False
             or run.get("evidence_level") != ("software_fixture" if run["fixture"] else "model_execution")):
         raise ValueError("a complete valid repair execution run is required")
     bundle_name = run.get("bundle_manifest")
@@ -680,7 +739,7 @@ def _load_run(manifest_path: Path, *, allow_fixture: bool, paired: bool) -> tupl
     bundle_path = path.parent / bundle_name
     if bundle_path.resolve() != bundle_path or file_sha256(bundle_path) != run["bundle_manifest_sha256"]:
         raise ValueError("repair snapshot identity differs")
-    bundle, tasks, private = load_repair_bundle(bundle_path, allow_fixture=allow_fixture, include_private=True)
+    bundle, tasks, private = load_repair_bundle(bundle_path, allow_fixture=run["fixture"], include_private=True)
     if (bundle["bundle_id"] != run["bundle_id"] or bundle["split"] != run["split"]
             or run["protocol"] != bundle["protocol"] or run["protocol_sha256"] != canonical_sha256(run["protocol"])
             or run["task_ids"] != [x["task_id"] for x in tasks]
@@ -698,7 +757,8 @@ def _load_run(manifest_path: Path, *, allow_fixture: bool, paired: bool) -> tupl
         candidate = path.parent / name
         if candidate.is_symlink() or info.get("records") != len(tasks):
             raise ValueError("repair result file schema differs")
-        loaded[name], _ = _jsonl(candidate, info["sha256"])
+        # Paired files can include two full three-turn histories per test task.
+        loaded[name], _ = _jsonl(candidate, info["sha256"], max_bytes=(128 if paired else 32) * 1024 * 1024)
         if len(loaded[name]) != len(tasks):
             raise ValueError("repair result coverage differs")
     episodes = loaded[records]
@@ -720,7 +780,11 @@ def _load_run(manifest_path: Path, *, allow_fixture: bool, paired: bool) -> tupl
             public = public_trace(episode)
         if trace != public:
             raise ValueError("public repair trace contains altered or private evidence")
+    if paired:
+        _validate_pair_environment(run, bundle, episodes)
     summary = _paired_summary(episodes, run["task_ids"]) if paired else _summary(episodes)
+    if run.get("model_quality_evaluated") is not (paired and summary["model_quality_comparison"]):
+        raise ValueError("repair run model quality scope differs from audited comparison")
     if run.get("summary") != summary:
         raise ValueError("repair summary differs from complete episode evidence")
     return run, episodes

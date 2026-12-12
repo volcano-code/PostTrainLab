@@ -75,10 +75,12 @@ def _constant(value):
     raise ValueError("nonfinite JSON value")
 
 
-def _jsonl(path: Path, expected_hash: str | None = None) -> tuple[list[dict], str]:
-    payload = path.read_bytes()
-    if len(payload) > 32 * 1024 * 1024:
-        raise ValueError("JSONL input exceeds 32 MiB")
+def _jsonl(path: Path, expected_hash: str | None = None, *,
+           max_bytes: int = 32 * 1024 * 1024) -> tuple[list[dict], str]:
+    with path.open("rb") as handle:
+        payload = handle.read(max_bytes + 1)
+    if len(payload) > max_bytes:
+        raise ValueError(f"JSONL input exceeds {max_bytes} bytes")
     digest = hashlib.sha256(payload).hexdigest()
     if expected_hash is not None and digest != expected_hash:
         raise ValueError(f"file fingerprint mismatch: {path.name}")
