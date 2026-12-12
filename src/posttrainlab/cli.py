@@ -163,6 +163,13 @@ def main(argv: list[str] | None = None) -> int:
     repair_run.add_argument("--config", type=Path, required=True)
     repair_run.add_argument("--bundle", type=Path, required=True)
     repair_run.add_argument("--run-dir", type=Path, required=True)
+    paired = commands.add_parser("repair-paired", help="compare two feedback policies from one shared first attempt")
+    paired.add_argument("--config", type=Path, required=True)
+    paired.add_argument("--bundle", type=Path, required=True)
+    paired.add_argument("--run-dir", type=Path, required=True)
+    paired_audit = commands.add_parser("compare-repair", help="verify and recompute a complete paired repair comparison")
+    paired_audit.add_argument("--run", type=Path, required=True)
+    paired_audit.add_argument("--allow-fixture", action="store_true")
     repair_audit = commands.add_parser("audit-code-repair", help="recheck complete repair evidence and semantic accounting")
     repair_audit.add_argument("--run", type=Path, required=True)
     repair_audit.add_argument("--allow-fixture", action="store_true")
@@ -274,9 +281,12 @@ def main(argv: list[str] | None = None) -> int:
             from .repair_data import prepare_repair_bundle
             result = prepare_repair_bundle(args.source_bundle, args.protocol, args.output_dir,
                                            allow_fixture=args.allow_fixture)
-        elif args.command == "repair-code":
+        elif args.command in {"repair-code", "repair-paired"}:
             from .repair import run_repair
-            result = run_repair(args.config, args.bundle, args.run_dir)
+            result = run_repair(args.config, args.bundle, args.run_dir, paired=args.command == "repair-paired")
+        elif args.command == "compare-repair":
+            from .repair import compare_repair_run
+            result = compare_repair_run(args.run, allow_fixture=args.allow_fixture)
         elif args.command == "audit-code-repair":
             from .repair import load_repair_run
             result, _ = load_repair_run(args.run, allow_fixture=args.allow_fixture)

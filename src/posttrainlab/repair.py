@@ -15,6 +15,7 @@ import shutil
 import time
 import uuid
 from collections import Counter
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -146,6 +147,48 @@ def public_feedback(result: dict) -> str:
     return "Public execution feedback (only the shown assertions):\n" + json.dumps(value, sort_keys=True)
 
 
+_PAIR_SPEC = {
+    "name": "paired_feedback_v1", "A": "generic_failure_v1", "B": "public_status_counts_v1",
+    "generic_message": "The public check failed. Please try again.",
+    "first_arm": "A on even zero-based task indices, B on odd indices",
+    "shared": "one initial generation and public execution; fork only after public failure",
+}
+
+
+@dataclass
+class _Fork:
+    """In-memory prefix before either feedback is rendered; never contains a final grade."""
+    episode: dict | None = None
+    messages: list[dict] | None = None
+    code: str | None = None
+    elapsed: float = 0.0
+
+
+def _feedback(result: dict, arm: str | None) -> str:
+    if arm == "A" and not result["success"]:
+        return _PAIR_SPEC["generic_message"]
+    return public_feedback(result)
+
+
+def _record_feedback(episode: dict, messages: list[dict], arm: str | None) -> None:
+    turn = episode["turns"][-1]
+    result = turn["public_result"]
+    feedback = _feedback(result, arm)
+    turn["feedback_message"] = feedback
+    episode["budget"]["used"]["observation_characters"] += len(feedback)
+    if result["success"]:
+        episode.update(terminated=True, stop_reason="public_passed")
+    else:
+        messages.append({"role": "user", "content": feedback})
+
+
+def _episode_id(nonce: str, task_id: str, arm: str | None) -> str:
+    fields = {"run_nonce": nonce, "task_id": task_id}
+    if arm is not None:
+        fields["paired_arm"] = arm
+    return canonical_sha256(fields)
+
+
 def _seal_episode(episode: dict, started: float, interaction_seconds: float) -> dict:
     episode["budget"]["used"]["interaction_seconds"] = interaction_seconds
     episode["budget"]["used"]["episode_seconds_including_final_grade"] = time.monotonic() - started
@@ -154,7 +197,8 @@ def _seal_episode(episode: dict, started: float, interaction_seconds: float) -> 
 
 
 def _run_episode(task: dict, verifier: dict, protocol: dict, policy: Any, sandbox: Any, *,
-                 identity: dict, bundle_id: str, run_nonce: str, fixture: bool) -> dict:
+                 identity: dict, bundle_id: str, run_nonce: str, fixture: bool,
+                 fork: _Fork | None = None, arm: str | None = None) -> dict:
     from .repair_policy import RepairContextLimit
 
     started = time.monotonic()
@@ -168,7 +212,7 @@ def _run_episode(task: dict, verifier: dict, protocol: dict, policy: Any, sandbo
             "final_grading_seconds": 0.0}
     episode = {
         "schema_version": 1, "kind": "code_repair_episode", "ok": True,
-        "episode_id": canonical_sha256({"run_nonce": run_nonce, "task_id": task["task_id"]}),
+        "episode_id": _episode_id(run_nonce, task["task_id"], None),
         "task_id": task["task_id"], "task_sha256": task["task_sha256"], "bundle_id": bundle_id,
         "split": task["split"], "fixture": fixture, "policy_identity": copy.deepcopy(identity),
         "protocol_sha256": canonical_sha256(protocol), "initial_messages": copy.deepcopy(messages),
@@ -181,6 +225,21 @@ def _run_episode(task: dict, verifier: dict, protocol: dict, policy: Any, sandbo
         "model_quality_evaluated": False, "errors": [],
     }
     code = None
+    if fork is not None:
+        episode["kind"] = "paired_repair_episode"
+        episode["paired_arm"] = "shared"
+        episode["episode_id"] = _episode_id(run_nonce, task["task_id"], "shared")
+        if fork.episode is not None:
+            # Reuse the actual action, public result and counters. No replayed
+            # model or Docker calls, no time billed for the sibling's execution.
+            started -= fork.elapsed
+            episode = copy.deepcopy(fork.episode)
+            used = episode["budget"]["used"]
+            messages = copy.deepcopy(fork.messages)
+            code = fork.code
+            episode["paired_arm"] = arm
+            episode["episode_id"] = _episode_id(run_nonce, task["task_id"], arm)
+            _record_feedback(episode, messages, arm)
     interaction_seconds = 0.0
     try:
         while True:
@@ -247,12 +306,17 @@ def _run_episode(task: dict, verifier: dict, protocol: dict, policy: Any, sandbo
             _check_execution(result, len(task["public_tests"]), invalid=code is None)
             used["public_candidate_rpc_calls"] += result["candidate_calls"]
             used["public_execution_seconds"] += result["wall_seconds"]
-            turn["feedback_message"] = public_feedback(result)
-            used["observation_characters"] += len(turn["feedback_message"])
+            if fork is not None and len(episode["turns"]) == 1 and not result["success"]:
+                fork.elapsed = time.monotonic() - started
+                episode["shared_prefix_seconds"] = fork.elapsed
+                fork.episode = copy.deepcopy(episode)
+                fork.messages = copy.deepcopy(messages)
+                fork.code = code
+                episode["paired_arm"] = arm
+                episode["episode_id"] = _episode_id(run_nonce, task["task_id"], arm)
+            _record_feedback(episode, messages, arm)
             if result["success"]:
-                episode.update(terminated=True, stop_reason="public_passed")
                 break
-            messages.append({"role": "user", "content": turn["feedback_message"]})
         interaction_seconds = time.monotonic() - started
         # No policy operation is permitted below this boundary.
         if episode["turns"]:
@@ -282,6 +346,24 @@ def _run_episode(task: dict, verifier: dict, protocol: dict, policy: Any, sandbo
     return _seal_episode(episode, started, interaction_seconds)
 
 
+def _run_pair(task: dict, verifier: dict, protocol: dict, policy: Any, sandbox: Any, *,
+              identity: dict, bundle_id: str, run_nonce: str, fixture: bool, first: str) -> dict:
+    """Charge the prefix to both logical budgets, execute it exactly once."""
+    other = {"A": "B", "B": "A"}[first]
+    fork = _Fork()
+    def execute(arm: str) -> dict:
+        return _run_episode(task, verifier, protocol, policy, sandbox, identity=identity,
+                            bundle_id=bundle_id, run_nonce=run_nonce, fixture=fixture,
+                            fork=fork, arm=arm)
+
+    initial = execute(first)
+    row = {"task_id": task["task_id"], "first": first, "ok": False, first: initial, other: None}
+    if initial["ok"]:
+        row[other] = execute(other) if fork.episode is not None else copy.deepcopy(initial)
+        row["ok"] = row[other]["ok"]
+    return row
+
+
 def public_trace(episode: dict) -> dict:
     """Public interaction only; intentionally omits final scoring and raw results."""
     return {"episode_id": episode["episode_id"], "task_id": episode["task_id"], "split": episode["split"],
@@ -303,7 +385,17 @@ def _summary(episodes: list[dict]) -> dict:
     }
 
 
-def _run_repair(bundle_path: Path, output_dir: Path, policy: Any, *, fixture: bool) -> dict:
+def _pair_trace(pair: dict) -> dict:
+    return {arm: public_trace(pair[arm]) if pair[arm] else None for arm in ("A", "B")}
+
+
+def _paired_summary(rows: list[dict], task_ids: list[str]) -> dict:
+    from .repair_comparison import compare_repair_episodes
+    return compare_repair_episodes([(r["A"], r["B"]) for r in rows], expected_task_ids=task_ids)
+
+
+def _run_repair(bundle_path: Path, output_dir: Path, policy: Any, *, fixture: bool,
+                paired: bool = False) -> dict:
     from .cli import code_checkout
 
     revision, dirty = code_checkout()
@@ -329,6 +421,8 @@ def _run_repair(bundle_path: Path, output_dir: Path, policy: Any, *, fixture: bo
               "private_feedback_to_policy": False, "token_accounting_verified": identity["token_accounting"] == "model_token_ids",
               "scope": "Derived repair protocol; historical public assertions are controller-held-out, not an uncontaminated official benchmark.",
               "errors": []}
+    if paired:
+        result.update(kind="paired_repair_run", experiment=copy.deepcopy(_PAIR_SPEC))
     try:
         # A portable frozen snapshot; loaders verify the source bundle recursively.
         snapshot = output / "bundle"
@@ -350,8 +444,12 @@ def _run_repair(bundle_path: Path, output_dir: Path, policy: Any, *, fixture: bo
         for task, verifier in zip(tasks, private, strict=True):
             if _input_changes(tracked):
                 raise ValueError("frozen repair inputs changed during execution")
-            episode = _run_episode(task, verifier, bundle["protocol"], policy, sandbox,
-                                   identity=identity, bundle_id=bundle["bundle_id"], run_nonce=nonce, fixture=fixture)
+            options = dict(identity=identity, bundle_id=bundle["bundle_id"], run_nonce=nonce, fixture=fixture)
+            if paired:
+                episode = _run_pair(task, verifier, bundle["protocol"], policy, sandbox,
+                                    first="AB"[len(episodes) % 2], **options)
+            else:
+                episode = _run_episode(task, verifier, bundle["protocol"], policy, sandbox, **options)
             episodes.append(episode)
             # Flush each finished episode. Interrupted runs cannot produce a success manifest.
             with (output / "episodes.partial.jsonl").open("a", encoding="utf-8") as handle:
@@ -365,25 +463,32 @@ def _run_repair(bundle_path: Path, output_dir: Path, policy: Any, *, fixture: bo
         result["policy_postflight"] = policy.verify_unchanged()
         if result["policy_postflight"].get("ok") is not True:
             raise RuntimeError("repair policy postflight failed")
+        if paired:
+            result["summary"] = _paired_summary(episodes, result["task_ids"])
         result["ok"] = True
     except (OSError, ValueError, TypeError, KeyError, RuntimeError, ArithmeticError) as exc:
         result["errors"] = [f"repair run aborted ({type(exc).__name__}); inspect controller evidence"]
     finally:
         result["episode_count"] = len(episodes)
         result["complete_task_coverage"] = len(episodes) == len(tasks) and all(x["ok"] for x in episodes)
-        result["summary"] = _summary(episodes)
+        if paired:
+            result.setdefault("summary", None)
+        else:
+            result["summary"] = _summary(episodes)
         result["files"] = {}
-        for name, rows in (("episodes.jsonl", episodes), ("public_traces.jsonl", [public_trace(x) for x in episodes])):
+        trace = _pair_trace if paired else public_trace
+        records = "pairs.jsonl" if paired else "episodes.jsonl"
+        for name, rows in ((records, episodes), ("public_traces.jsonl", [trace(x) for x in episodes])):
             digest = _write_jsonl(output / name, rows)
             (output / name).chmod(0o600)
             result["files"][name] = {"sha256": digest, "records": len(rows)}
         (output / "episodes.partial.jsonl").unlink(missing_ok=True)
         result["run_id"] = canonical_sha256(result)
-        _write_json(output / "repair_run.json", result)
+        _write_json(output / ("paired_run.json" if paired else "repair_run.json"), result)
     return result
 
 
-def run_repair(config_path: Path, bundle_path: Path, output_dir: Path) -> dict:
+def run_repair(config_path: Path, bundle_path: Path, output_dir: Path, *, paired: bool = False) -> dict:
     """Production entry point: a pinned model and verified optional saved adapter."""
     from .repair_policy import load_repair_policy
 
@@ -401,25 +506,28 @@ def run_repair(config_path: Path, bundle_path: Path, output_dir: Path) -> dict:
         raise FileExistsError("repair output directory already exists")
     policy = load_repair_policy(config_path)
     try:
-        return _run_repair(bundle_path, output_dir, policy, fixture=False)
+        return _run_repair(bundle_path, output_dir, policy, fixture=False, paired=paired)
     finally:
         policy.close()
 
 
-def run_fixture_repair(bundle_path: Path, output_dir: Path, policy: Any) -> dict:
+def run_fixture_repair(bundle_path: Path, output_dir: Path, policy: Any, *,
+                       paired: bool = False) -> dict:
     """Explicit software acceptance, including scripted/reference diagnostics."""
-    return _run_repair(bundle_path, output_dir, policy, fixture=True)
+    return _run_repair(bundle_path, output_dir, policy, fixture=True, paired=paired)
 
 
-def _validate_episode(episode: dict, task: dict, private: dict, run: dict) -> None:
+def _validate_episode(episode: dict, task: dict, private: dict, run: dict, *,
+                      arm: str | None = None) -> None:
     _self_hash(episode, "episode_sha256")
-    if (episode.get("kind") != "code_repair_episode" or episode.get("schema_version") != 1
+    kind = "code_repair_episode" if arm is None else "paired_repair_episode"
+    if (episode.get("kind") != kind or episode.get("paired_arm") != arm or episode.get("schema_version") != 1
             or episode.get("ok") is not True or episode.get("task_id") != task["task_id"]
             or episode.get("task_sha256") != task["task_sha256"] or episode.get("split") != run["split"]
             or episode.get("bundle_id") != run["bundle_id"] or episode.get("fixture") != run["fixture"]
             or episode.get("policy_identity") != run["policy_identity"]
             or episode.get("protocol_sha256") != run["protocol_sha256"]
-            or episode.get("episode_id") != canonical_sha256({"run_nonce": run["run_nonce"], "task_id": task["task_id"]})
+            or episode.get("episode_id") != _episode_id(run["run_nonce"], task["task_id"], arm)
             or episode.get("rl_training_ready") is not False or episode.get("behavior_logprobs_available") is not False
             or episode.get("model_quality_evaluated") is not False):
         raise ValueError("repair episode identity or evidence boundary differs")
@@ -460,7 +568,7 @@ def _validate_episode(episode: dict, task: dict, private: dict, run: dict) -> No
                 raise ValueError("unexecuted action cannot claim public feedback or execution")
         else:
             _check_execution(outcome, len(task["public_tests"]), invalid=code is None)
-            if turn.get("feedback_message") != public_feedback(outcome):
+            if turn.get("feedback_message") != _feedback(outcome, arm):
                 raise ValueError("repair feedback contains non-public or altered fields")
             requests += 1
             public_rpcs += outcome["candidate_calls"]
@@ -541,10 +649,24 @@ def _validate_episode(episode: dict, task: dict, private: dict, run: dict) -> No
 
 
 def load_repair_run(manifest_path: Path, *, allow_fixture: bool = False) -> tuple[dict, list[dict]]:
+    return _load_run(manifest_path, allow_fixture=allow_fixture, paired=False)
+
+
+def compare_repair_run(manifest_path: Path, *, allow_fixture: bool = False) -> dict:
+    """Audit the full immutable paired run, including a fresh comparison from its rows."""
+    run, _ = _load_run(manifest_path, allow_fixture=allow_fixture, paired=True)
+    return run
+
+
+def _load_run(manifest_path: Path, *, allow_fixture: bool, paired: bool) -> tuple[dict, list[dict]]:
     path = Path(manifest_path).resolve()
     run, _ = _read_hashed(path)
     _self_hash(run, "run_id")
-    if (run.get("schema_version") != 1 or run.get("kind") != "code_repair_run" or run.get("ok") is not True
+    kind = "paired_repair_run" if paired else "code_repair_run"
+    if paired and (run.get("experiment") != _PAIR_SPEC or run.get("sandbox_preflight", {}).get("ok") is not True
+                   or run.get("policy_postflight", {}).get("ok") is not True):
+        raise ValueError("paired experiment protocol or execution checks differ")
+    if (run.get("schema_version") != 1 or run.get("kind") != kind or run.get("ok") is not True
             or type(run.get("fixture")) is not bool or (run["fixture"] and not allow_fixture)
             or run.get("rl_training_ready") is not False or run.get("behavior_logprobs_available") is not False
             or run.get("private_feedback_to_policy") is not False or run.get("complete_task_coverage") is not True
@@ -568,7 +690,8 @@ def load_repair_run(manifest_path: Path, *, allow_fixture: bool = False) -> tupl
     if run.get("token_accounting_verified") is not (run["policy_identity"]["token_accounting"] == "model_token_ids"):
         raise ValueError("repair run token evidence differs from policy")
     files = run.get("files")
-    if not isinstance(files, dict) or set(files) != {"episodes.jsonl", "public_traces.jsonl"}:
+    records = "pairs.jsonl" if paired else "episodes.jsonl"
+    if not isinstance(files, dict) or set(files) != {records, "public_traces.jsonl"}:
         raise ValueError("repair run requires controller episodes and separate public traces")
     loaded = {}
     for name, info in files.items():
@@ -578,11 +701,26 @@ def load_repair_run(manifest_path: Path, *, allow_fixture: bool = False) -> tupl
         loaded[name], _ = _jsonl(candidate, info["sha256"])
         if len(loaded[name]) != len(tasks):
             raise ValueError("repair result coverage differs")
-    episodes = loaded["episodes.jsonl"]
-    for episode, task, verifier, trace in zip(episodes, tasks, private, loaded["public_traces.jsonl"], strict=True):
-        _validate_episode(episode, task, verifier, run)
-        if trace != public_trace(episode):
+    episodes = loaded[records]
+    rows = zip(episodes, tasks, private, loaded["public_traces.jsonl"], strict=True)
+    for index, (episode, task, verifier, trace) in enumerate(rows):
+        if paired:
+            if (episode.get("first") != "AB"[index % 2] or episode.get("ok") is not True
+                    or episode.get("task_id") != task["task_id"]
+                    or not all(isinstance(episode.get(k), dict) for k in ("A", "B"))):
+                raise ValueError("paired repair arm order or task differs")
+            turns = episode["A"]["turns"]
+            outcome = turns[0]["public_result"] if turns else None
+            branched = bool(outcome and not outcome["success"])
+            for arm in ("A", "B"):
+                _validate_episode(episode[arm], task, verifier, run, arm=arm if branched else "shared")
+            public = _pair_trace(episode)
+        else:
+            _validate_episode(episode, task, verifier, run)
+            public = public_trace(episode)
+        if trace != public:
             raise ValueError("public repair trace contains altered or private evidence")
-    if run.get("summary") != _summary(episodes):
+    summary = _paired_summary(episodes, run["task_ids"]) if paired else _summary(episodes)
+    if run.get("summary") != summary:
         raise ValueError("repair summary differs from complete episode evidence")
     return run, episodes

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "kind": "phase32_study",
+  "phase": "3.2",
+  "status": "planned",
+  "model": "Qwen/Qwen3.5-2B",
+  "initial_checkpoint": "already_post_trained",
+  "train_split": "train",
+  "pilot_split": "dev",
+  "confirmatory_split": "test_after_freeze",
+  "primary": {
+    "protocol": "paired_feedback_v1",
+    "hypothesis": "Specific execution status improves terminal success over a generic failure message at equal retry limits.",
+    "policy": "same_independently_reloaded_single_turn_sft",
+    "A": "generic_failure_v1",
+    "B": "public_status_counts_v1",
+    "shared": "initial_prompt_first_action_and_public_result",
+    "counting": "shared prefix charged to each logical arm, counted once for physical cost",
+    "metric": "terminal_success_rate_B_minus_A",
+    "denominator": "all_frozen_tasks_including_first_passes_and_truncations",
+    "diagnostics": [
+      "paired_win_loss_ties",
+      "paired_bootstrap_ci95",
+      "exact_mcnemar",
+      "first_public_failure_recovery",
+      "public_pass_final_fail",
+      "truncations",
+      "actual_tokens_calls_and_elapsed_time"
+    ],
+    "stop": "Stop on public pass or budget exhaustion. Evaluate only the final candidate at most once per arm. Never return hidden results."
+  },
+  "single_turn": {
+    "policies": [
+      "fixed_checkpoint",
+      "sft",
+      "sft_to_dpo",
+      "sft_to_grpo"
+    ],
+    "common_parent": "reloaded_sft_for_dpo_and_grpo",
+    "scope": "six exploratory comparisons with matched inference limits; training cost reported separately"
+  },
+  "stop_rules": [
+    "Run the one-update CUDA gate before a production pilot. Never reuse the gate adapter.",
+    "Stop DPO on zero eligible pairs. Diagnose GRPO groups lacking variance, unmasked actions or nonzero gradients before scaling.",
+    "An infrastructure failure invalidates full coverage. Keep all failures and rerun under the frozen protocol.",
+    "Freeze models, hashes, decoding, task set and principal comparison before test. Do not tune on test."
+  ],
+  "inputs_sha256": {
+    "configs/datasets/mbpp_sanitized.json": "6036407779067b2e4c72758cfd832e550fac7d9653ff8c064b86026aad079f1c",
+    "configs/mbpp_code_eval_v1.json": "14ac26b99153e8d56813aa231de770760d4ac715c93b4b5bf67403c425923ef4",
+    "configs/mbpp_repair_v1.json": "b3bad21fab6b36b8fc03058fe68a33b2f67e5e1799a4a8c048a956a153db5541",
+    "configs/qwen35_2b_sft_experiment.json": "176989a46ec56ebf725d6c644d7c6e8d0c1bc1f4b2e04443188a8e5447fe353d",
+    "configs/qwen35_2b_posttrain_experiment.json": "7b0b98ddda781731d2c7c7e1f9d331fec4fa7ab6b50b0d5d39b823492dc254c8",
+    "configs/qwen35_2b_sft_pilot.json": "3314e32cfb9845eec10e831df19d9ce86c95ccaa2eac419ed7084f7ed66d39bf",
+    "configs/qwen35_2b_generation.json": "91c93fba17df500581c607d9ef7b032f9c72f5584686944979565022d6f9b057",
+    "configs/qwen35_2b_preferences.json": "9f6f351f674c4c1afbd7bdc4f2686ed6a17714d247e9070228f81bae826cb490",
+    "configs/qwen35_2b_dpo_train.json": "9d62ebd1ac5599c543f4e6ba8781a40fa98a578ac3bd39a9659f8fb260381161",
+    "configs/qwen35_2b_grpo_train.json": "a6ba42d7356e3b5a6b56da8e95f9da4780f8cc91d30d3c60559b40c03b1334a5",
+    "configs/qwen35_2b_repair_generation.json": "8744766226d9e077f16903ececb95a60738f8262fd7b3b4879e32131b9ff0001",
+    "evidence/mbpp-admission-2026-12-03.json": "97c63e2fdcc6b480d8784bb4d4528931e4047316e2f172ade3de7f5a07a953c1",
+    "requirements/train-cu128.lock": "ac72909ee01698d915d7f956c8e887ada44d45043924d6605b62c01fc6ffa56e"
+  }
+}
