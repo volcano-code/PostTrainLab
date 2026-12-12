@@ -449,8 +449,18 @@ def _paired_summary(rows: list[dict], task_ids: list[str]) -> dict:
     return compare_repair_episodes([(r["A"], r["B"]) for r in rows], expected_task_ids=task_ids)
 
 
+def _train_probe(bundle: dict, tasks: list[dict], private: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Four deterministic diagnostic tasks, selected solely by public ID."""
+    ids = [t["task_id"] for t in tasks]
+    if (bundle["split"] != "train" or bundle["fixture"] is not False or bundle["task_count"] != 119
+            or len(tasks) != 119 or len(set(ids)) != 119 or ids != [v["task_id"] for v in private]):
+        raise ValueError("train probe requires the complete admitted training partition")
+    chosen = sorted(range(len(ids)), key=lambda i: canonical_sha256(["phase32-train-v1", ids[i]]))[:4]
+    return [tasks[i] for i in chosen], [private[i] for i in chosen]
+
+
 def _run_repair(bundle_path: Path, output_dir: Path, policy: Any, *, fixture: bool,
-                paired: bool = False) -> dict:
+                paired: bool = False, train_probe: bool = False) -> dict:
     from .cli import code_checkout
 
     revision, dirty = code_checkout()
@@ -459,6 +469,10 @@ def _run_repair(bundle_path: Path, output_dir: Path, policy: Any, *, fixture: bo
     source = Path(bundle_path).resolve()
     bundle, tasks, private = load_repair_bundle(source, allow_fixture=fixture, include_private=True)
     tracked = repair_bundle_files(source, bundle)
+    if train_probe:
+        if not paired or fixture:
+            raise ValueError("train probe requires paired model execution")
+        tasks, private = _train_probe(bundle, tasks, private)
     identity = _policy_identity(policy, fixture)
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
@@ -478,6 +492,9 @@ def _run_repair(bundle_path: Path, output_dir: Path, policy: Any, *, fixture: bo
               "errors": []}
     if paired:
         result.update(kind="paired_repair_run", experiment=copy.deepcopy(_PAIR_SPEC))
+    if train_probe:
+        result.update(kind="paired_repair_train_probe", selection="phase32-train-v1",
+                      scope="Diagnostic on four fixed TRAIN tasks only. No held-out quality or full-split claim.")
     try:
         # A portable frozen snapshot; loaders verify the source bundle recursively.
         snapshot = output / "bundle"
@@ -722,6 +739,11 @@ def _load_run(manifest_path: Path, *, allow_fixture: bool, paired: bool) -> tupl
     run, _ = _read_hashed(path)
     _self_hash(run, "run_id")
     kind = "paired_repair_run" if paired else "code_repair_run"
+    train_probe = paired and run.get("kind") == "paired_repair_train_probe"
+    if train_probe:
+        kind = "paired_repair_train_probe"
+        if run.get("selection") != "phase32-train-v1" or run.get("fixture") is not False:
+            raise ValueError("train probe selection or scope differs")
     if paired and (run.get("experiment") != _PAIR_SPEC or run.get("sandbox_preflight", {}).get("ok") is not True
                    or run.get("policy_postflight", {}).get("ok") is not True):
         raise ValueError("paired experiment protocol or execution checks differ")
@@ -740,6 +762,8 @@ def _load_run(manifest_path: Path, *, allow_fixture: bool, paired: bool) -> tupl
     if bundle_path.resolve() != bundle_path or file_sha256(bundle_path) != run["bundle_manifest_sha256"]:
         raise ValueError("repair snapshot identity differs")
     bundle, tasks, private = load_repair_bundle(bundle_path, allow_fixture=run["fixture"], include_private=True)
+    if train_probe:
+        tasks, private = _train_probe(bundle, tasks, private)
     if (bundle["bundle_id"] != run["bundle_id"] or bundle["split"] != run["split"]
             or run["protocol"] != bundle["protocol"] or run["protocol_sha256"] != canonical_sha256(run["protocol"])
             or run["task_ids"] != [x["task_id"] for x in tasks]

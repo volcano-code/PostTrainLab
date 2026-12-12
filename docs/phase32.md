@@ -60,3 +60,14 @@ posttrainlab --output outputs/phase32-sft-comparison.json compare-repair --run r
 - 两组分别承担首轮的逻辑预算，最多各三轮，每轮 512 个新 token，累计不超过 1536。时间上限是派发期限，另一支使用的时间不计入本支。公开通过后停止，每支最多一次终判。终判不回传。自然通过首轮时共享完整结果。截断在分母内，奖励保留为空。
 - `paired_run.json` 包含协议、冻结清单、策略身份和配对结果。控制器的 `pairs.jsonl` 和 `bundle/` 含私有评分材料，不能用作模型上下文。仅 `public_traces.jsonl` 提供可见交互。双组产物不得通过原单组训练导出入口消费。
 - `compare-repair` 重新验证逐题记录、反馈内容、身份、成本、完整覆盖和摘要。主指标是 B 减 A 的最终成功率差，分母包括首答已对和截断题。恢复率仅在首轮公开失败的题目上计算，分母为零时留空。报告按题 bootstrap 95% 区间、精确 McNemar 检验、公开通过而终判失败、逐题净胜与实际调用成本。题目相关性、训练种子波动不在该区间内。相同上限不保证相同实际使用量。
+
+## CPU 上的真实训练题诊断
+
+若显存不足，已缓存权重的机器可以使用 FP32 和完整起点模型，预留足够的系统内存。该命令只验证真实训练题的生成、反馈和执行。不会加载试跑适配器，也不会写训练数据或产生开发集成绩。
+
+```bash
+OMP_NUM_THREADS=8 python scripts/probe_train_feedback.py --admission datasets/mbpp_sanitized_v1/admission_manifest.json --output-dir runs/phase32-train-cpu
+posttrainlab compare-repair --run runs/phase32-train-cpu/probe/paired_run.json
+```
+
+在 119 条训练记录上，按 `canonical_sha256(["phase32-train-v1", task_id])` 从小到大预选 4 题，生成之前保存题号。复核时从完整快照重新选择同一组题。覆盖情况仅针对这 4 道训练题。历史断言、私有结果和控制器材料都不应充作求职展示中的泛化证据。
