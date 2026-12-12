@@ -221,7 +221,7 @@ def main() -> int:
     }
     try:
         from posttrainlab.dpo import run_dpo
-        from posttrainlab.preferences import collect_fixture_preferences
+        from posttrainlab.preferences import collect_fixture_preferences, preference_signal
         from posttrainlab.provenance import file_sha256
 
         profile, code_ids, bundle = build_verified_sft(output)
@@ -234,6 +234,10 @@ def main() -> int:
             raise RuntimeError("frozen SFT preferences did not pass actual Docker verification")
         if preferences.get("pair_count") != 1:
             raise RuntimeError("predeclared seed did not produce an informative pair; no substitute seed is tried")
+        signal = preference_signal(output / "preferences" / "preference_manifest.json", allow_fixture=True)
+        if signal["mixed_groups"] != 1 or not signal["fixture"] or signal["conflicting_text_groups"]:
+            raise RuntimeError("inconsistent fixed SFT reward signal")
+        _write(output / "reward_signal.json", signal)
         result = run_dpo(
             profile, output / "preferences" / "preference_manifest.json", output / "training",
             sft_run=output / "sft" / "sft_result.json", sft_reload=output / "sft" / "reload_verification.json",

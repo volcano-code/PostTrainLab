@@ -1,0 +1,47 @@
+{
+  "task_count": 119,
+  "prompt_min": 77,
+  "prompt_max": 164,
+  "distinct_prompt_tokens": 11180,
+  "input_tokens_if_repeated": 44720,
+  "max_completion_tokens": 243712,
+  "candidate_slots": 476,
+  "rollout_order_sha256": "7b62b1f377418a99918795e49c15511d6db9694ef365dd774ebdfb9f233fefab",
+  "prompt_ids_sha256": "c6df18825963e0c9ef995e08a60ef17d45a09ff917b234791688718f42120c80",
+  "sampling": {
+    "samples_per_task": 4,
+    "max_prompt_tokens": 2048,
+    "max_new_tokens": 512,
+    "seed": 20261204,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "enable_thinking": false
+  },
+  "train_only": true,
+  "source_sha256": [
+    "9f6f351f674c4c1afbd7bdc4f2686ed6a17714d247e9070228f81bae826cb490",
+    "568c23d65ae3687ad4febf622929b377e5e7ac8b8436916a752d46e018ef3543",
+    "afbfe80328b3c153406474e9e9e66490a354a5ccea859f95274d22002d32bdc1",
+    "e17081fa5fadaa4e7b2fedbffb94bc00c9a466bbb0b3d678ebd4301049ee34d1",
+    "f463d0b572226070bd3b6269279cd107a39ffb9cd9258b191fb9b71ffb90fbed",
+    "525c3fdf9ed1cd46afd695d20505b7bba1b8ced089d610bd72aab766700366c3",
+    "c49c7f87b7a79d574bd613250cbea15b9218642b499a44a06406e9b10c904c03"
+  ],
+  "train_bundle_id": "ebe280a349ad9f994e4929707588cf0aee52b03ce61cfe38c2a0600a35e4f50c",
+  "adapter_sha256": "1410107fd932715d13cecede212058c7155860dcef0a9d4d97234df38f61f553",
+  "input_check_passed": true,
+  "historical_gpu_canary_passed": false,
+  "canary_adapter_sha256": "45963448ae801e314f7e9923f1e219991c004451e2efb77ebcb01d0f82d939b2",
+  "cache_max_absolute_error": 0.1875,
+  "cache_tolerances": {
+    "atol": 0.02,
+    "rtol": 0.02
+  },
+  "candidates_collected": 0,
+  "training_executed": false,
+  "sampling_authorized_by_check": false,
+  "usable_preference_pairs": null,
+  "nonconstant_reward_groups": null,
+  "code_revision": "552c26a590a21625140908cf9fb4bceb09f0f3dc"
+}

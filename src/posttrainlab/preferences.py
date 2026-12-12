@@ -490,7 +490,7 @@ def _collect(config_path, rl_bundle, output_dir, *, sft_run, sft_reload, check_o
                 "gpu_peak_reserved_bytes": torch.cuda.max_memory_reserved() if config["runtime"]["device"] == "cuda" else None,
                 "timing_scope": "sequential prefill/decode including tensor creation and synchronization; separate loading and sandbox timings",
                 "seed_search": False, "generation_attempts_per_task": config["sampling"]["samples_per_task"],
-            }, errors=[] if pairs else ["all tasks have equal-reward candidates; no DPO pairs were manufactured"],
+            }, errors=[] if pairs else [_NO_SIGNAL],
         )
         records = {"source_rl_manifest.json": 1, "public_tasks.jsonl": len(tasks), "candidates.jsonl": len(candidates),
                    "pairs.jsonl": len(pairs), "rewards.jsonl": summary["ledger"]["records"]}
@@ -626,22 +626,69 @@ def load_preference_bundle(manifest_path: str | Path, allow_fixture: bool = Fals
     The DPO launcher additionally revalidates actual SFT/reload artifacts against
     ``initial_sft_adapter`` and checks tokenizer decoding before optimization.
     """
+    manifest, pairs, tracked, _ = _validated_collection(manifest_path, allow_fixture, audit_empty=False)
+    return manifest, pairs, tracked
+
+
+_NO_SIGNAL = "all tasks have equal-reward candidates; no DPO pairs were manufactured"
+
+
+def preference_signal(manifest_path: str | Path, *, allow_fixture: bool = False) -> dict:
+    """Audit fixed-policy binary rewards without permitting empty input to DPO.
+
+    Variance describes the sampled SFT groups. It is not an on-policy estimate
+    after any GRPO update. Histogram position i counts groups with i passes.
+    """
+    m, pairs, _, candidates = _validated_collection(manifest_path, allow_fixture, audit_empty=True)
+    k = m["config"]["sampling"]["samples_per_task"]
+    histogram = [0] * (k + 1)
+    repeated = conflicts = same_text = 0
+    for index, group in enumerate(m["coverage"]):
+        histogram[group["passed"]] += 1
+        seen = {}
+        for c in candidates[index*k:(index+1)*k]:
+            seen.setdefault(c["completion_sha256"], set()).add(c["reward"])
+        repeated += k - len(seen)
+        conflicts += int(any(len(values) > 1 for values in seen.values()))
+    for pair in pairs:
+        same_text += int(pair["chosen"] == pair["rejected"] or
+                         pair["chosen_input_ids"] == pair["rejected_input_ids"])
+    n = len(m["coverage"])
+    return {
+        "kind": "fixed_sft_reward_diagnostic", "bundle_id": m["bundle_id"],
+        "fixture": m["fixture"], "evidence_level": m["evidence_level"],
+        "task_count": n, "samples_per_task": k, "candidate_count": len(candidates),
+        "passed_histogram": histogram, "mixed_groups": sum(histogram[1:-1]),
+        "constant_groups": histogram[0] + histogram[-1], "pair_count": len(pairs),
+        "mean_population_variance": sum(i*(k-i)*v for i, v in enumerate(histogram)) / (n*k*k),
+        "within_task_duplicate_completions": repeated, "conflicting_text_groups": conflicts,
+        "identical_text_or_token_pairs": same_text, "on_policy_grpo_evaluated": False,
+        "model_quality_evaluated": False, "training_executed_by_audit": False,
+    }
+
+
+def _validated_collection(manifest_path, allow_fixture, *, audit_empty):
     from .rl_data import load_rl_bundle
 
     path = Path(manifest_path).absolute()
     if path.is_symlink() or path.parent.is_symlink():
         raise ValueError("preference bundle symlinks are forbidden")
     manifest, manifest_hash = _read_hashed(path)
+    empty = audit_empty and manifest.get("status") == "no_preference_pairs"
+    expected_status = "no_preference_pairs" if empty else "completed"
+    expected_ok = not empty
+    pair_count = manifest.get("pair_count")
     if (type(manifest.get("schema_version")) is not int or manifest["schema_version"] != 1
-            or manifest.get("kind") != "frozen_dpo_preference_bundle" or manifest.get("ok") is not True
-            or manifest.get("status") != "completed" or type(manifest.get("fixture")) is not bool
+            or manifest.get("kind") != "frozen_dpo_preference_bundle" or manifest.get("ok") is not expected_ok
+            or manifest.get("status") != expected_status or type(manifest.get("fixture")) is not bool
             or manifest.get("collection_executed") is not True or manifest.get("training_executed") is not False
             or manifest.get("model_quality_evaluated") is not False or manifest.get("check_only") is not False
             or manifest.get("artifact_inputs_unchanged") is not True or manifest.get("train_only") is not True
             or manifest.get("split") != "train" or manifest.get("dev_content_consumed") is not False
             or manifest.get("test_content_consumed") is not False or manifest.get("fixed_sft_policy") is not True
             or manifest.get("seed_search") is not False or manifest.get("selection_rule") != _SELECTION
-            or manifest.get("errors") != [] or not _integer(manifest.get("pair_count"), 1)):
+            or manifest.get("errors") != ([_NO_SIGNAL] if empty else [])
+            or not _integer(pair_count, 0 if empty else 1) or (empty and pair_count != 0)):
         raise ValueError("a successful complete TRAIN-only fixed-SFT preference collection is required")
     _self_hash(manifest, "bundle_id")
     fixture = manifest["fixture"]
@@ -666,12 +713,17 @@ def load_preference_bundle(manifest_path: str | Path, allow_fixture: bool = Fals
     rows = {}
     for name, role in _FILE_ROLES.items():
         info, artifact = files[name], path.parent / name
+        empty_file = empty and name == "pairs.jsonl"
         if (not isinstance(info, dict) or set(info) != {"sha256", "records", "role"} or info.get("role") != role
-                or not _digest(info.get("sha256")) or not _integer(info.get("records"), 1)
+                or not _digest(info.get("sha256")) or not _integer(info.get("records"), 0 if empty_file else 1)
                 or artifact.is_symlink() or not artifact.is_file()):
             raise ValueError("invalid preference bundle file inventory")
         tracked[artifact] = info["sha256"]
-        if name != "source_rl_manifest.json":
+        if empty_file:
+            if info["records"] or artifact.stat().st_size or file_sha256(artifact) != info["sha256"]:
+                raise ValueError("zero-signal collection requires an empty pairs file")
+            rows[name] = []
+        elif name != "source_rl_manifest.json":
             rows[name], _ = _jsonl(artifact, info["sha256"])
             if len(rows[name]) != info["records"]:
                 raise ValueError("preference file record count differs")
@@ -772,4 +824,4 @@ def load_preference_bundle(manifest_path: str | Path, allow_fixture: bool = Fals
         raise ValueError("sampling costs differ from complete candidate coverage")
     if _input_changes(tracked):
         raise ValueError("preference bundle changed during validation")
-    return manifest, pairs, tracked
+    return manifest, pairs, tracked, candidates

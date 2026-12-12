@@ -1,0 +1,103 @@
+{
+  "anchor_matches": 4,
+  "arms": {
+    "A": {
+      "changed": 0,
+      "full_draft_matches": 13,
+      "output_tokens": 441,
+      "prompt_tokens": 4154,
+      "public": 0,
+      "seconds": 33.332,
+      "success": 0,
+      "terminal": 0
+    },
+    "B": {
+      "changed": 0,
+      "full_draft_matches": 13,
+      "output_tokens": 441,
+      "prompt_tokens": 4297,
+      "public": 0,
+      "seconds": 32.879,
+      "success": 0,
+      "terminal": 0
+    },
+    "C": {
+      "changed": 1,
+      "full_draft_matches": 12,
+      "output_tokens": 442,
+      "prompt_tokens": 4691,
+      "public": 0,
+      "seconds": 59.155,
+      "success": 0,
+      "terminal": 0
+    },
+    "D": {
+      "changed": 1,
+      "full_draft_matches": 12,
+      "output_tokens": 450,
+      "prompt_tokens": 4834,
+      "public": 0,
+      "seconds": 50.985,
+      "success": 0,
+      "terminal": 0
+    },
+    "E": {
+      "changed": 11,
+      "public": 0,
+      "success": 0,
+      "terminal": 0
+    }
+  },
+  "candidate_programs": 62,
+  "code_revision": "552c26a590a21625140908cf9fb4bceb09f0f3dc",
+  "docker_calls": 124,
+  "edits": 10,
+  "failures": 50,
+  "gpu_equivalence_claimed": false,
+  "paired": {
+    "AB": {
+      "both": 0,
+      "gained": 0,
+      "lost": 0,
+      "neither": 13
+    },
+    "AC": {
+      "both": 0,
+      "gained": 0,
+      "lost": 0,
+      "neither": 13
+    },
+    "AD": {
+      "both": 0,
+      "gained": 0,
+      "lost": 0,
+      "neither": 13
+    },
+    "BD": {
+      "both": 0,
+      "gained": 0,
+      "lost": 0,
+      "neither": 13
+    },
+    "CD": {
+      "both": 0,
+      "gained": 0,
+      "lost": 0,
+      "neither": 13
+    },
+    "DE": {
+      "both": 0,
+      "gained": 0,
+      "lost": 0,
+      "neither": 13
+    }
+  },
+  "replayed": 45,
+  "sampling_executed": false,
+  "selected": 13,
+  "source": "2ea44338dd65bb9660e64cc235f67fec75c82b48b9849254ba77a5807ca951ae",
+  "structured": 17,
+  "train_tasks": 119,
+  "training_executed": false,
+  "trial_id": "4d02d6cc9fd34eba1f923d134013ea8f111c6edea001a95b5d5c1b12c12c25d6"
+}

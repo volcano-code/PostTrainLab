@@ -213,6 +213,44 @@ class PreferenceTests(unittest.TestCase):
         self.assertEqual(len(tracked), 6)
         self.assertFalse(any(path.name == "verifiers.jsonl" for path in tracked))
 
+    def test_signal_counts_groups_without_creating_more_pairs(self):
+        from posttrainlab.preferences import preference_signal
+        self.bundle()
+        with self.assertRaises(ValueError):
+            preference_signal(self.path)
+        sig = preference_signal(self.path, allow_fixture=True)
+        self.assertEqual(sig["passed_histogram"], [1, 0, 1, 0, 1])
+        self.assertEqual(sig["mixed_groups"], 1)
+        self.assertEqual(sig["pair_count"], 1)
+        self.assertEqual(sig["constant_groups"], 2)
+        self.assertAlmostEqual(sig["mean_population_variance"], 0.25 / 3)
+        self.assertFalse(sig["on_policy_grpo_evaluated"])
+        self.assertTrue(sig["fixture"])
+
+    def test_zero_signal_can_be_audited_but_never_used_for_training(self):
+        from posttrainlab.preferences import preference_signal
+        manifest = self.bundle([0]*8+[1]*4)
+        manifest["errors"] = ["all tasks have equal-reward candidates; no DPO pairs were manufactured"]
+        self.resign(manifest)
+        sig = preference_signal(self.path, allow_fixture=True)
+        self.assertEqual(sig["passed_histogram"], [2, 0, 0, 0, 1])
+        self.assertEqual(sig["pair_count"], 0)
+        self.assertEqual(sig["mixed_groups"], 0)
+        self.assertEqual(sig["mean_population_variance"], 0.0)
+        self.assert_invalid()
+        manifest["coverage"][0]["passed"] = 1
+        self.resign(manifest)
+        with self.assertRaises(ValueError):
+            preference_signal(self.path, allow_fixture=True)
+
+    def test_zero_signal_rejects_a_nonempty_or_misreported_ledger(self):
+        from posttrainlab.preferences import preference_signal
+        manifest = self.bundle([0]*12)
+        manifest["errors"] = ["all tasks have equal-reward candidates; no DPO pairs were manufactured"]
+        self.resign(manifest, "pairs.jsonl", [{"fake": True}])
+        with self.assertRaises(ValueError):
+            preference_signal(self.path, allow_fixture=True)
+
     def test_fixture_requires_explicit_opt_in_and_cannot_claim_production(self):
         manifest = self.bundle()
         with self.assertRaisesRegex(ValueError, "allow_fixture"):

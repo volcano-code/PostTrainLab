@@ -25,18 +25,26 @@ def main():
         ("container", "def f(x): return list(x)", "assert f('abc') == ('a','b','c')", "list", None, True),
         ("module", "def f(x): return math.isqrt(x)", "assert f(9) == 3", None, "NameError", True),
         ("runtime", "def f(x): raise TypeError('private-data')", "assert f(9) == 3", None, "TypeError", False),
+        ("join", "def f(x): return x.split()", "assert f('red gold') == 'red gold'", "list", None, True),
+        ("reverse", "def f(x): return x[::-1]", "assert f('abc') == 'abc'", "str", None, False),
         ("predicate", "def f(x): return []", "assert f(9)", None, None, False),
     ]
     checked = []
     for name, code, equation, observed, error, can_fix in cases:
         task = {"candidate_names": ["f"], "public_tests": [equation]}
-        base, enriched = [sandbox.run(code, [equation], [], candidate_names=["f"], public_diagnostics=enabled)
+        base, enriched = [sandbox.run(code, [equation], [], candidate_names=["f"], public_diagnostics=enabled, public_structure=enabled)
                           for enabled in (False, True)]
         for result in (base, enriched):
             _check_execution(result, 1)
         if ("diagnostic" in base or "private-data" in json.dumps(enriched) or
                 any(base[k] != enriched[k] for k in ("status", "success", "tests_passed", "candidate_calls"))):
             raise RuntimeError("feedback changed grading or leaked an error")
+        shape = enriched["structure"]
+        if ("structure" in base or (name == "join" and shape["join"] != "space")
+                or (name == "reverse" and shape["order"] != "reversed")
+                or (name in {"module", "runtime", "predicate"} and shape is not None)
+                or "red gold" in json.dumps(enriched)):
+            raise RuntimeError("structure metadata invalid or leaked values")
         meta = evidence(task, enriched)
         edits = propose_edits(code, **meta)
         if (meta["observed"], meta["exception_type"], bool(edits)) != (observed, error, can_fix):
@@ -46,7 +54,7 @@ def main():
             _check_execution(fixed, 1)
             if not fixed["success"] or "diagnostic" in fixed:
                 raise RuntimeError("fixture repair failed")
-        checked.append(dict(name=name, observation=meta, status=base["status"],
+        checked.append(dict(name=name, structure=shape, observation=meta, status=base["status"],
                             proposal=edits[0]["rule"] if can_fix else None))
     if sandbox.preflight() != flight or code_checkout() != (revision, False):
         raise RuntimeError("preflight drift")
